@@ -27,7 +27,7 @@ export interface IssueImpactResponse {
 export const fetchIssueImpact = () => call<IssueImpactResponse>('getIssueImpact');
 
 export interface ReportSpacesResponse {
-  /** False when Ship Forecast hasn't been added to Confluence on this site. */
+  /** False when Shipcast hasn't been added to Confluence on this site. */
   available: boolean;
   spaces: { id: string; key: string; name: string }[];
 }

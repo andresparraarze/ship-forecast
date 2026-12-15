@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- The app's own sky: calm blue at the top fading to storm at the bottom. -->
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121826"/>
+      <stop offset="0.55" stop-color="#1f3f66"/>
+      <stop offset="1" stop-color="#2f6fae"/>
+    </linearGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a9bb5"/>
+      <stop offset="1" stop-color="#55657e"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <!-- clearing sky ahead: the sun the ship is heading for -->
+    <circle cx="430" cy="118" r="54" fill="#ffc93c"/>
+    <!-- storm cloud behind -->
+    <g fill="url(#cloud)">
+      <circle cx="128" cy="150" r="58"/>
+      <circle cx="206" cy="118" r="74"/>
+      <circle cx="272" cy="160" r="48"/>
+      <rect x="40" y="150" width="270" height="62" rx="31"/>
+    </g>
+    <!-- lightning striking the sea behind the ship -->
+    <path d="M150 196 L100 286 L138 286 L110 360 L194 258 L154 258 L182 196 Z" fill="#ffe28a"/>
+    <!-- the sea -->
+    <path d="M0 408 Q64 386 128 408 T256 408 T384 408 T512 408 V512 H0 Z" fill="#0d1420" opacity="0.55"/>
+    <!-- the ship, bow raked forward, heading right -->
+    <rect x="214" y="300" width="86" height="44" rx="8" fill="#e6edf7"/>
+    <rect x="236" y="268" width="26" height="38" rx="5" fill="#ffc93c"/>
+    <path d="M150 340 L448 340 L398 416 L178 416 Z" fill="#ffffff"/>
+    <path d="M150 340 L448 340 L436 358 L156 358 Z" fill="#c9d6e8"/>
+    <!-- bow wave -->
+    <path d="M404 412 Q440 404 466 380" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+  </g>
+</svg>

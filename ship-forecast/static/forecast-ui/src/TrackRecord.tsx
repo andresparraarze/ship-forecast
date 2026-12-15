@@ -26,7 +26,7 @@ export function TrackRecord() {
       </h2>
       {replays.length === 0 ? (
         <p className="empty">
-          When a release with a due date is marked released, Ship Forecast replays it here: what it would have said two weeks
+          When a release with a due date is marked released, Shipcast replays it here: what it would have said two weeks
           out, and when the release really finished.
         </p>
       ) : (

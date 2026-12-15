@@ -1,11 +1,11 @@
-# Ship Forecast privacy policy
+# Shipcast privacy policy
 
 Last updated: December 15, 2026
 
-Ship Forecast is an Atlassian Forge app for Jira Cloud, published by CasaYa.
+Shipcast is an Atlassian Forge app for Jira Cloud, published by CasaYa.
 
 ## What it reads
-When you open the Ship Forecast page or ticket panel, or ask the Release Forecaster agent or an MCP client to use one of
+When you open the Shipcast page or ticket panel, or ask the Release Forecaster agent or an MCP client to use one of
 its tools, the app reads from your Jira site: releases (fix versions), tickets in those releases (summary, status,
 assignee name, dates, links, change history) and when the project's tickets were finished. It reads as the person
 asking, so it only sees what they can see.

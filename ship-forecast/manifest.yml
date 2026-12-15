@@ -4,7 +4,7 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: Ship Forecast
+      title: Shipcast
       layout: basic
 
   jira:issuePanel:
@@ -12,7 +12,7 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: Ship Forecast
+      title: Shipcast
       icon: resource:main;icon.svg
 
   rovo:agent:
@@ -118,7 +118,7 @@ modules:
       name: Get track record
       function: get-track-record
       actionVerb: GET
-      description: How well Ship Forecast would have called the project's last few finished releases, replayed from two weeks before each due date using only what was known then.
+      description: How well Shipcast would have called the project's last few finished releases, replayed from two weeks before each due date using only what was known then.
       inputs:
         projectKey:
           title: Project key
@@ -170,7 +170,7 @@ modules:
 
   rovo:mcp:
     - key: ship-forecast-mcp
-      name: Ship Forecast
+      name: Shipcast
       tools:
         - get_release_forecast
         - list_release_risks

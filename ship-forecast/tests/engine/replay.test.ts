@@ -73,7 +73,7 @@ describe('describing the track record', () => {
   const input = { release: v19, tickets: planned, projectResolved: project, firstResolved: project[0], historyDays: 84 };
   it('says what it would have said and what happened', () => {
     expect(describeReplay(replayRelease(input)!)).toBe(
-      'Two weeks before v1.9 was due, Ship Forecast would have said most likely Fri, Nov 20 (85% sure by Fri, Nov 20). It finished Fri, Nov 20, the day it said.',
+      'Two weeks before v1.9 was due, Shipcast would have said most likely Fri, Nov 20 (85% sure by Fri, Nov 20). It finished Fri, Nov 20, the day it said.',
     );
   });
   it('sums up the releases', () => {

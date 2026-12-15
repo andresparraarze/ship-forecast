@@ -1,4 +1,4 @@
-// Ship Forecast inside a Jira ticket: how this ticket's release looks, and what
+// Shipcast inside a Jira ticket: how this ticket's release looks, and what
 // the release would look like without it.
 import { useEffect, useMemo, useState } from 'react';
 import { forecastRelease } from '@engine/forecast';

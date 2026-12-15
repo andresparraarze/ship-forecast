@@ -1,4 +1,4 @@
-/* Ship Forecast. The sky is the one loud element; everything else follows Jira.
+/* Shipcast. The sky is the one loud element; everything else follows Jira.
    Colors use Atlassian design tokens (var(--ds-*)) with light-mode fallbacks, so
    Jira's dark mode carries through once view.theme.enable() runs. */
 

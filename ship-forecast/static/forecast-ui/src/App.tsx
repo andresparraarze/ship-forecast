@@ -1,4 +1,4 @@
-// Ship Forecast project page: pick a release, see its weather, cut scope to see what changes.
+// Shipcast project page: pick a release, see its weather, cut scope to see what changes.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { planScopeCut } from '@engine/cut';
 import { forecastRelease } from '@engine/forecast';
@@ -109,7 +109,7 @@ export default function App() {
   if (releases.releases.length === 0) {
     return (
       <main className="page">
-        <h1 className="page-title">Ship Forecast</h1>
+        <h1 className="page-title">Shipcast</h1>
         <div className="message">
           <p>{releases.projectKey} has no releases to forecast yet. To make one:</p>
           <ol className="steps">
@@ -132,7 +132,7 @@ export default function App() {
   return (
     <main className="page">
       <header className="page-head">
-        <h1 className="page-title">Ship Forecast</h1>
+        <h1 className="page-title">Shipcast</h1>
         <label className="picker">
           <span>Release</span>
           <select value={versionId ?? ''} onChange={(e) => setVersionId(e.target.value)}>

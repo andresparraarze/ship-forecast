@@ -15,7 +15,7 @@ const resolver = new Resolver();
 
 function projectKeyFrom(context: { extension?: { project?: { key?: string } } }): string {
   const key = context.extension?.project?.key;
-  if (!key) throw new Error('Ship Forecast must be opened from a Jira project.');
+  if (!key) throw new Error('Shipcast must be opened from a Jira project.');
   return key;
 }
 
@@ -39,7 +39,7 @@ resolver.define('getTrackRecord', async ({ context }) => getTrackRecordData(asUs
 /** For the ticket panel: the ticket's key and the forecast inputs of its release (null if none). */
 resolver.define('getIssueImpact', async ({ context }) => {
   const issueKey = (context as { extension?: { issue?: { key?: string } } }).extension?.issue?.key;
-  if (!issueKey) throw new Error('Open Ship Forecast from a Jira ticket.');
+  if (!issueKey) throw new Error('Open Shipcast from a Jira ticket.');
   const target = await releaseForIssue(asUser(), issueKey);
   if (!target) return { issueKey, data: null, viaBlocked: false };
   return { issueKey, viaBlocked: target.viaBlocked, data: await getForecastData(asUser(), target.projectKey, target.versionId) };

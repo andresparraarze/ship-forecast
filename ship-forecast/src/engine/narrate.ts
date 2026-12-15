@@ -70,7 +70,7 @@ export function describeWhatIf(before: Forecast, after: Forecast, count: number)
 
 const workingDays = (n: number) => `${n} working day${n === 1 ? '' : 's'}`;
 
-/** "Two weeks before v1.9 was due, Ship Forecast would have said … It finished …" */
+/** "Two weeks before v1.9 was due, Shipcast would have said … It finished …" */
 export function describeReplay(r: Replay): string {
   const said = r.p50
     ? `most likely ${formatDay(r.p50, r.callDay)}${r.p85 ? ` (85% sure by ${formatDay(r.p85, r.callDay)})` : ''}`
@@ -83,7 +83,7 @@ export function describeReplay(r: Replay): string {
         : r.errorDays > 0
           ? `, ${workingDays(r.errorDays)} later`
           : `, ${workingDays(-r.errorDays)} earlier`;
-  return `Two weeks before ${r.release} was due, Ship Forecast would have said ${said}. It finished ${formatDay(r.actualFinish, r.callDay)}${off}.`;
+  return `Two weeks before ${r.release} was due, Shipcast would have said ${said}. It finished ${formatDay(r.actualFinish, r.callDay)}${off}.`;
 }
 
 export function describeTrackRecord(replays: Replay[]): string {

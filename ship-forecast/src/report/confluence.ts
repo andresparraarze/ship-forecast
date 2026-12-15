@@ -44,7 +44,7 @@ export function buildReport({ projectKey, release, forecast: f, change, replays,
   const parts: string[] = [];
   parts.push(
     `<p><em>${esc(
-      `Made by Ship Forecast from ${projectKey} in Jira on ${formatDay(madeOn)}. A snapshot: the live forecast is on the project's Ship Forecast page.`,
+      `Made by Shipcast from ${projectKey} in Jira on ${formatDay(madeOn)}. A snapshot: the live forecast is on the project's Shipcast page.`,
     )}</em></p>`,
   );
 
@@ -92,7 +92,7 @@ export function buildReport({ projectKey, release, forecast: f, change, replays,
 
   parts.push(
     p(
-      `How it works: Ship Forecast replays the team's real finishing pace from the last 12 weeks in ${f.runs.toLocaleString('en-US')} simulated futures. Nothing in Jira was changed to make this page.`,
+      `How it works: Shipcast replays the team's real finishing pace from the last 12 weeks in ${f.runs.toLocaleString('en-US')} simulated futures. Nothing in Jira was changed to make this page.`,
     ),
   );
 

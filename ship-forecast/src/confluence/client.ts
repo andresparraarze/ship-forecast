@@ -10,7 +10,7 @@ export interface Space {
   name: string;
 }
 
-/** Thrown when Ship Forecast can't reach Confluence on this site (usually: not added to Confluence yet). */
+/** Thrown when Shipcast can't reach Confluence on this site (usually: not added to Confluence yet). */
 export class ConfluenceUnavailable extends Error {}
 
 /** How many title variants to try when a page with the same title already exists in the space. */

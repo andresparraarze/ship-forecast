@@ -154,8 +154,8 @@ async function run<T>(fn: () => Promise<T>): Promise<T | { answer: string }> {
     return await fn();
   } catch (e) {
     if (e instanceof Refusal) return { answer: e.message };
-    console.error('Ship Forecast action failed', e);
-    return { answer: 'Ship Forecast hit an error reading Jira. Try again in a moment.' };
+    console.error('Shipcast action failed', e);
+    return { answer: 'Shipcast hit an error reading Jira. Try again in a moment.' };
   }
 }
 

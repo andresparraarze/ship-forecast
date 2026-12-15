@@ -86,7 +86,7 @@ export function Report({ versionId, releaseName }: { versionId: string; releaseN
       )}
       {state.step === 'unavailable' && (
         <span className="report__text">
-          Ship Forecast isn't added to Confluence on this site yet. A site admin can add it (see the install steps), then try again.{' '}
+          Shipcast isn't added to Confluence on this site yet. A site admin can add it (see the install steps), then try again.{' '}
           <button type="button" className="link-button" onClick={() => setState({ step: 'closed' })}>
             Close
           </button>
