@@ -44,6 +44,7 @@ modules:
         - Then one short line of weather: 75% or more is sunny, 50 to 74% is cloudy, under 50% is a storm.
         - Then up to three reasons or suggestions, each naming the ticket key.
         - If the forecast says low confidence, say so plainly.
+        - If the answer contains a storm warning, say it right after the percentage, with its causes.
         - Simulations never change Jira. Say that when you report one.
         - Keep it under 120 words. No tables unless asked.
       conversationStarters:

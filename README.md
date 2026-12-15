@@ -13,6 +13,7 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 | Where | What it does |
 |---|---|
 | **Project page** (Jira) | The release's chance of shipping by its due date as an animated sky, a chance-by-date curve, and the open tickets ranked by risk with plain reasons ("Blocked by PAY-153, which isn't done", "No update for 9 days"). |
+| **Storm warning** | Rebuilds the forecast as it stood a week ago from Jira's own history and, when the chance has fallen 15 points or more, says so under the sky and names the cause: tickets added (by key) or the pace slipping. Nothing is stored. |
 | **Where it lands** | The forecast as a hurricane cone on a calendar: how likely each day (or week, for long releases) is to be the finish, the span where 9 in 10 simulated futures finish, the most likely day and the due date. |
 | **What-if** | Drag tickets into *Left out* (or click *Leave out*) and the sky, the curve and the dates update instantly. Nothing changes in Jira. When the forecast isn't sunny, it suggests the fewest tickets to leave out to make it sunny. |
 | **Track record** | Replays the project's last finished releases from two weeks before each due date, using only what was known then, and shows how close the forecast came. |
@@ -70,7 +71,7 @@ run instantly on the page. A fixed random seed keeps the numbers stable between 
 
 | Tool | Changes Jira? | What it returns |
 |---|---|---|
-| `get_release_forecast` | No | Chance by the due date, likely / 85% / 95% dates, tickets left, pace, top risks |
+| `get_release_forecast` | No | Chance by the due date, likely / 85% / 95% dates, tickets left, pace, top risks, and a storm warning if the chance fell sharply this week |
 | `list_release_risks` | No | The riskiest open tickets with reasons |
 | `simulate_scope_cut` | No | How the chance changes if the given tickets were left out |
 | `suggest_scope_cut` | No | The fewest tickets to move to the next release to make the forecast sunny |

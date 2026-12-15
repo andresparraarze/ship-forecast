@@ -10,6 +10,7 @@ import { forecastRelease } from '../engine/forecast';
 import { describeReplay, describeTrackRecord } from '../engine/narrate';
 import { replayAll } from '../engine/replay';
 import type { ReleaseInfo } from '../engine/types';
+import { changeSince } from '../engine/warning';
 import { getForecastData, getTrackRecordData, listOpenReleases, type JiraRequester } from '../jira/client';
 import {
   forecastAnswer,
@@ -169,7 +170,8 @@ async function load(payload: ActionPayload, context: ActionContext | undefined) 
 export const getReleaseForecast = (payload: ActionPayload, context?: ActionContext) =>
   run(async () => {
     const { data, release } = await load(payload, context);
-    return forecastAnswer(forecastRelease(data), release);
+    const forecast = forecastRelease(data);
+    return forecastAnswer(forecast, release, changeSince(data, forecast));
   });
 
 export const listReleaseRisks = (payload: ActionPayload, context?: ActionContext) =>

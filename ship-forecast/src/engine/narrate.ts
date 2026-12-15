@@ -145,3 +145,27 @@ export function describeLanding(f: { start: DayString; p5: DayString | null; p50
   if (f.p5 === f.p95) return `Nearly every simulated future finishes on ${day(f.p50)}.`;
   return `Most likely done ${day(f.p50)}. Nine in ten simulated futures finish between ${day(f.p5 ?? f.start)} and ${day(f.p95)}.`;
 }
+
+/** One line on how the chance moved since a week ago; a storm warning names its causes. */
+export function describeChange(
+  c: { since: DayString; before: number; now: number; warning: boolean; added: string[]; paceBefore: number; paceNow: number; remaining: number },
+  releaseName: string,
+): string {
+  const since = formatDay(c.since);
+  if (!c.warning) {
+    if (Math.abs(c.now - c.before) < 0.05) return `About the same as on ${since} (${formatPercent(c.before)}).`;
+    return `${c.now > c.before ? 'Up' : 'Down'} from ${formatPercent(c.before)} on ${since}.`;
+  }
+  const head = `Storm warning: the chance ${releaseName} ships on time fell from ${formatPercent(c.before)} to ${formatPercent(c.now)} since ${since}.`;
+  const causes: string[] = [];
+  if (c.added.length > 0) {
+    const n = c.added.length;
+    const names = n <= 4 ? list(c.added) : `${c.added.slice(0, 4).join(', ')} and ${n - 4} more`;
+    causes.push(`${n} ticket${n === 1 ? ' was' : 's were'} added (${names})`);
+  }
+  if (c.paceBefore > 0 && c.paceNow < c.paceBefore * 0.85) {
+    causes.push(`the pace slipped from ${c.paceBefore.toFixed(1)} to ${c.paceNow.toFixed(1)} tickets a week`);
+  }
+  if (causes.length > 0) return `${head} Since then, ${causes.join(' and ')}.`;
+  return `${head} Nothing was added and the pace held, but ${c.remaining} ticket${c.remaining === 1 ? ' is' : 's are'} still open as the due date gets closer.`;
+}

@@ -284,3 +284,12 @@ button { font: inherit; color: inherit; }
 }
 .cone__gap td, .cone__gap th { height: 28px; font-size: 12px; color: var(--ink-faint); }
 .cone__gap td[colspan] { padding-left: 6px; font-style: italic; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+
+/* ---------- since last week / storm warning ---------- */
+.change { margin: 8px 0 0; font-size: 13px; color: var(--ink-faint); }
+.change--warning {
+  display: flex; gap: 12px; align-items: flex-start; max-width: 80ch;
+  margin-top: 12px; padding: 12px 16px; border-radius: 4px;
+  background: var(--sky-storm-top); color: #fff; font-size: 14px;
+}
+.change__bolt { flex: none; width: 14px; height: 21px; margin-top: 0; fill: var(--sun); }

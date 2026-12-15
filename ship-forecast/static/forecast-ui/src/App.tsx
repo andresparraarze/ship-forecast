@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { planScopeCut } from '@engine/cut';
 import { forecastRelease } from '@engine/forecast';
-import { describeForecast, describeWhatIf, formatDay, formatPercent } from '@engine/narrate';
+import { describeChange, describeForecast, describeWhatIf, formatDay, formatPercent } from '@engine/narrate';
 import type { ForecastData } from '@engine/types';
+import { changeSince } from '@engine/warning';
 import { fetchForecastData, fetchReleases, type ReleasesResponse } from './api';
 import { ChanceCurve } from './ChanceCurve';
 import { Cone } from './Cone';
@@ -82,6 +83,9 @@ export default function App() {
     [local, excluded, baseline],
   );
 
+  // Storm warning: the chance now against the forecast rebuilt as it stood a week ago.
+  const change = useMemo(() => (local && baseline ? changeSince(local, baseline) : null), [local, baseline]);
+
   // "Make it safe": the fewest tickets whose removal turns the forecast sunny.
   const plan = useMemo(
     () => (local && baseline && baseline.chanceByDue !== null && baseline.weather !== 'sunny' ? planScopeCut(local) : null),
@@ -139,6 +143,16 @@ export default function App() {
         <>
           {text.confidence && <p className="message message--warning">{text.confidence}</p>}
           <Sky forecast={forecast} releaseName={release.name} />
+          {change?.warning ? (
+            <p className="change change--warning" role="status">
+              <svg className="change__bolt" viewBox="0 0 16 24" aria-hidden="true">
+                <path d="M10 0 L1 14 H7 L5 24 L15 9 H9 Z" />
+              </svg>
+              <span>{describeChange(change, release.name)}</span>
+            </p>
+          ) : (
+            change && <p className="change">{describeChange(change, release.name)}</p>
+          )}
           {excluded.length > 0 ? (
             <p className="whatif">
               {describeWhatIf(baseline, forecast, excluded.length)} This is a what-if: nothing has changed in Jira.

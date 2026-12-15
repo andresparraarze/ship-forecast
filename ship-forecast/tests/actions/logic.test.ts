@@ -56,6 +56,20 @@ describe('answers', () => {
     expect(typeof a.chanceByDueDate).toBe('number');
   });
 
+  it('forecastAnswer puts a storm warning right after the headline and reports the earlier chance', () => {
+    const warn = { since: '2026-12-07', before: 0.8, now: 0.41, warning: true, added: ['PAY-70'], finished: 0, paceBefore: 10, paceNow: 10, remaining: 10 };
+    const a = forecastAnswer(forecastRelease(input), input.release, warn);
+    const [headline, second] = a.answer.split(/(?<=\.) /);
+    expect(headline).toMatch(/^There's a \d+% chance/);
+    expect(second).toBe('Storm warning: the chance v2.0 Launch ships on time fell from 80% to 41% since Mon, Dec 7.');
+    expect(a.answer).toContain('1 ticket was added (PAY-70)');
+    expect(a).toMatchObject({ stormWarning: true, chanceAWeekAgo: 80 });
+
+    const calm = forecastAnswer(forecastRelease(input), input.release, { ...warn, before: 0.4, now: 0.42, warning: false });
+    expect(calm.answer).not.toContain('Storm warning');
+    expect(calm).toMatchObject({ stormWarning: false, chanceAWeekAgo: 40 });
+  });
+
   it('risksAnswer lists reasons, or says there are none', () => {
     expect(risksAnswer(forecastRelease(input), input.release).answer).toContain("PAY-20 Ticket PAY-20: Blocked by PAY-30, which isn't done");
     const calm = data({ issues: [issue('PAY-1')], historyResolved: steadyHistory(2) });

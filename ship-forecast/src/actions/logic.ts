@@ -2,7 +2,8 @@
 // ticket keys, and phrasing answers. No Forge imports, so it is unit-tested.
 import type { CutPlan } from '../engine/cut';
 import type { Forecast } from '../engine/forecast';
-import { describeForecast, formatDay, formatPercent } from '../engine/narrate';
+import { describeChange, describeForecast, formatDay, formatPercent } from '../engine/narrate';
+import type { Change } from '../engine/warning';
 import type { IssueSnapshot, ReleaseInfo } from '../engine/types';
 
 export type Picked = ReleaseInfo | { error: string };
@@ -39,12 +40,17 @@ function joinKeys(keys: string[]): string {
   return `${keys.slice(0, -1).join(', ')} and ${keys[keys.length - 1]}`;
 }
 
-export function forecastAnswer(f: Forecast, release: ReleaseInfo) {
+export function forecastAnswer(f: Forecast, release: ReleaseInfo, change: Change | null = null) {
   const text = describeForecast(f, release.name);
-  const parts = [text.headline, text.likely];
+  const moved = change ? describeChange(change, release.name) : null;
+  // A storm warning is news: it goes right after the headline. A quiet change goes last.
+  const parts = change?.warning ? [text.headline, moved!, text.likely] : [text.headline, text.likely];
   if (text.reasons.length > 0) parts.push(`Biggest risks: ${text.reasons.join(' | ')}.`);
   if (text.confidence) parts.push(text.confidence);
+  if (moved && !change?.warning) parts.push(moved);
   return {
+    stormWarning: change?.warning ?? false,
+    chanceAWeekAgo: change ? pct(change.before) : null,
     answer: parts.join(' '),
     release: release.name,
     dueDate: f.dueDate,

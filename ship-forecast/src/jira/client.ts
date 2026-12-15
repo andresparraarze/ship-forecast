@@ -6,7 +6,7 @@
 
 import api, { route } from '@forge/api';
 import { callDayFor, type TrackRecordData } from '../engine/replay';
-import type { ForecastData, IssueSnapshot, ReleaseInfo, StatusCategory } from '../engine/types';
+import type { ForecastData, IssueSnapshot, RecentDone, ReleaseInfo, StatusCategory } from '../engine/types';
 import { toCategory, toSnapshot, type Changelog, type ReleaseIssueFields } from './parse';
 
 /** The one method we use; both api.asUser() and api.asApp() provide it. */
@@ -156,25 +156,35 @@ async function approximateCount(jira: JiraRequester, jql: string): Promise<numbe
   return res.count;
 }
 
+/** Finished tickets from this many days back are listed (the storm warning looks one week back). */
+const RECENT_DONE_DAYS = 14;
+
 /**
  * Unfinished tickets in full (with changelog for reopens and late additions),
- * plus only a count of finished ones: big releases stay fast.
+ * plus only a count of finished ones (and a short list of the latest): big releases stay fast.
  */
 export async function getReleaseIssues(
   jira: JiraRequester,
   versionId: string,
-): Promise<{ issues: IssueSnapshot[]; doneCount: number }> {
-  const [raw, categories, doneCount] = await Promise.all([
+): Promise<{ issues: IssueSnapshot[]; doneCount: number; recentlyDone: RecentDone[] }> {
+  const fields = ['summary', 'status', 'assignee', 'created', 'updated', 'resolutiondate', 'issuelinks'];
+  const [raw, recentRaw, categories, doneCount] = await Promise.all([
+    searchAll<ReleaseIssueFields>(jira, `fixVersion = ${versionId} AND statusCategory != Done ORDER BY key ASC`, fields, 'changelog'),
+    // Finished lately: lets the storm warning rebuild the forecast as it stood a week ago.
     searchAll<ReleaseIssueFields>(
       jira,
-      `fixVersion = ${versionId} AND statusCategory != Done ORDER BY key ASC`,
-      ['summary', 'status', 'assignee', 'created', 'updated', 'resolutiondate', 'issuelinks'],
+      `fixVersion = ${versionId} AND statusCategory = Done AND resolved >= -${RECENT_DONE_DAYS}d ORDER BY key ASC`,
+      fields,
       'changelog',
     ),
     statusCategories(jira),
     approximateCount(jira, `fixVersion = ${versionId} AND statusCategory = Done`),
   ]);
-  return { issues: raw.map((r) => toSnapshot(r, versionId, categories)), doneCount };
+  const recentlyDone = recentRaw
+    .map((r) => toSnapshot(r, versionId, categories))
+    .filter((t): t is IssueSnapshot & { resolved: string } => t.resolved !== null)
+    .map((t) => ({ key: t.key, created: t.created, resolved: t.resolved, addedToReleaseAt: t.addedToReleaseAt }));
+  return { issues: raw.map((r) => toSnapshot(r, versionId, categories)), doneCount, recentlyDone };
 }
 
 // ---------- Throughput history ----------
@@ -295,11 +305,11 @@ export async function getForecastData(
   versionId: string,
   now: Date = new Date(),
 ): Promise<ForecastData> {
-  const [release, { issues, doneCount }, historyResolved, firstResolved] = await Promise.all([
+  const [release, { issues, doneCount, recentlyDone }, historyResolved, firstResolved] = await Promise.all([
     getRelease(jira, versionId),
     getReleaseIssues(jira, versionId),
     getResolvedHistory(jira, projectKey),
     getFirstResolved(jira, projectKey),
   ]);
-  return { release, issues, doneCount, historyResolved, firstResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
+  return { release, issues, doneCount, recentlyDone, historyResolved, firstResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
 }

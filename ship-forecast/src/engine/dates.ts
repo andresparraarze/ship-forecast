@@ -44,3 +44,18 @@ export function workingDaysBetween(from: DayString, to: DayString): number {
   for (let d = from; d < to; d = addDays(d, 1)) if (isWorkingDay(d)) n++;
   return n;
 }
+
+/** Moves back n working days (n = 0 returns the same day). */
+export function subtractWorkingDays(day: DayString, n: number): DayString {
+  let d = day;
+  for (let left = n; left > 0; ) {
+    d = addDays(d, -1);
+    if (isWorkingDay(d)) left--;
+  }
+  return d;
+}
+
+/** Calendar days from `from` to `to` (negative if `to` is earlier). */
+export function daysBetween(from: DayString, to: DayString): number {
+  return Math.round((parse(to) - parse(from)) / DAY_MS);
+}

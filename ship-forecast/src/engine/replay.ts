@@ -1,6 +1,6 @@
 // Track record: replay a finished release from two weeks before its due date,
 // using only what was known then, and compare the forecast with what happened.
-import { addDays, isWorkingDay, toDay, workingDaysBetween } from './dates';
+import { subtractWorkingDays, toDay, workingDaysBetween } from './dates';
 import { forecastRelease } from './forecast';
 import type { DayString, IssueSnapshot, ReleaseInfo } from './types';
 
@@ -43,18 +43,9 @@ export interface Replay {
   shippedOnTime: boolean;
 }
 
-function workingDaysBefore(day: DayString, n: number): DayString {
-  let d = day;
-  for (let left = n; left > 0; ) {
-    d = addDays(d, -1);
-    if (isWorkingDay(d)) left--;
-  }
-  return d;
-}
-
 /** Two weeks before the due date, but not before the release started. */
 export function callDayFor(release: ReleaseInfo): DayString {
-  const call = workingDaysBefore(release.releaseDate!, CALL_AHEAD_DAYS);
+  const call = subtractWorkingDays(release.releaseDate!, CALL_AHEAD_DAYS);
   return release.startDate && release.startDate > call ? release.startDate : call;
 }
 

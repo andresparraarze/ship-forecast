@@ -55,4 +55,14 @@ export interface ForecastData {
   firstResolved?: string | null;
   /** "Now", injected so results are reproducible. ISO timestamp. */
   now: string;
+  /** Tickets in the release finished in the last couple of weeks, so the forecast can be rebuilt as it stood a week ago. */
+  recentlyDone?: RecentDone[];
+}
+
+/** A finished ticket, with just what's needed to know whether it was in the release, and open, on an earlier day. */
+export interface RecentDone {
+  key: string;
+  created: string;
+  resolved: string;
+  addedToReleaseAt: string | null;
 }
