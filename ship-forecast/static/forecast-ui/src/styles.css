@@ -243,3 +243,44 @@ button { font: inherit; color: inherit; }
 .impact__release { color: var(--ink-subtle); }
 .impact__text { margin: 10px 0 0; max-width: 72ch; }
 .impact__reasons { margin: 8px 0 0; padding-left: 18px; color: var(--danger); font-size: 13px; }
+
+/* ---------- where it lands (hurricane cone on a calendar) ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cone { margin-top: 28px; }
+.cone__summary { margin: 0 0 8px; max-width: 72ch; }
+.cone__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 12px; color: var(--ink-faint); }
+.cone__key > :not(:first-child) { margin-left: 10px; }
+.cone__key-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sky-storm-bottom); }
+.cone__key-band { width: 22px; height: 12px; border-radius: 6px; background: var(--cone-band); }
+.cone__key-eye { width: 16px; height: 16px; }
+.cone__key-due { width: 16px; height: 14px; border: 1.5px dashed var(--ink); border-radius: 3px; }
+
+.cone { --cone-band: color-mix(in srgb, var(--sky-sunny-top) 38%, transparent); }
+.cone__table { border-collapse: separate; border-spacing: 0 4px; width: 100%; max-width: 560px; table-layout: fixed; }
+.cone__table th { font-size: 12px; font-weight: 500; color: var(--ink-faint); text-align: center; padding: 0 0 2px; }
+.cone__table .cone__corner, .cone__row-label { width: 96px; text-align: left; padding-right: 8px; }
+.cone__row-label { font-weight: 500; color: var(--ink-subtle); white-space: nowrap; }
+.cone__table--week .cone__weeks-head { text-align: left; padding-left: 6px; }
+.cone__by-head, .cone__by { width: 92px; text-align: right; }
+.cone__by { font-variant-numeric: tabular-nums; color: var(--ink-subtle); padding-right: 2px; }
+
+.cone__cell { position: relative; height: 44px; padding: 0; transition: background-color 400ms ease; }
+.cone__cell--in { background: var(--cone-band); }
+.cone__cell--cone-start { border-top-left-radius: 22px; border-bottom-left-radius: 22px; }
+.cone__cell--cone-end { border-top-right-radius: 22px; border-bottom-right-radius: 22px; }
+.cone__cell--due::after {
+  content: ''; position: absolute; inset: 2px; border: 1.5px dashed var(--ink); border-radius: 8px; pointer-events: none;
+}
+.cone__date { position: absolute; top: 3px; left: 7px; font-size: 11px; line-height: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.cone__due-tag { margin-left: 4px; font-weight: 653; color: var(--ink); }
+.cone__mark { position: absolute; left: 50%; top: 56%; width: 24px; height: 24px; transform: translate(-50%, -50%); overflow: visible; }
+.cone__dot { fill: var(--sky-storm-bottom); transition: r 400ms ease; }
+.cone__eye path { fill: none; stroke: var(--sky-storm-top); stroke-width: 2.6; stroke-linecap: round; }
+.cone__eye circle { fill: var(--surface); stroke: var(--sky-storm-top); stroke-width: 2.6; }
+.cone__key-eye .cone__eye path, .cone__key-eye .cone__eye circle { stroke-width: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cone__cell, .cone__dot { transition: none; }
+}
+.cone__gap td, .cone__gap th { height: 28px; font-size: 12px; color: var(--ink-faint); }
+.cone__gap td[colspan] { padding-left: 6px; font-style: italic; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }

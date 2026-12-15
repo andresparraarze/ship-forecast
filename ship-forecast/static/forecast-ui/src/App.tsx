@@ -6,6 +6,7 @@ import { describeForecast, describeWhatIf, formatDay, formatPercent } from '@eng
 import type { ForecastData } from '@engine/types';
 import { fetchForecastData, fetchReleases, type ReleasesResponse } from './api';
 import { ChanceCurve } from './ChanceCurve';
+import { Cone } from './Cone';
 import { Scope } from './Scope';
 import { Sky } from './Sky';
 import { localNoon } from './time';
@@ -161,6 +162,7 @@ export default function App() {
                   ? `Based on ${data.historyResolved.length} tickets this project finished in the last ${weeksOf(forecast.historyDaysUsed)} (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
                   : `Estimated from a pace of about ${forecast.throughputPerWeek.toFixed(1)} tickets a week, replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`}
               </p>
+              <Cone forecast={forecast} />
               <TrackRecord />
             </div>
             <Scope

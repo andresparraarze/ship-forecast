@@ -136,3 +136,12 @@ export function describeImpact(
 function list(items: string[]): string {
   return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
+
+/** Where the release is likely to land on the calendar: the most likely day and the 90% window. */
+export function describeLanding(f: { start: DayString; p5: DayString | null; p50: DayString | null; p95: DayString | null }): string {
+  const day = (d: DayString) => formatDay(d, f.start);
+  if (!f.p50) return 'Most simulated futures take over a year.';
+  if (!f.p95) return `Most likely done ${day(f.p50)}. More than 1 in 20 simulated futures take over a year.`;
+  if (f.p5 === f.p95) return `Nearly every simulated future finishes on ${day(f.p50)}.`;
+  return `Most likely done ${day(f.p50)}. Nine in ten simulated futures finish between ${day(f.p5 ?? f.start)} and ${day(f.p95)}.`;
+}

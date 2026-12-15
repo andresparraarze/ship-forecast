@@ -45,11 +45,14 @@ export interface Forecast {
   dueDate: DayString | null;
   chanceByDue: number | null;
   weather: Weather | null;
-  /** Dates by which the release is done with 50/85/95% chance; null = not within a year. */
+  /** Dates by which the release is done with 5/50/85/95% chance; null = not within a year. */
+  p5: DayString | null;
   p50: DayString | null;
   p85: DayString | null;
   p95: DayString | null;
   curve: CurvePoint[];
+  /** Chance (0–1) of being done by the end of each working day from `start`, unthinned, through the curve's end. */
+  chances: number[];
   risks: IssueRisk[];
   excluded: string[];
   runs: number;
@@ -169,10 +172,12 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     dueDate,
     chanceByDue,
     weather: chanceByDue === null ? null : weatherFor(chanceByDue),
+    p5: percentile(0.05),
     p50: percentile(0.5),
     p85: percentile(0.85),
     p95: percentile(0.95),
     curve,
+    chances: Array.from({ length: lastIdx + 1 }, (_, i) => chanceBy(i)),
     risks: assessRisks(issues, data.release, data.now),
     excluded,
     runs,

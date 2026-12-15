@@ -13,6 +13,7 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 | Where | What it does |
 |---|---|
 | **Project page** (Jira) | The release's chance of shipping by its due date as an animated sky, a chance-by-date curve, and the open tickets ranked by risk with plain reasons ("Blocked by PAY-153, which isn't done", "No update for 9 days"). |
+| **Where it lands** | The forecast as a hurricane cone on a calendar: how likely each day (or week, for long releases) is to be the finish, the span where 9 in 10 simulated futures finish, the most likely day and the due date. |
 | **What-if** | Drag tickets into *Left out* (or click *Leave out*) and the sky, the curve and the dates update instantly. Nothing changes in Jira. When the forecast isn't sunny, it suggests the fewest tickets to leave out to make it sunny. |
 | **Track record** | Replays the project's last finished releases from two weeks before each due date, using only what was known then, and shows how close the forecast came. |
 | **Ticket panel** | Inside any ticket: its release's chance, what the chance would be without this ticket, its risks, and which tickets are waiting on it. |
@@ -105,7 +106,7 @@ Layout:
 ```
 ship-forecast/
   manifest.yml            project page, ticket panel, Rovo agent, 6 actions, MCP module
-  src/engine/             forecast, risks, scope-cut planner, track record replay, wording (pure TypeScript)
+  src/engine/             forecast, risks, scope-cut planner, calendar cone, track record replay, wording (pure TypeScript)
   src/jira/               REST client (/search/jql) and JSON parsing
   src/resolvers/          functions behind the page and the ticket panel (asUser)
   src/actions/            Rovo / MCP actions
