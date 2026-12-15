@@ -14,6 +14,7 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 |---|---|
 | **Project page** (Jira) | The release's chance of shipping by its due date as an animated sky, a chance-by-date curve, and the open tickets ranked by risk with plain reasons ("Blocked by PAY-153, which isn't done", "No update for 9 days"). |
 | **Storm warning** | Rebuilds the forecast as it stood a week ago from Jira's own history and, when the chance has fallen 15 points or more, says so under the sky and names the cause: tickets added (by key) or the pace slipping. Nothing is stored. |
+| **3D storm** | A switch on the sky turns the forecast into a storm you can watch: every open ticket swirls around the eye, risky ones glow amber, blocked ones flash with lightning, and the sky darkens as the chance falls. Hover a ticket to see its key. It follows the what-if, loads only when switched on, and falls back to the flat sky without WebGL; with reduced motion it stays still. |
 | **Where it lands** | The forecast as a hurricane cone on a calendar: how likely each day (or week, for long releases) is to be the finish, the span where 9 in 10 simulated futures finish, the most likely day and the due date. |
 | **What-if** | Drag tickets into *Left out* (or click *Leave out*) and the sky, the curve and the dates update instantly. Nothing changes in Jira. When the forecast isn't sunny, it suggests the fewest tickets to leave out to make it sunny. |
 | **Track record** | Replays the project's last finished releases from two weeks before each due date, using only what was known then, and shows how close the forecast came. |
@@ -117,7 +118,7 @@ ship-forecast/
   src/resolvers/          functions behind the page and the ticket panel (asUser)
   src/actions/            Rovo / MCP actions
   src/report/, src/confluence/   Confluence weekly report page (storage format) and its REST calls
-  static/forecast-ui/     React + Vite Custom UI (page and ticket panel)
+  static/forecast-ui/     React + Vite Custom UI (page, ticket panel, 3D storm with three.js)
   seed/                   demo data generator for Jira's CSV importer
   tests/
 ```

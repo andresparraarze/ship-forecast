@@ -1,25 +1,55 @@
 // The forecast's hero: a sky whose weather and number change with the chance of shipping.
+import { lazy, Suspense, useMemo, useState } from 'react';
 import type { Forecast } from '@engine/forecast';
 import { formatDay } from '@engine/narrate';
+import { stormModel } from '@engine/storm';
+import type { IssueSnapshot } from '@engine/types';
+import { stormSky } from './stormSky';
 import { useAnimatedNumber } from './useAnimatedNumber';
+
+// three.js is large, so the 3D storm loads only when someone switches to it.
+const Storm3D = lazy(() => import('./Storm3D'));
+const PREF_KEY = 'ship-forecast:3d-storm';
 
 interface Props {
   forecast: Forecast;
   releaseName: string;
+  issues: IssueSnapshot[];
 }
 
-export function Sky({ forecast, releaseName }: Props) {
+export function Sky({ forecast, releaseName, issues }: Props) {
+  const [threeD, setThreeD] = useState(() => localStorage.getItem(PREF_KEY) === 'on');
+  const [unavailable, setUnavailable] = useState(false);
+  const show3D = threeD && !unavailable;
+  const model = useMemo(() => (show3D ? stormModel(issues, forecast) : null), [show3D, issues, forecast]);
+  const toggle = () => {
+    localStorage.setItem(PREF_KEY, threeD ? 'off' : 'on');
+    setThreeD(!threeD);
+  };
   const weather = forecast.remaining === 0 ? 'sunny' : forecast.weather ?? 'none';
   const chance = forecast.remaining === 0 ? 1 : forecast.chanceByDue;
   const shown = useAnimatedNumber(chance === null ? 0 : chance * 100);
   const pct = chance === null ? null : chance <= 0 ? 0 : chance >= 1 ? 100 : Math.min(99, Math.max(1, Math.round(shown)));
 
   return (
-    <section className={`sky sky--${weather}`} aria-live="polite">
+    <section
+      className={`sky sky--${weather}${show3D ? ' sky--3d' : ''}`}
+      style={model ? { backgroundColor: stormSky(model.darkness) } : undefined}
+      aria-live="polite"
+    >
       <div className="sky__bg sky__bg--sunny" />
       <div className="sky__bg sky__bg--cloudy" />
       <div className="sky__bg sky__bg--storm" />
       <div className="sky__bg sky__bg--none" />
+
+      {model && (
+        <Suspense fallback={null}>
+          <Storm3D model={model} onUnavailable={() => setUnavailable(true)} />
+        </Suspense>
+      )}
+      <button type="button" className="sky__toggle" aria-pressed={threeD} onClick={toggle} disabled={unavailable}>
+        {unavailable ? '3D not available on this computer' : show3D ? 'Flat sky' : '3D storm'}
+      </button>
 
       <div className="sky__art" aria-hidden="true">
         <div className="sun">

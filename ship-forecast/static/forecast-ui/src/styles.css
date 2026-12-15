@@ -308,3 +308,24 @@ button { font: inherit; color: inherit; }
 .report .link-button { margin-left: 0; font-size: 14px; }
 .report__text { color: var(--ink-subtle); max-width: 60ch; }
 .report__text--error { color: var(--danger); }
+
+/* ---------- 3D storm ---------- */
+.sky__toggle {
+  position: absolute; z-index: 3; top: 12px; right: 12px;
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+  padding: 4px 10px; border-radius: 12px; border: 1px solid currentColor;
+  background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--ink);
+}
+.sky--storm .sky__toggle, .sky--3d .sky__toggle { color: #fff; background: rgba(0, 0, 0, 0.25); }
+.sky__toggle:disabled { cursor: default; opacity: 0.7; }
+.storm3d { position: absolute; inset: 0; z-index: 1; }
+.storm3d canvas { display: block; width: 100%; height: 100%; }
+.sky--3d { color: #fff; }
+.sky--3d .sky__art, .sky--3d .sky__bg { display: none; }
+.sky--3d .sky__reading { pointer-events: none; margin-left: min(42%, 460px); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+.storm3d__label {
+  position: absolute; z-index: 4; transform: translate(12px, -50%); pointer-events: none;
+  max-width: 280px; padding: 4px 8px; border-radius: 4px; font-size: 12px; line-height: 16px;
+  background: rgba(10, 14, 24, 0.85); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.storm3d__tag { margin-left: 6px; color: #c9b8ff; font-weight: 600; }

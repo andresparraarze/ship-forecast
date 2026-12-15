@@ -148,7 +148,7 @@ export default function App() {
       ) : (
         <>
           {text.confidence && <p className="message message--warning">{text.confidence}</p>}
-          <Sky forecast={forecast} releaseName={release.name} />
+          <Sky forecast={forecast} releaseName={release.name} issues={data.issues} />
           {change?.warning ? (
             <p className="change change--warning" role="status">
               <svg className="change__bolt" viewBox="0 0 16 24" aria-hidden="true">
