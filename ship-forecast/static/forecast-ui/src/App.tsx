@@ -110,10 +110,18 @@ export default function App() {
     return (
       <main className="page">
         <h1 className="page-title">Ship Forecast</h1>
-        <p className="message">
-          {releases.projectKey} has no unreleased versions. Create a release with a due date under <strong>Releases</strong>, add
-          tickets to it, and its forecast shows up here.
-        </p>
+        <div className="message">
+          <p>{releases.projectKey} has no releases to forecast yet. To make one:</p>
+          <ol className="steps">
+            <li>
+              In this space's tab bar, click <strong>+</strong>, then <strong>Releases</strong>, then <strong>Add to navigation</strong>{' '}
+              (skip this if you already have a Releases tab).
+            </li>
+            <li>On the Releases tab, create a release and give it a due date.</li>
+            <li>Set that release as the <strong>Fix versions</strong> of the tickets it should ship.</li>
+          </ol>
+          <p>Come back to this tab and the forecast will be here.</p>
+        </div>
       </main>
     );
   }

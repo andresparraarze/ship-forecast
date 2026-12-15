@@ -29,14 +29,19 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
 
 1. **Install the app.** Open the [installation link](https://developer.atlassian.com/console/install/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09?signature=AYABeG1OK3Bjd1FlyMKu5fD%2FphcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBpzJPhu585600mvLzvGw%2FaQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9r2HQOm6spFDVeeAIBEIA7Z%2BxbqxdgKIp2%2FnmVLnxrUUR5TRSboJa%2FGtluPvku2ek4b8ZhQw84DulDH4rqecpEZvxfstEbomTqV1IAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF10Zd6oWS%2FTvezl7mADlbyAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMBppKbGDvMB6Eib5tAgEQgDtYUhOXPOEqwfsk6koipbqCpYdONDbqYWkcFbiIF9WaSutpNZmc3iGMZi6F8kyfjkdGS84jErAojQQGCAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAW8WbaDVdQAvUbC0PFc9UrUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxOtqtVU%2Bt%2Brfbj260CARCAO38M7D1W7qKzs7nKEMNT3L1epRFP6zl%2BBxPvhNgV0TssiWessTu8WUkUwi3semrX9AzMEDX2lucfUjCiAgAAAAAMAAAQAAAAAAAAAAAAAAAAALCmimvUMygk6v0e8DsFPfP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJEjiNqtVMFzEiAVtea3HHOaiutVmU4th5DGQWitGtt1%2B9s3Ml9BGUcm2tM17fKa6li2tr1lB21SmEJFlzhnpzxH7E%3D&product=jira).
    Choose your site, choose **Jira**, and approve the permissions (see [Permissions](#permissions-and-privacy)).
-2. **Add the page to a project.** Open a Jira project that has releases (the **Releases** page; give at least one
-   unreleased release a due date). In the project's tab bar, click **+** → **Apps** → **Ship Forecast** → **Add to navigation**.
-   Then click the new **Ship Forecast** tab.
-3. **Ticket panel (optional).** Open any ticket. Under its title, click the apps button and choose **Ship Forecast**.
+   If your new site opens in Confluence, switch to Jira with the app switcher at the top left.
+2. **Add the page to a space.** Jira now calls projects *spaces*. Ship Forecast is a tab inside a space, not an entry
+   in the left-hand **Apps** menu. Open a space, and in its tab bar click **+** → **Apps** → **Ship Forecast** →
+   **Add to navigation**. If the space has many tabs, the new **Ship Forecast** tab may be hidden at the end of
+   the bar, under **More**.
+3. **Give it a release.** If the space has no releases yet, the Ship Forecast tab says so and lists these steps:
+   in the tab bar click **+** → **Releases** → **Add to navigation**, create a release with a due date, and set it as
+   the **Fix versions** of its tickets.
+4. **Ticket panel (optional).** Open any ticket. Under its title, click the apps button and choose **Ship Forecast**.
    Jira adds the panel to that ticket.
-4. **Rovo agent (optional).** Click **Ask Rovo**, open the agent picker, and choose **Release Forecaster**.
+5. **Rovo agent (optional).** Click **Ask Rovo**, open the agent picker, and choose **Release Forecaster**.
    Try "Will we ship our next release on time?" or "Make our due date safe".
-5. **Claude or another MCP client (optional).**
+6. **Claude or another MCP client (optional).**
    1. In [Atlassian Administration](https://admin.atlassian.com): **Apps** → **Sites** → your site → **Connected apps**
       → **Ship Forecast**, and turn on its tools. They are off by default.
    2. In your MCP client, add a remote MCP server with this URL, then sign in and pick your site:
@@ -46,7 +51,7 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
       For Claude Code: `claude mcp add --transport http ship-forecast https://mcp.atlassian.com/forge/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09`
    3. Known Atlassian issue: turning on the tools can fail if the app is also installed on Confluence.
       Install on Jira only, turn the tools on, then add Confluence if you want it.
-6. **Confluence report (optional).** Do this after step 5. Open the installation link again, choose your site and
+7. **Confluence report (optional).** Do this after step 6. Open the installation link again, choose your site and
    **Confluence**, and approve. Then on the Ship Forecast page, click **Share to Confluence**, pick a space, and
    click **Create report**. Without this step, the button explains that Confluence isn't connected.
 
