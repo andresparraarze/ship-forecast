@@ -1,8 +1,15 @@
 // Resolvers called from the Custom UI with invoke().
 // They run as the signed-in user, so the forecast only uses tickets that user can see.
 
+import api, { route } from '@forge/api';
 import Resolver from '@forge/resolver';
+import { localNoon } from '../actions/logic';
+import { ConfluenceUnavailable, createPage, listSpaces } from '../confluence/client';
+import { forecastRelease } from '../engine/forecast';
+import { replayAll } from '../engine/replay';
+import { changeSince } from '../engine/warning';
 import { asUser, getForecastData, getTrackRecordData, listOpenReleases, releaseForIssue } from '../jira/client';
+import { buildReport } from '../report/confluence';
 
 const resolver = new Resolver();
 
@@ -36,6 +43,43 @@ resolver.define('getIssueImpact', async ({ context }) => {
   const target = await releaseForIssue(asUser(), issueKey);
   if (!target) return { issueKey, data: null, viaBlocked: false };
   return { issueKey, viaBlocked: target.viaBlocked, data: await getForecastData(asUser(), target.projectKey, target.versionId) };
+});
+
+/** Confluence spaces the person can pick for the weekly report; unavailable if the app isn't in Confluence. */
+resolver.define('getReportSpaces', async () => {
+  try {
+    return { available: true, spaces: await listSpaces(api.asUser()) };
+  } catch (e) {
+    if (e instanceof ConfluenceUnavailable) return { available: false, spaces: [] };
+    throw e;
+  }
+});
+
+/** Writes this week's forecast for a release as a new Confluence page, as the signed-in person. */
+resolver.define('createReport', async ({ payload, context }) => {
+  const projectKey = projectKeyFrom(context);
+  const { versionId, spaceId } = payload as { versionId?: string; spaceId?: string };
+  if (!/^\d+$/.test(String(versionId ?? '')) || !/^\d+$/.test(String(spaceId ?? ''))) {
+    throw new Error('A release and a Confluence space are required.');
+  }
+  const jira = asUser();
+  const me = await jira.requestJira(route`/rest/api/3/myself`, { headers: { Accept: 'application/json' } });
+  const timeZone = me.ok ? ((await me.json()) as { timeZone?: string }).timeZone : undefined;
+  const now = localNoon(timeZone);
+
+  const [raw, history] = await Promise.all([getForecastData(jira, projectKey, String(versionId)), getTrackRecordData(jira, projectKey)]);
+  const data = { ...raw, now };
+  const forecast = forecastRelease(data);
+  const report = buildReport({
+    projectKey,
+    release: data.release,
+    forecast,
+    change: changeSince(data, forecast),
+    replays: replayAll(history),
+    madeOn: now.slice(0, 10),
+  });
+  const siteUrl = (context as { siteUrl?: string }).siteUrl;
+  return createPage(api.asUser(), String(spaceId), report.title, report.body, siteUrl);
 });
 
 export const handler = resolver.getDefinitions();

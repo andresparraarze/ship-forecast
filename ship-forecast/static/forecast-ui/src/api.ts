@@ -25,3 +25,12 @@ export interface IssueImpactResponse {
   viaBlocked: boolean;
 }
 export const fetchIssueImpact = () => call<IssueImpactResponse>('getIssueImpact');
+
+export interface ReportSpacesResponse {
+  /** False when Ship Forecast hasn't been added to Confluence on this site. */
+  available: boolean;
+  spaces: { id: string; key: string; name: string }[];
+}
+export const fetchReportSpaces = () => call<ReportSpacesResponse>('getReportSpaces');
+export const createReport = (versionId: string, spaceId: string) =>
+  call<{ id: string; title: string; url: string }>('createReport', { versionId, spaceId });

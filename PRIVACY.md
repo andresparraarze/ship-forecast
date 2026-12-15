@@ -1,6 +1,6 @@
 # Ship Forecast privacy policy
 
-Last updated: December 14, 2026
+Last updated: December 15, 2026
 
 Ship Forecast is an Atlassian Forge app for Jira Cloud, published by CasaYa.
 
@@ -17,6 +17,9 @@ and writes no logs containing your data beyond Atlassian's standard Forge functi
 ## What it changes
 Only when a person explicitly confirms it, the `move_tickets_to_release` tool moves the named tickets from one release
 to another (their Fix versions field). Nothing else in Jira is ever changed.
+
+When a person clicks *Share to Confluence* and picks a space, the app creates one new Confluence page there, as that
+person, holding a snapshot of the forecast. It never edits or deletes existing pages.
 
 ## Where data goes
 Nowhere outside Atlassian. The app runs entirely on Atlassian Forge and makes no calls to other services. Answers given

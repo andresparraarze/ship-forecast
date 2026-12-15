@@ -19,6 +19,7 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 | **Track record** | Replays the project's last finished releases from two weeks before each due date, using only what was known then, and shows how close the forecast came. |
 | **Ticket panel** | Inside any ticket: its release's chance, what the chance would be without this ticket, its risks, and which tickets are waiting on it. |
 | **Rovo agent** | *Release Forecaster*: "Will we ship on time?", "What's at risk?", "Make Friday safe". It proposes which tickets to move to the next release and moves them only after you confirm. |
+| **Confluence report** | *Share to Confluence* on the page writes this week's forecast as a new Confluence page in a space you pick: the weather, what changed, the likely dates, the riskiest tickets as live Jira cards, and the track record. |
 | **MCP tools** | The same six tools for Claude or any MCP client, through Atlassian's MCP endpoint. |
 
 ## Install (about 5 minutes)
@@ -44,6 +45,9 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
       For Claude Code: `claude mcp add --transport http ship-forecast https://mcp.atlassian.com/forge/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09`
    3. Known Atlassian issue: turning on the tools can fail if the app is also installed on Confluence.
       Install on Jira only, turn the tools on, then add Confluence if you want it.
+6. **Confluence report (optional).** Do this after step 5. Open the installation link again, choose your site and
+   **Confluence**, and approve. Then on the Ship Forecast page, click **Share to Confluence**, pick a space, and
+   click **Create report**. Without this step, the button explains that Confluence isn't connected.
 
 ### No history on your site?
 
@@ -83,7 +87,8 @@ Every tool takes a project key and a release name (both optional on a Jira page)
 ## Permissions and privacy
 
 - **Scopes:** `read:jira-work` and `read:jira-user` to read releases, tickets and their history;
-  `write:jira-work` only for `move_tickets_to_release`.
+  `write:jira-work` only for `move_tickets_to_release`; `read:space:confluence` and `write:page:confluence` only to
+  list spaces and create the report page when you click *Share to Confluence*.
 - **Runs as you.** The page, the ticket panel and the tools read Jira as the signed-in person, so they only see what
   that person can see. If an MCP client hasn't been granted per-user consent, the tools fall back to the app's access
   only after Jira confirms the asking person may browse the project (and edit tickets, to move them).
@@ -111,6 +116,7 @@ ship-forecast/
   src/jira/               REST client (/search/jql) and JSON parsing
   src/resolvers/          functions behind the page and the ticket panel (asUser)
   src/actions/            Rovo / MCP actions
+  src/report/, src/confluence/   Confluence weekly report page (storage format) and its REST calls
   static/forecast-ui/     React + Vite Custom UI (page and ticket panel)
   seed/                   demo data generator for Jira's CSV importer
   tests/

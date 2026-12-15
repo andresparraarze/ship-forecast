@@ -293,3 +293,18 @@ button { font: inherit; color: inherit; }
   background: var(--sky-storm-top); color: #fff; font-size: 14px;
 }
 .change__bolt { flex: none; width: 14px; height: 21px; margin-top: 0; fill: var(--sun); }
+
+/* ---------- buttons / share to Confluence ---------- */
+.button {
+  font: inherit; font-weight: 500; color: var(--ink); cursor: pointer;
+  background: var(--ds-background-neutral, #091e420f); border: 0; border-radius: 4px; padding: 6px 12px;
+}
+.button:hover { background: var(--ds-background-neutral-hovered, #091e4224); }
+.button--primary { color: var(--ds-text-inverse, #fff); background: var(--ds-background-brand-bold, #0c66e4); }
+.button--primary:hover { background: var(--ds-background-brand-bold-hovered, #0055cc); }
+.button:disabled { cursor: default; opacity: 0.6; }
+.page-head__actions { margin-left: auto; }
+.report { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.report .link-button { margin-left: 0; font-size: 14px; }
+.report__text { color: var(--ink-subtle); max-width: 60ch; }
+.report__text--error { color: var(--danger); }

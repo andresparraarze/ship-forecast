@@ -10,6 +10,7 @@ import { ChanceCurve } from './ChanceCurve';
 import { Cone } from './Cone';
 import { Scope } from './Scope';
 import { Sky } from './Sky';
+import { Report } from './Report';
 import { localNoon } from './time';
 import { TrackRecord } from './TrackRecord';
 
@@ -135,6 +136,11 @@ export default function App() {
             ))}
           </select>
         </label>
+        {versionId && (
+          <div className="page-head__actions">
+            <Report versionId={versionId} releaseName={release.name} />
+          </div>
+        )}
       </header>
 
       {!data || !forecast || !baseline || !text ? (
