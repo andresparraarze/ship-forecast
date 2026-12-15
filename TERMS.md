@@ -15,3 +15,4 @@ Ship Forecast is a free Atlassian Forge app for Jira Cloud, published by CasaYa 
 5. **Availability.** The app may change, or stop being offered, at any time.
 6. **Privacy.** See [PRIVACY.md](PRIVACY.md).
 7. **Atlassian.** Your use of Atlassian products remains subject to Atlassian's own terms.
+8. **Contact.** CasaYa, casaya.apps@proton.me.

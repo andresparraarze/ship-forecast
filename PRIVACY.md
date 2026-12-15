@@ -23,4 +23,4 @@ Nowhere outside Atlassian. The app runs entirely on Atlassian Forge and makes no
 to Rovo or to an MCP client are returned through Atlassian's platform to the person who asked.
 
 ## Contact
-Questions: contact CasaYa through the support contact shown on the app's installation page.
+Questions: contact CasaYa at casaya.apps@proton.me.
