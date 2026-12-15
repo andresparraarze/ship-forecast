@@ -8,7 +8,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
 
 `--calibrate` picks the seed whose **v2.0 Launch** forecast at `--now` is closest to 41% before, and 83% after, cutting the top two risks. It prints the seed: pass it back with `--seed` to regenerate the same file.
 
-## Import steps (tested 2026-12-14 on one-atlas-iykp, project PAYT)
+## Import steps (tested 2026-12-14 on a Codegeist dev site, your-site.atlassian.net)
 1. Create a **company-managed Scrum** space (To Do / In Progress / Done) with the key you want (final: `PAY`).
 2. Settings → System → **External system import** → CSV (`/secure/admin/ExternalImport1.jspa`). Upload the CSV.
 3. Setup: pick the project, date format `yyyy-MM-dd HH:mm`.
@@ -33,5 +33,5 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
 - **Not kept: Updated.** Every ticket gets the import time. So "no update for N days" comes from real
   time passing after the import. To show it in the video, import **about a week before recording**, then shortly before
   recording touch the normal open tickets (for example, a bulk edit), leaving Apple Pay and Split payments untouched.
-- Dates are read in the importing user's time zone (America/Toronto). That doesn't matter at day granularity.
+- Dates are read in the importing user's time zone. That doesn't matter at day granularity.
 - Nothing may be finished in the demo project between import and recording; the calibration assumes no new work.

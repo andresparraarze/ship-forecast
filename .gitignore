@@ -6,3 +6,6 @@ build/
 *.log
 .DS_Store
 coverage/
+
+# Internal planning notes (kept locally, not published)
+ship-forecast-spec.md

@@ -23,7 +23,7 @@ Codegeist 2026 deadline: **Tue Dec 22, 2026, 12:00 PM Pacific**.
 - `npm run deploy` (builds the UI, then `forge deploy --non-interactive -e development`)
 - `forge install --non-interactive --upgrade --demo-site --product jira -e development` (after scope changes)
 - `forge logs -e development --since 15m`
-- Dev site: https://one-atlas-iykp.atlassian.net (expires 2027-03-15). The app's page is under a project's **More → Ship Forecast**.
+- Dev site: https://your-site.atlassian.net. The app's page is under a project's **More → Ship Forecast**.
 
 ## Browser steps
-Flag anything that needs a browser. The user can hand it to another agent (Muse), or Claude can do it in Chrome. Never enter passwords or API tokens.
+Flag anything that needs a browser. The user can do it, or Claude can do it in Chrome. Never enter passwords or API tokens.

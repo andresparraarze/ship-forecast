@@ -2,7 +2,7 @@
 
 Last updated: December 14, 2026
 
-Ship Forecast is an Atlassian Forge app for Jira Cloud.
+Ship Forecast is an Atlassian Forge app for Jira Cloud, published by CasaYa.
 
 ## What it reads
 When you open the Ship Forecast page or ticket panel, or ask the Release Forecaster agent or an MCP client to use one of
@@ -23,4 +23,4 @@ Nowhere outside Atlassian. The app runs entirely on Atlassian Forge and makes no
 to Rovo or to an MCP client are returned through Atlassian's platform to the person who asked.
 
 ## Contact
-Questions: open an issue on the project's repository, or contact the app owner listed on the installation page.
+Questions: contact CasaYa through the support contact shown on the app's installation page.
