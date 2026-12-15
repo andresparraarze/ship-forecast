@@ -56,3 +56,16 @@ describe('simulateFinish', () => {
     expect(sorted[1000]).toBeLessThanOrEqual(11);
   });
 });
+
+describe('dailyThroughput for a young project', () => {
+  it('does not count the days before the project finished anything as zero days', () => {
+    const now = '2026-12-14T12:00:00.000Z'; // Mon
+    const resolved = ['2026-12-10T10:00:00.000Z', '2026-12-11T10:00:00.000Z', '2026-12-11T11:00:00.000Z'];
+    // Thu Dec 10 and Fri Dec 11 only: the 12 weeks before are not real zeros.
+    expect(dailyThroughput(resolved, now, 84, '2026-12-10T10:00:00.000Z')).toEqual([1, 2]);
+  });
+  it('ignores a first resolution older than the window', () => {
+    const now = '2026-12-14T12:00:00.000Z';
+    expect(dailyThroughput([], now, 7, '2025-01-01T00:00:00.000Z')).toHaveLength(5);
+  });
+});

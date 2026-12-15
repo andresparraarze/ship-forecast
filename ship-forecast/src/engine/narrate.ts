@@ -1,6 +1,7 @@
 // Turns a forecast into plain sentences. Shared by the UI and the Rovo / MCP
 // actions so every surface says the same thing in the same words.
 import type { Forecast } from './forecast';
+import type { Replay } from './replay';
 import type { DayString } from './types';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -65,4 +66,32 @@ export function describeWhatIf(before: Forecast, after: Forecast, count: number)
   return before.p50 === after.p50
     ? `Leaving out ${tickets} keeps the chance at ${to} and ${finishMove}.`
     : `Leaving out ${tickets} keeps the chance at ${to}, and ${finishMove}.`;
+}
+
+const workingDays = (n: number) => `${n} working day${n === 1 ? '' : 's'}`;
+
+/** "Two weeks before v1.9 was due, Ship Forecast would have said … It finished …" */
+export function describeReplay(r: Replay): string {
+  const said = r.p50
+    ? `most likely ${formatDay(r.p50, r.callDay)}${r.p85 ? ` (85% sure by ${formatDay(r.p85, r.callDay)})` : ''}`
+    : 'not within a year';
+  const off =
+    r.errorDays === null
+      ? ''
+      : r.errorDays === 0
+        ? ', the day it said'
+        : r.errorDays > 0
+          ? `, ${workingDays(r.errorDays)} later`
+          : `, ${workingDays(-r.errorDays)} earlier`;
+  return `Two weeks before ${r.release} was due, Ship Forecast would have said ${said}. It finished ${formatDay(r.actualFinish, r.callDay)}${off}.`;
+}
+
+export function describeTrackRecord(replays: Replay[]): string {
+  const scored = replays.filter((r) => r.errorDays !== null);
+  if (scored.length === 0) return 'No finished releases with a due date to replay yet.';
+  const worst = Math.max(...scored.map((r) => Math.abs(r.errorDays!)));
+  const which = scored.length === 1 ? 'the last release' : `the last ${scored.length} releases`;
+  return worst === 0
+    ? `Replayed from two weeks out, ${which} finished on the day the forecast said.`
+    : `Replayed from two weeks out, ${which} finished within ${workingDays(worst)} of the forecast.`;
 }

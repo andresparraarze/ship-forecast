@@ -10,12 +10,24 @@ function creditDay(iso: string): DayString {
 }
 
 /**
- * Count of tickets finished on each working day in the `historyDays` calendar
- * days before today (today itself is excluded: it isn't over yet).
+ * First day of the history window: `historyDays` before today, or the day the
+ * project first finished anything if that is later. Before that the project
+ * wasn't working yet, so those days are not real "finished nothing" days.
  */
-export function dailyThroughput(resolved: string[], nowIso: string, historyDays: number): number[] {
+export function historyStart(nowIso: string, historyDays: number, firstResolved?: string | null): DayString {
+  const from = addDays(toDay(nowIso), -historyDays);
+  if (!firstResolved) return from;
+  const first = creditDay(firstResolved);
+  return first > from ? first : from;
+}
+
+/**
+ * Count of tickets finished on each working day of the history window (see
+ * historyStart), up to but not including today: today isn't over yet.
+ */
+export function dailyThroughput(resolved: string[], nowIso: string, historyDays: number, firstResolved?: string | null): number[] {
   const today = toDay(nowIso);
-  const from = addDays(today, -historyDays);
+  const from = historyStart(nowIso, historyDays, firstResolved);
   const counts = new Map<DayString, number>();
   for (const iso of resolved) {
     const d = creditDay(iso);

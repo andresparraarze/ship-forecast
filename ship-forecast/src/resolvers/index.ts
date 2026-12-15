@@ -2,7 +2,7 @@
 // They run as the signed-in user, so the forecast only uses tickets that user can see.
 
 import Resolver from '@forge/resolver';
-import { asUser, getForecastData, listOpenReleases } from '../jira/client';
+import { asUser, getForecastData, getTrackRecordData, listOpenReleases } from '../jira/client';
 
 const resolver = new Resolver();
 
@@ -25,5 +25,8 @@ resolver.define('getForecastData', async ({ payload, context }) => {
   if (!/^\d+$/.test(versionId)) throw new Error('A release id is required.');
   return getForecastData(asUser(), projectKey, versionId);
 });
+
+/** Recent finished releases and history, so the browser can replay them (Track record). */
+resolver.define('getTrackRecord', async ({ context }) => getTrackRecordData(asUser(), projectKeyFrom(context)));
 
 export const handler = resolver.getDefinitions();

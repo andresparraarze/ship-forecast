@@ -5,6 +5,7 @@
 // (Rovo / MCP actions, where asUser() can fail without user consent).
 
 import api, { route } from '@forge/api';
+import { callDayFor, type TrackRecordData } from '../engine/replay';
 import type { ForecastData, IssueSnapshot, ReleaseInfo, StatusCategory } from '../engine/types';
 import { toCategory, toSnapshot, type Changelog, type ReleaseIssueFields } from './parse';
 
@@ -71,6 +72,16 @@ export async function listOpenReleases(jira: JiraRequester, projectKey: string):
     .filter((v) => !v.released && !v.archived)
     .map(toReleaseInfo)
     .sort((a, b) => (a.releaseDate ?? '9999').localeCompare(b.releaseDate ?? '9999'));
+}
+
+/** Released versions that had a due date, most recent first. */
+export async function listReleasedVersions(jira: JiraRequester, projectKey: string, limit: number): Promise<ReleaseInfo[]> {
+  const versions = await getJson<JiraVersion[]>(jira, route`/rest/api/3/project/${projectKey}/versions`);
+  return versions
+    .filter((v) => v.released && v.releaseDate)
+    .map(toReleaseInfo)
+    .sort((a, b) => b.releaseDate!.localeCompare(a.releaseDate!))
+    .slice(0, limit);
 }
 
 export async function getRelease(jira: JiraRequester, versionId: string): Promise<ReleaseInfo> {
@@ -178,6 +189,54 @@ export async function getResolvedHistory(jira: JiraRequester, projectKey: string
   return raw.map((i) => i.fields.resolutiondate).filter((d): d is string => !!d);
 }
 
+/** When the project first finished anything (null if never): young projects measure pace from there. */
+export async function getFirstResolved(jira: JiraRequester, projectKey: string): Promise<string | null> {
+  const res = await search<{ resolutiondate: string | null }>(jira, {
+    jql: `project = "${projectKey}" AND resolved is not EMPTY ORDER BY resolved ASC`,
+    fields: ['resolutiondate'],
+    maxResults: 1,
+  });
+  return res.issues[0]?.fields.resolutiondate ?? null;
+}
+
+// ---------- Track record ----------
+
+/** How many recent finished releases the Track record replays. */
+export const TRACK_RECORD_RELEASES = 3;
+
+export async function getTrackRecordData(jira: JiraRequester, projectKey: string): Promise<TrackRecordData> {
+  const released = await listReleasedVersions(jira, projectKey, TRACK_RECORD_RELEASES);
+  if (released.length === 0) return { releases: [], projectResolved: [], firstResolved: null, historyDays: HISTORY_DAYS };
+
+  const earliestCall = released.map(callDayFor).sort()[0];
+  const from = new Date(Date.parse(earliestCall) - HISTORY_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const [releases, history, firstResolved] = await Promise.all([
+    Promise.all(
+      released.map(async (release) => ({
+        release,
+        tickets: (
+          await searchAll<{ created: string; resolutiondate: string | null }>(jira, `fixVersion = ${release.id} ORDER BY key ASC`, [
+            'created',
+            'resolutiondate',
+          ])
+        ).map((i) => ({ key: i.key, created: i.fields.created, resolved: i.fields.resolutiondate })),
+      })),
+    ),
+    searchAll<{ resolutiondate: string | null }>(
+      jira,
+      `project = "${projectKey}" AND resolved >= "${from}" ORDER BY resolved ASC`,
+      ['resolutiondate'],
+    ),
+    getFirstResolved(jira, projectKey),
+  ]);
+  return {
+    releases,
+    projectResolved: history.map((i) => i.fields.resolutiondate).filter((d): d is string => !!d),
+    firstResolved,
+    historyDays: HISTORY_DAYS,
+  };
+}
+
 // ---------- All together ----------
 
 export async function getForecastData(
@@ -186,10 +245,11 @@ export async function getForecastData(
   versionId: string,
   now: Date = new Date(),
 ): Promise<ForecastData> {
-  const [release, { issues, doneCount }, historyResolved] = await Promise.all([
+  const [release, { issues, doneCount }, historyResolved, firstResolved] = await Promise.all([
     getRelease(jira, versionId),
     getReleaseIssues(jira, versionId),
     getResolvedHistory(jira, projectKey),
+    getFirstResolved(jira, projectKey),
   ]);
-  return { release, issues, doneCount, historyResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
+  return { release, issues, doneCount, historyResolved, firstResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
 }

@@ -14,6 +14,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { forecastRelease } from '../src/engine/forecast';
 import { addDays, isWorkingDay } from '../src/engine/dates';
+import { describeReplay } from '../src/engine/narrate';
+import { replayRelease } from '../src/engine/replay';
 import { mulberry32, type Rng } from '../src/engine/rng';
 import type { ForecastData, IssueSnapshot } from '../src/engine/types';
 
@@ -39,6 +41,8 @@ const TARGET_AFTER = 0.83;
 // Fixed release calendar for the story.
 const V18_RELEASED = '2026-10-30';
 const V19_RELEASED = '2026-11-27';
+const V18_START = '2026-09-21';
+const V19_START = '2026-11-02';
 const V20_START = '2026-11-30';
 
 // Existing users on the Codegeist demo site, mapped in the importer.
@@ -260,6 +264,26 @@ function evaluate(seed: number) {
   return { seed, tickets, data, before, after, cut };
 }
 
+/** What the Track record panel will say about v1.8 and v1.9 once imported. */
+function replays(tickets: SeedTicket[]) {
+  const resolved = tickets.filter((t) => t.resolved).map((t) => t.resolved!).sort();
+  const past = [
+    { id: 'v18', name: 'v1.8', startDate: V18_START, releaseDate: V18_RELEASED, released: true },
+    { id: 'v19', name: 'v1.9', startDate: V19_START, releaseDate: V19_RELEASED, released: true },
+  ];
+  return past.map((release) =>
+    replayRelease({
+      release,
+      tickets: tickets
+        .filter((t) => t.fixVersion === release.name)
+        .map((t) => ({ key: `PAY-${t.id}`, created: t.created, resolved: t.resolved })),
+      projectResolved: resolved,
+      firstResolved: resolved[0],
+      historyDays: 84,
+    }),
+  );
+}
+
 // ---------- CSV ----------
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -307,4 +331,5 @@ console.log(`${tickets.length} tickets (${tickets.filter((t) => t.resolved).leng
 console.log(`before: ${pct(before.chanceByDue)} (${before.weather}) · ${before.remaining} left · 50/85/95: ${before.p50} ${before.p85} ${before.p95}`);
 console.log(`top risks: ${before.risks.slice(0, 3).map((r) => `${r.key} ${r.summary} [${r.signals.map((s) => s.code).join(',')}]`).join(' | ')}`);
 console.log(`after cutting ${cut.join(', ')}: ${pct(after.chanceByDue)} (${after.weather})`);
+for (const r of replays(tickets)) if (r) console.log(`track record: ${describeReplay(r)} (${r.openAtCall} open at the call, ${r.addedLater} added later)`);
 console.log(`wrote ${file.pathname}`);

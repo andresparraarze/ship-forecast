@@ -143,3 +143,20 @@ describe('forecastRelease, finish beyond the simulated year', () => {
     expect(f.curve.length).toBeLessThanOrEqual(60);
   });
 });
+
+describe('forecastRelease for a young project', () => {
+  it("measures pace only from the project's first finished ticket", () => {
+    // Four tickets a day for the last 10 working days; nothing before (the project is new).
+    const recent = steadyHistory(4).filter((iso) => iso >= '2026-11-30');
+    const d = data({ issues: open(8), historyResolved: recent, firstResolved: [...recent].sort()[0] });
+    const f = forecastRelease(d);
+    expect(f.method).toBe('history');
+    expect(f.throughputPerWeek).toBeCloseTo(20, 5);
+    expect(f.historyDaysUsed).toBe(14);
+  });
+  it('uses the full window when the project is older than it', () => {
+    const f = forecastRelease(data({ issues: open(8), historyResolved: steadyHistory(2), firstResolved: '2025-01-01T00:00:00.000Z' }));
+    expect(f.throughputPerWeek).toBeCloseTo(10, 5);
+    expect(f.historyDaysUsed).toBe(84);
+  });
+});

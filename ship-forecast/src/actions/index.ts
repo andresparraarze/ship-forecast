@@ -7,8 +7,10 @@
 import api, { route } from '@forge/api';
 import { planScopeCut } from '../engine/cut';
 import { forecastRelease } from '../engine/forecast';
+import { describeReplay, describeTrackRecord } from '../engine/narrate';
+import { replayAll } from '../engine/replay';
 import type { ReleaseInfo } from '../engine/types';
-import { getForecastData, listOpenReleases, type JiraRequester } from '../jira/client';
+import { getForecastData, getTrackRecordData, listOpenReleases, type JiraRequester } from '../jira/client';
 import {
   forecastAnswer,
   localNoon,
@@ -240,5 +242,31 @@ export const moveTicketsToRelease = (payload: ActionPayload, context?: ActionCon
       moved,
       notMoved: skipped,
       chanceNow: after.chanceByDue === null ? null : Math.round(after.chanceByDue * 100),
+    };
+  });
+
+/** How well the forecast would have called the project's last few releases. */
+export const getTrackRecord = (payload: ActionPayload, context?: ActionContext) =>
+  run(async () => {
+    const access = await accessFor(payload, context);
+    const projectKey = clean(payload.projectKey)?.toUpperCase() ?? clean(payload.context?.jira?.projectKey);
+    if (!projectKey) throw new Refusal('Which project? For example: PAY.');
+    const project = await getJson<{ id: string; key: string }>(access.jira, route`/rest/api/3/project/${projectKey}`);
+    await access.assertCan('BROWSE_PROJECTS', [project.id]);
+    const replays = replayAll(await getTrackRecordData(access.jira, project.key));
+    return {
+      answer: [describeTrackRecord(replays), ...replays.map((r) => {
+        const extra = r.addedLater > 0 ? ` ${r.addedLater} ticket${r.addedLater === 1 ? ' was' : 's were'} added after that point.` : '';
+        return describeReplay(r) + extra;
+      })].join(' '),
+      project: project.key,
+      releases: replays.map((r) => ({
+        release: r.release,
+        forecastMostLikely: r.p50,
+        forecast85PercentSure: r.p85,
+        actualFinish: r.actualFinish,
+        workingDaysOff: r.errorDays,
+        addedAfterForecast: r.addedLater,
+      })),
     };
   });

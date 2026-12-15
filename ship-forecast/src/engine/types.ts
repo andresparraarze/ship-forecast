@@ -51,6 +51,8 @@ export interface ForecastData {
   historyResolved: string[];
   /** Length of the history window in calendar days. */
   historyDays: number;
+  /** When the project first finished a ticket (any time, not just in the window); null if never or unknown. */
+  firstResolved?: string | null;
   /** "Now", injected so results are reproducible. ISO timestamp. */
   now: string;
 }

@@ -20,6 +20,7 @@ modules:
         - "What's at risk?", "What's blocking us?", "Which tickets worry you?" -> list_release_risks
         - "What if we drop PAY-154?" -> simulate_scope_cut
         - "Make Friday safe", "What should we cut to make the date?" -> suggest_scope_cut
+        - "Can I trust this?", "How accurate is the forecast?" -> get_track_record
 
         Changing Jira: move_tickets_to_release is the only action that changes anything.
         Use it only after you have shown the person exactly which tickets would move and to
@@ -47,6 +48,7 @@ modules:
         - simulate_scope_cut
         - suggest_scope_cut
         - move_tickets_to_release
+        - get_track_record
 
   action:
     - key: get_release_forecast
@@ -103,6 +105,17 @@ modules:
           required: false
           description: The release (fix version) name or id. Defaults to the next release that has a due date.
 
+    - key: get_track_record
+      name: Get track record
+      function: get-track-record
+      actionVerb: GET
+      description: How well Ship Forecast would have called the project's last few finished releases, replayed from two weeks before each due date using only what was known then.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PAY. Optional on a Jira project page.
     - key: suggest_scope_cut
       name: Suggest scope cut
       function: suggest-scope-cut
@@ -155,6 +168,7 @@ modules:
         - simulate_scope_cut
         - suggest_scope_cut
         - move_tickets_to_release
+        - get_track_record
 
   function:
     - key: resolver
@@ -169,6 +183,8 @@ modules:
       handler: index.suggestScopeCut
     - key: move-tickets-to-release
       handler: index.moveTicketsToRelease
+    - key: get-track-record
+      handler: index.getTrackRecord
 
 resources:
   - key: main

@@ -8,6 +8,7 @@ import { fetchForecastData, fetchReleases, type ReleasesResponse } from './api';
 import { ChanceCurve } from './ChanceCurve';
 import { Scope } from './Scope';
 import { Sky } from './Sky';
+import { TrackRecord } from './TrackRecord';
 
 /** How often the page quietly re-reads Jira while it is on screen. */
 const REFRESH_MS = 20_000;
@@ -156,9 +157,10 @@ export default function App() {
               <ChanceCurve forecast={forecast} baseline={excluded.length > 0 ? baseline : null} />
               <p className="method">
                 {forecast.method === 'history'
-                  ? `Based on ${data.historyResolved.length} tickets this project finished in the last 12 weeks (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
+                  ? `Based on ${data.historyResolved.length} tickets this project finished in the last ${weeksOf(forecast.historyDaysUsed)} (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
                   : `Estimated from a pace of about ${forecast.throughputPerWeek.toFixed(1)} tickets a week, replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`}
               </p>
+              <TrackRecord />
             </div>
             <Scope
               issues={data.issues}
@@ -191,6 +193,11 @@ function localNoon(): string {
   const d = new Date();
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return `${day}T12:00:00.000Z`;
+}
+
+function weeksOf(days: number): string {
+  const weeks = Math.round(days / 7);
+  return weeks <= 1 ? 'week' : `${weeks} weeks`;
 }
 
 function listKeys(keys: string[]): string {

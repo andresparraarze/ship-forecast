@@ -6,7 +6,7 @@ import { addDays, addWorkingDays, startDay, toDay, workingDaysBetween } from './
 import { estimateSampler, historySampler, simulateFinish, type SamplerFactory } from './montecarlo';
 import { mulberry32 } from './rng';
 import { assessRisks, type IssueRisk } from './risks';
-import { dailyThroughput } from './throughput';
+import { dailyThroughput, historyStart } from './throughput';
 import type { DayString, ForecastData } from './types';
 import { weatherFor, type Weather } from './weather';
 
@@ -40,6 +40,8 @@ export interface Forecast {
   /** True when there was no finished work at all and a default pace was assumed. */
   assumedPace: boolean;
   throughputPerWeek: number;
+  /** Calendar days of history the pace was measured over (shorter for a young project). */
+  historyDaysUsed: number;
   dueDate: DayString | null;
   chanceByDue: number | null;
   weather: Weather | null;
@@ -68,7 +70,7 @@ interface Pace {
 }
 
 function choosePace(data: ForecastData, done: number, today: DayString): Pace {
-  const samples = dailyThroughput(data.historyResolved, data.now, data.historyDays);
+  const samples = dailyThroughput(data.historyResolved, data.now, data.historyDays, data.firstResolved);
   const total = samples.reduce((s, x) => s + x, 0);
   if (total >= MIN_HISTORY) {
     return { makeSampler: historySampler(samples), method: 'history', assumedPace: false, perDay: total / samples.length };
@@ -161,6 +163,9 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     lowConfidence: pace.method === 'estimate',
     assumedPace: pace.assumedPace,
     throughputPerWeek: pace.perDay * 5,
+    historyDaysUsed: Math.round(
+      (Date.parse(toDay(data.now)) - Date.parse(historyStart(data.now, data.historyDays, data.firstResolved))) / 86_400_000,
+    ),
     dueDate,
     chanceByDue,
     weather: chanceByDue === null ? null : weatherFor(chanceByDue),
