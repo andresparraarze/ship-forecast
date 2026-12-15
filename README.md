@@ -1,0 +1,115 @@
+# Ship Forecast
+
+**A weather forecast for your Jira release.** "There's a 41% chance v2.0 ships by Thursday", with the reasons,
+a live what-if, and the same answers in Rovo and in Claude over MCP.
+
+Ship Forecast replays your team's real finishing pace from the last 12 weeks in 10,000 simulated futures and turns
+the result into weather anyone understands: sunny (75% or more), cloudy (50 to 74%) or a storm (under 50%).
+
+Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
+
+## What you get
+
+| Where | What it does |
+|---|---|
+| **Project page** (Jira) | The release's chance of shipping by its due date as an animated sky, a chance-by-date curve, and the open tickets ranked by risk with plain reasons ("Blocked by PAY-153, which isn't done", "No update for 9 days"). |
+| **What-if** | Drag tickets into *Left out* (or click *Leave out*) and the sky, the curve and the dates update instantly. Nothing changes in Jira. When the forecast isn't sunny, it suggests the fewest tickets to leave out to make it sunny. |
+| **Track record** | Replays the project's last finished releases from two weeks before each due date, using only what was known then, and shows how close the forecast came. |
+| **Ticket panel** | Inside any ticket: its release's chance, what the chance would be without this ticket, its risks, and which tickets are waiting on it. |
+| **Rovo agent** | *Release Forecaster*: "Will we ship on time?", "What's at risk?", "Make Friday safe". It proposes which tickets to move to the next release and moves them only after you confirm. |
+| **MCP tools** | The same six tools for Claude or any MCP client, through Atlassian's MCP endpoint. |
+
+## Install (about 5 minutes)
+
+You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP steps need Rovo on the site.
+
+1. **Install the app.** Open the installation link: `INSTALL_LINK` <!-- TODO: paste the link from the developer console -->
+   Choose your site, choose **Jira**, and approve the permissions (see [Permissions](#permissions-and-privacy)).
+2. **Add the page to a project.** Open a Jira project that has releases (the **Releases** page; give at least one
+   unreleased release a due date). In the project's tab bar, click **+** → **Apps** → **Ship Forecast** → **Add to navigation**.
+   Then click the new **Ship Forecast** tab.
+3. **Ticket panel (optional).** Open any ticket. Under its title, click the apps button and choose **Ship Forecast**.
+   Jira adds the panel to that ticket.
+4. **Rovo agent (optional).** Click **Ask Rovo**, open the agent picker, and choose **Release Forecaster**.
+   Try "Will we ship our next release on time?" or "Make our due date safe".
+5. **Claude or another MCP client (optional).**
+   1. In [Atlassian Administration](https://admin.atlassian.com): **Apps** → **Sites** → your site → **Connected apps**
+      → **Ship Forecast**, and turn on its tools. They are off by default.
+   2. In your MCP client, add a remote MCP server with this URL, then sign in and pick your site:
+      ```
+      https://mcp.atlassian.com/forge/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09
+      ```
+      For Claude Code: `claude mcp add --transport http ship-forecast https://mcp.atlassian.com/forge/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09`
+   3. Known Atlassian issue: turning on the tools can fail if the app is also installed on Confluence.
+      Install on Jira only, turn the tools on, then add Confluence if you want it.
+
+### No history on your site?
+
+Ship Forecast still works: with fewer than 15 tickets finished in the last 12 weeks it estimates from the release's own
+pace and says so ("Low confidence"). To see the full experience, import the demo team: [`ship-forecast/seed/README.md`](ship-forecast/seed/README.md)
+generates a CSV for Jira's importer (12 weeks of a payments team's work, a risky v2.0 release, two finished releases).
+
+## How the forecast works
+
+1. **Pace.** Count how many tickets the project finished on each working day of the last 12 weeks (or since its
+   first finished ticket, for a young project). Weekend work counts toward the next Monday.
+2. **Simulate.** In each of 10,000 runs, draw a random past day's count for every future working day until the
+   release's open tickets run out. The spread of finish days is the forecast: the chance of finishing by each date,
+   plus the most likely (50%), 85% and 95% dates.
+3. **Weather.** The chance of finishing by the release's due date: sunny ≥ 75%, cloudy ≥ 50%, storm below.
+4. **Risks.** Each open ticket is checked for: blocked by unfinished work, no update for 5+ days, reopened,
+   unassigned, added after the release started. Riskiest first.
+5. **Thin history.** Under 15 finished tickets, it switches to an estimate from the release's own pace (or an assumed
+   one ticket a day on an empty site) and labels the forecast low confidence.
+
+The engine is plain TypeScript (`ship-forecast/src/engine`), shared by the Forge functions and the browser, so what-ifs
+run instantly on the page. A fixed random seed keeps the numbers stable between reloads.
+
+## Rovo and MCP tools
+
+| Tool | Changes Jira? | What it returns |
+|---|---|---|
+| `get_release_forecast` | No | Chance by the due date, likely / 85% / 95% dates, tickets left, pace, top risks |
+| `list_release_risks` | No | The riskiest open tickets with reasons |
+| `simulate_scope_cut` | No | How the chance changes if the given tickets were left out |
+| `suggest_scope_cut` | No | The fewest tickets to move to the next release to make the forecast sunny |
+| `move_tickets_to_release` | **Yes**: fix versions only | Moves the confirmed tickets (at most 10) to a later release and returns the new chance |
+| `get_track_record` | No | How the forecast would have called the last finished releases |
+
+Every tool takes a project key and a release name (both optional on a Jira page).
+
+## Permissions and privacy
+
+- **Scopes:** `read:jira-work` and `read:jira-user` to read releases, tickets and their history;
+  `write:jira-work` only for `move_tickets_to_release`.
+- **Runs as you.** The page, the ticket panel and the tools read Jira as the signed-in person, so they only see what
+  that person can see. If an MCP client hasn't been granted per-user consent, the tools fall back to the app's access
+  only after Jira confirms the asking person may browse the project (and edit tickets, to move them).
+- **Nothing is stored.** Ship Forecast keeps no data: every forecast is computed from Jira when you open it.
+  Nothing is sent outside Atlassian's platform. See [PRIVACY.md](PRIVACY.md).
+- Runs entirely on Atlassian Forge (eligible for *Runs on Atlassian*).
+
+## Development
+
+```bash
+cd ship-forecast
+npm install && npm --prefix static/forecast-ui install
+npm test            # engine, Jira parsing and action logic (Vitest)
+npm run typecheck
+npm run deploy      # builds the UI and deploys to the development environment
+forge install --upgrade --site <your-site>.atlassian.net --product jira -e development   # after scope changes
+```
+
+Layout:
+
+```
+ship-forecast/
+  manifest.yml            project page, ticket panel, Rovo agent, 6 actions, MCP module
+  src/engine/             forecast, risks, scope-cut planner, track record replay, wording (pure TypeScript)
+  src/jira/               REST client (/search/jql) and JSON parsing
+  src/resolvers/          functions behind the page and the ticket panel (asUser)
+  src/actions/            Rovo / MCP actions
+  static/forecast-ui/     React + Vite Custom UI (page and ticket panel)
+  seed/                   demo data generator for Jira's CSV importer
+  tests/
+```
