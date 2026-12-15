@@ -1,12 +1,16 @@
 // Ship Forecast project page: pick a release, see its weather, cut scope to see what changes.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { planScopeCut } from '@engine/cut';
 import { forecastRelease } from '@engine/forecast';
-import { describeForecast, describeWhatIf, formatDay } from '@engine/narrate';
+import { describeForecast, describeWhatIf, formatDay, formatPercent } from '@engine/narrate';
 import type { ForecastData } from '@engine/types';
 import { fetchForecastData, fetchReleases, type ReleasesResponse } from './api';
 import { ChanceCurve } from './ChanceCurve';
 import { Scope } from './Scope';
 import { Sky } from './Sky';
+
+/** How often the page quietly re-reads Jira while it is on screen. */
+const REFRESH_MS = 20_000;
 
 export default function App() {
   const [releases, setReleases] = useState<ReleasesResponse | null>(null);
@@ -34,6 +38,38 @@ export default function App() {
       .catch((e: unknown) => setError(messageOf(e)));
   }, [versionId]);
 
+  // Keep the forecast live: when someone (or Rovo, or Claude over MCP) changes the
+  // release in Jira, the sky updates on its own. Quiet: no loading state, and a
+  // failed refresh just waits for the next one.
+  const refreshing = useRef(false);
+  useEffect(() => {
+    if (!versionId) return;
+    const refresh = () => {
+      if (refreshing.current || document.visibilityState !== 'visible') return;
+      refreshing.current = true;
+      fetchForecastData(versionId)
+        .then((d) => {
+          if (d.release.id !== versionId) return;
+          setData(d);
+          // A ticket that left the release (or finished) can't stay in the what-if.
+          const open = new Set(d.issues.filter((i) => i.statusCategory !== 'done').map((i) => i.key));
+          setExcluded((x) => (x.every((k) => open.has(k)) ? x : x.filter((k) => open.has(k))));
+        })
+        .catch(() => {})
+        .finally(() => {
+          refreshing.current = false;
+        });
+    };
+    const timer = window.setInterval(refresh, REFRESH_MS);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [versionId]);
+
   // Forecast from the viewer's own calendar day (the server runs in UTC, which is
   // already "tomorrow" on a North American evening).
   const local = useMemo(() => (data ? { ...data, now: localNoon() } : null), [data]);
@@ -41,6 +77,12 @@ export default function App() {
   const forecast = useMemo(
     () => (local && excluded.length > 0 ? forecastRelease(local, { excludeKeys: excluded }) : baseline),
     [local, excluded, baseline],
+  );
+
+  // "Make it safe": the fewest tickets whose removal turns the forecast sunny.
+  const plan = useMemo(
+    () => (local && baseline && baseline.chanceByDue !== null && baseline.weather !== 'sunny' ? planScopeCut(local) : null),
+    [local, baseline],
   );
 
   const exclude = useCallback((key: string) => setExcluded((x) => (x.includes(key) ? x : [...x, key])), []);
@@ -94,10 +136,20 @@ export default function App() {
         <>
           {text.confidence && <p className="message message--warning">{text.confidence}</p>}
           <Sky forecast={forecast} releaseName={release.name} />
-          {excluded.length > 0 && (
+          {excluded.length > 0 ? (
             <p className="whatif">
               {describeWhatIf(baseline, forecast, excluded.length)} This is a what-if: nothing has changed in Jira.
             </p>
+          ) : (
+            plan?.status === 'found' &&
+            plan.after?.chanceByDue != null && (
+              <p className="whatif whatif--suggest">
+                Leaving out {listKeys(plan.keys)} would make it sunny: {formatPercent(plan.after.chanceByDue)}.{' '}
+                <button type="button" className="link-button link-button--inline" onClick={() => setExcluded(plan.keys)}>
+                  Try it
+                </button>
+              </p>
+            )
           )}
           <div className="grid">
             <div className="grid__main">
@@ -139,6 +191,10 @@ function localNoon(): string {
   const d = new Date();
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return `${day}T12:00:00.000Z`;
+}
+
+function listKeys(keys: string[]): string {
+  return keys.length <= 1 ? keys.join('') : `${keys.slice(0, -1).join(', ')} and ${keys[keys.length - 1]}`;
 }
 
 function messageOf(e: unknown): string {

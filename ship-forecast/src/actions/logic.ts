@@ -1,8 +1,9 @@
 // Pure logic behind the Rovo / MCP actions: choosing the release, reading
 // ticket keys, and phrasing answers. No Forge imports, so it is unit-tested.
+import type { CutPlan } from '../engine/cut';
 import type { Forecast } from '../engine/forecast';
 import { describeForecast, formatDay, formatPercent } from '../engine/narrate';
-import type { ReleaseInfo } from '../engine/types';
+import type { IssueSnapshot, ReleaseInfo } from '../engine/types';
 
 export type Picked = ReleaseInfo | { error: string };
 
@@ -113,4 +114,81 @@ export function localNoon(timeZone: string | undefined, at: Date = new Date()): 
     }
   }
   return `${day}T12:00:00.000Z`;
+}
+
+// ---------- "Make Friday safe": suggest a cut, then move tickets ----------
+
+/** The release tickets would move to: the next open one by due date, else an undated one. */
+export function pickNextRelease(releases: ReleaseInfo[], fromId: string): ReleaseInfo | null {
+  const from = releases.find((r) => r.id === fromId);
+  const others = releases.filter((r) => r.id !== fromId);
+  const later = from?.releaseDate
+    ? others.filter((r) => r.releaseDate && r.releaseDate > from.releaseDate!).sort((a, b) => a.releaseDate!.localeCompare(b.releaseDate!))
+    : [];
+  return later[0] ?? others.find((r) => !r.releaseDate) ?? null;
+}
+
+/** Which requested keys can be moved: open tickets of this release. The rest, with a reason. */
+export function splitMovable(issues: IssueSnapshot[], keys: string[]): { movable: string[]; skipped: string[] } {
+  const byKey = new Map(issues.map((i) => [i.key, i]));
+  const movable: string[] = [];
+  const skipped: string[] = [];
+  for (const k of keys) {
+    const i = byKey.get(k);
+    if (!i) skipped.push(`${k} is not in this release`);
+    else if (i.statusCategory === 'done') skipped.push(`${k} is already done`);
+    else movable.push(k);
+  }
+  return { movable, skipped };
+}
+
+function list(items: string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+export function suggestAnswer(plan: CutPlan, release: ReleaseInfo, next: ReleaseInfo | null) {
+  const { before, after } = plan;
+  const due = before.dueDate ? formatDay(before.dueDate, before.start) : '';
+  const now = before.chanceByDue === null ? '' : formatPercent(before.chanceByDue);
+  const risks = new Map(before.risks.map((r) => [r.key, r.signals.map((s) => s.text).join('; ')]));
+  const summaries = new Map(before.risks.map((r) => [r.key, r.summary]));
+  const describe = (key: string) => {
+    const reason = risks.get(key);
+    const summary = summaries.get(key);
+    return [key, summary, reason ? `(${reason})` : ''].filter(Boolean).join(' ');
+  };
+
+  let answer: string;
+  if (plan.status === 'no-due-date') answer = `${release.name} has no due date, so there is no date to make safe.`;
+  else if (plan.status === 'already-sunny')
+    answer = `${release.name} is already sunny: a ${now} chance of shipping by ${due}. No need to cut anything.`;
+  else {
+    const reach = after?.chanceByDue == null ? '' : `${formatPercent(after.chanceByDue)} (${after.weather})`;
+    const cut = list(plan.keys.map(describe));
+    const opening = `${release.name} has a ${now} chance of shipping by ${due}.`;
+    if (plan.status === 'not-enough')
+      answer = `${opening} Even leaving out ${plan.keys.length} tickets (${cut}) only raises it to ${reach}. The due date itself looks out of reach; consider moving it.`;
+    else if (!next)
+      answer = `${opening} Leaving out ${cut} would raise it to ${reach}. There is no later release to move them to; create one first.`;
+    else
+      answer = `${opening} Moving ${cut} to ${next.name} raises it to ${reach}. Nothing has changed yet: ask the person before moving them with move_tickets_to_release.`;
+  }
+  return {
+    answer,
+    release: release.name,
+    status: plan.status,
+    suggestedKeys: plan.keys,
+    moveTo: next?.name ?? null,
+    chanceBefore: pct(before.chanceByDue),
+    chanceAfter: after ? pct(after.chanceByDue) : null,
+  };
+}
+
+export function moveAnswer(moved: string[], skipped: string[], from: ReleaseInfo, to: ReleaseInfo, after: Forecast): string {
+  const parts = [moved.length ? `Moved ${list(moved)} from ${from.name} to ${to.name}.` : 'Nothing was moved.'];
+  for (const s of skipped) parts.push(`${s}.`);
+  if (after.chanceByDue !== null && after.dueDate)
+    parts.push(`There's now a ${formatPercent(after.chanceByDue)} chance ${from.name} ships by ${formatDay(after.dueDate, after.start)}.`);
+  else parts.push(describeForecast(after, from.name).headline);
+  return parts.join(' ');
 }

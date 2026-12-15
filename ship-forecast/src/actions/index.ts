@@ -5,15 +5,28 @@
 // (asApp), but only after Jira confirms that person may browse the project.
 
 import api, { route } from '@forge/api';
+import { planScopeCut } from '../engine/cut';
 import { forecastRelease } from '../engine/forecast';
 import type { ReleaseInfo } from '../engine/types';
 import { getForecastData, listOpenReleases, type JiraRequester } from '../jira/client';
-import { forecastAnswer, localNoon, parseTicketKeys, pickRelease, risksAnswer, scopeCutAnswer } from './logic';
+import {
+  forecastAnswer,
+  localNoon,
+  moveAnswer,
+  parseTicketKeys,
+  pickNextRelease,
+  pickRelease,
+  risksAnswer,
+  scopeCutAnswer,
+  splitMovable,
+  suggestAnswer,
+} from './logic';
 
 interface ActionPayload {
   projectKey?: string;
   release?: string;
   ticketKeys?: string;
+  toRelease?: string;
   context?: { jira?: { projectKey?: string }; accountId?: string };
 }
 
@@ -24,12 +37,14 @@ interface ActionContext {
 
 class Refusal extends Error {}
 
+type Permission = 'BROWSE_PROJECTS' | 'EDIT_ISSUES';
+
 interface Access {
   jira: JiraRequester;
   /** The asking person's Jira time zone, if known. */
   timeZone?: string;
-  /** Throws a Refusal unless the asking user may browse every listed project id. */
-  assertCanBrowse: (projectIds: string[]) => Promise<void>;
+  /** Throws a Refusal unless the asking user has `permission` in every listed project id. */
+  assertCan: (permission: Permission, projectIds: string[]) => Promise<void>;
   /** Project ids (from the list) the asking user may browse. */
   browsable: (projectIds: string[]) => Promise<Set<string>>;
 }
@@ -40,7 +55,7 @@ async function accessFor(payload: ActionPayload, context: ActionContext | undefi
     if (me.ok) {
       const { timeZone } = (await me.json()) as { timeZone?: string };
       // Jira enforces the user's own permissions on every call.
-      return { jira: api.asUser(), timeZone, assertCanBrowse: async () => {}, browsable: async (ids) => new Set(ids) };
+      return { jira: api.asUser(), timeZone, assertCan: async () => {}, browsable: async (ids) => new Set(ids) };
     }
   } catch {
     // No user consent for this client: fall through to app access with explicit checks.
@@ -49,29 +64,31 @@ async function accessFor(payload: ActionPayload, context: ActionContext | undefi
   const accountId = context?.principal?.accountId ?? context?.accountId ?? payload.context?.accountId;
   if (!accountId) throw new Refusal("I couldn't confirm who is asking, so I can't read Jira for you.");
 
-  const browsable = async (projectIds: string[]) => {
+  const allowed = async (permission: Permission, projectIds: string[]) => {
     if (projectIds.length === 0) return new Set<string>();
     const res = await api.asApp().requestJira(route`/rest/api/3/permissions/check`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         accountId,
-        projectPermissions: [{ permissions: ['BROWSE_PROJECTS'], projects: projectIds.map(Number) }],
+        projectPermissions: [{ permissions: [permission], projects: projectIds.map(Number) }],
       }),
     });
     if (!res.ok) throw new Refusal("I couldn't confirm your access to this project, so I won't share its data.");
     const body = (await res.json()) as { projectPermissions?: { permission: string; projects?: number[] }[] };
     return new Set((body.projectPermissions?.[0]?.projects ?? []).map(String));
   };
+  const browsable = (projectIds: string[]) => allowed('BROWSE_PROJECTS', projectIds);
   const who = await api.asApp().requestJira(route`/rest/api/3/user?accountId=${accountId}`, { headers: { Accept: 'application/json' } });
   const timeZone = who.ok ? ((await who.json()) as { timeZone?: string }).timeZone : undefined;
   return {
     jira: api.asApp(),
     timeZone,
     browsable,
-    assertCanBrowse: async (ids) => {
-      const ok = await browsable(ids);
-      if (!ids.every((id) => ok.has(id))) throw new Refusal("You don't have access to that project.");
+    assertCan: async (permission, ids) => {
+      const ok = await allowed(permission, ids);
+      if (!ids.every((id) => ok.has(id)))
+        throw new Refusal(permission === 'EDIT_ISSUES' ? "You don't have permission to edit tickets in that project." : "You don't have access to that project.");
     },
   };
 }
@@ -85,16 +102,24 @@ async function getJson<T>(jira: JiraRequester, r: ReturnType<typeof route>): Pro
 }
 
 /** Works out which project and release the question is about. */
-async function resolveTarget(access: Access, payload: ActionPayload): Promise<{ projectKey: string; release: ReleaseInfo }> {
+interface Target {
+  projectKey: string;
+  projectId: string;
+  release: ReleaseInfo;
+  releases: ReleaseInfo[];
+}
+
+async function resolveTarget(access: Access, payload: ActionPayload): Promise<Target> {
   const projectKey = clean(payload.projectKey)?.toUpperCase() ?? clean(payload.context?.jira?.projectKey);
   const query = clean(payload.release);
 
   if (projectKey) {
     const project = await getJson<{ id: string; key: string }>(access.jira, route`/rest/api/3/project/${projectKey}`);
-    await access.assertCanBrowse([project.id]);
-    const picked = pickRelease(await listOpenReleases(access.jira, project.key), query);
+    await access.assertCan('BROWSE_PROJECTS', [project.id]);
+    const releases = await listOpenReleases(access.jira, project.key);
+    const picked = pickRelease(releases, query);
     if ('error' in picked) throw new Refusal(`${project.key}: ${picked.error}`);
-    return { projectKey: project.key, release: picked };
+    return { projectKey: project.key, projectId: project.id, release: picked, releases };
   }
 
   if (!query) throw new Refusal('Which project and release? For example: project PAY, release "v2.0 Launch".');
@@ -105,12 +130,13 @@ async function resolveTarget(access: Access, payload: ActionPayload): Promise<{ 
   const projects = page.values.filter((p) => allowed.has(p.id));
   const matches = (
     await Promise.all(
-      projects.map(async (p) => {
-        const picked = pickRelease(await listOpenReleases(access.jira, p.key), query);
-        return 'error' in picked ? null : { projectKey: p.key, release: picked };
+      projects.map(async (p): Promise<Target | null> => {
+        const releases = await listOpenReleases(access.jira, p.key);
+        const picked = pickRelease(releases, query);
+        return 'error' in picked ? null : { projectKey: p.key, projectId: p.id, release: picked, releases };
       }),
     )
-  ).filter((m): m is { projectKey: string; release: ReleaseInfo } => m !== null);
+  ).filter((m): m is Target => m !== null);
 
   if (matches.length === 1) return matches[0];
   if (matches.length === 0) throw new Refusal(`I couldn't find an open release called "${query}". Which project is it in?`);
@@ -132,10 +158,10 @@ async function run<T>(fn: () => Promise<T>): Promise<T | { answer: string }> {
 
 async function load(payload: ActionPayload, context: ActionContext | undefined) {
   const access = await accessFor(payload, context);
-  const { projectKey, release } = await resolveTarget(access, payload);
-  const data = await getForecastData(access.jira, projectKey, release.id);
+  const target = await resolveTarget(access, payload);
+  const data = await getForecastData(access.jira, target.projectKey, target.release.id);
   // Count days from the person's own "today", matching what the project page shows them.
-  return { data: { ...data, now: localNoon(access.timeZone) }, release: data.release };
+  return { access, target, data: { ...data, now: localNoon(access.timeZone) }, release: data.release };
 }
 
 export const getReleaseForecast = (payload: ActionPayload, context?: ActionContext) =>
@@ -159,4 +185,60 @@ export const simulateScopeCut = (payload: ActionPayload, context?: ActionContext
     const cut = asked.filter((k) => open.has(k));
     const unknown = asked.filter((k) => !open.has(k));
     return scopeCutAnswer(forecastRelease(data), forecastRelease(data, { excludeKeys: cut }), release, cut, unknown);
+  });
+
+export const suggestScopeCut = (payload: ActionPayload, context?: ActionContext) =>
+  run(async () => {
+    const { data, release, target } = await load(payload, context);
+    return suggestAnswer(planScopeCut(data), release, pickNextRelease(target.releases, release.id));
+  });
+
+/** The most tickets one call may move: a guard against a runaway request. */
+const MAX_MOVE = 10;
+
+/**
+ * The one action that changes Jira: moves open tickets from a release to a later
+ * one (their fix version). Rovo asks the person to confirm before it runs.
+ */
+export const moveTicketsToRelease = (payload: ActionPayload, context?: ActionContext) =>
+  run(async () => {
+    const asked = parseTicketKeys(payload.ticketKeys);
+    if (asked.length === 0) throw new Refusal('Which tickets should I move? For example: PAY-154, PAY-155.');
+    if (asked.length > MAX_MOVE) throw new Refusal(`I move at most ${MAX_MOVE} tickets at a time.`);
+
+    const { access, target, data, release } = await load(payload, context);
+    await access.assertCan('EDIT_ISSUES', [target.projectId]);
+
+    const others = target.releases.filter((r) => r.id !== release.id);
+    let to: ReleaseInfo | null;
+    if (clean(payload.toRelease)) {
+      const picked = pickRelease(others, payload.toRelease);
+      if ('error' in picked) throw new Refusal(`Moving to: ${picked.error}`);
+      to = picked;
+    } else to = pickNextRelease(target.releases, release.id);
+    if (!to) throw new Refusal(`There is no later release in ${target.projectKey} to move tickets to; create one first.`);
+
+    const { movable, skipped } = splitMovable(data.issues, asked);
+    const results = await Promise.all(
+      movable.map(async (key) => {
+        const res = await access.jira.requestJira(route`/rest/api/3/issue/${key}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ update: { fixVersions: [{ remove: { id: release.id } }, { add: { id: to.id } }] } }),
+        });
+        return { key, ok: res.ok, status: res.status };
+      }),
+    );
+    const moved = results.filter((r) => r.ok).map((r) => r.key);
+    for (const r of results.filter((x) => !x.ok)) skipped.push(`Jira refused to move ${r.key} (${r.status})`);
+
+    const after = forecastRelease({ ...data, issues: data.issues.filter((i) => !moved.includes(i.key)) });
+    return {
+      answer: moveAnswer(moved, skipped, release, to, after),
+      release: release.name,
+      movedTo: to.name,
+      moved,
+      notMoved: skipped,
+      chanceNow: after.chanceByDue === null ? null : Math.round(after.chanceByDue * 100),
+    };
   });

@@ -206,3 +206,7 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091e4226, 0 0 1px #091e424f);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* ---------- suggestion ---------- */
+.whatif--suggest { color: var(--ink); }
+.link-button--inline { margin-left: 0; font-size: inherit; font-weight: 653; }

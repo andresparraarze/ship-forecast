@@ -18,8 +18,13 @@ modules:
         Always get the numbers from your actions; never guess or do the maths yourself.
         - "Will we make it?", "What's the forecast?", "When will v2.0 be done?" -> get_release_forecast
         - "What's at risk?", "What's blocking us?", "Which tickets worry you?" -> list_release_risks
-        - "What if we drop PAY-154?", "What should we cut to make Friday?" -> simulate_scope_cut
-          (to suggest cuts, first call list_release_risks, then simulate cutting the riskiest one or two)
+        - "What if we drop PAY-154?" -> simulate_scope_cut
+        - "Make Friday safe", "What should we cut to make the date?" -> suggest_scope_cut
+
+        Changing Jira: move_tickets_to_release is the only action that changes anything.
+        Use it only after you have shown the person exactly which tickets would move and to
+        which release, and they have clearly said yes. Move exactly those tickets, never others.
+        Afterwards, report the new chance it returns.
 
         Pass the project key and release name if the person gave them. If you are on a Jira
         project page, the project is already known. If an action asks which project or release,
@@ -35,11 +40,13 @@ modules:
       conversationStarters:
         - Will we ship our next release on time?
         - What's putting the release at risk?
-        - What should we cut to make the due date?
+        - Make our due date safe
       actions:
         - get_release_forecast
         - list_release_risks
         - simulate_scope_cut
+        - suggest_scope_cut
+        - move_tickets_to_release
 
   action:
     - key: get_release_forecast
@@ -96,6 +103,49 @@ modules:
           required: false
           description: The release (fix version) name or id. Defaults to the next release that has a due date.
 
+    - key: suggest_scope_cut
+      name: Suggest scope cut
+      function: suggest-scope-cut
+      actionVerb: GET
+      description: Make the due date safe - finds the fewest, riskiest tickets to move to the next release so the chance of shipping on time turns sunny (75% or more). Read-only; it only suggests.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PAY.
+        release:
+          title: Release
+          type: string
+          required: false
+          description: The release (fix version) name or id. Defaults to the next release that has a due date.
+    - key: move_tickets_to_release
+      name: Move tickets to release
+      function: move-tickets-to-release
+      actionVerb: UPDATE
+      description: Moves open tickets out of a release into a later one (changes their fix version). Only after the person has confirmed the exact tickets. Returns the new forecast.
+      inputs:
+        ticketKeys:
+          title: Tickets to move
+          type: string
+          required: true
+          description: Comma-separated keys of the tickets to move, for example "PAY-154, PAY-155". At most 10.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PAY.
+        release:
+          title: From release
+          type: string
+          required: false
+          description: The release the tickets are in now. Defaults to the next release that has a due date.
+        toRelease:
+          title: To release
+          type: string
+          required: false
+          description: The release to move them to. Defaults to the next release after the current one.
+
   rovo:mcp:
     - key: ship-forecast-mcp
       name: Ship Forecast
@@ -103,6 +153,8 @@ modules:
         - get_release_forecast
         - list_release_risks
         - simulate_scope_cut
+        - suggest_scope_cut
+        - move_tickets_to_release
 
   function:
     - key: resolver
@@ -113,6 +165,10 @@ modules:
       handler: index.listReleaseRisks
     - key: simulate-scope-cut
       handler: index.simulateScopeCut
+    - key: suggest-scope-cut
+      handler: index.suggestScopeCut
+    - key: move-tickets-to-release
+      handler: index.moveTicketsToRelease
 
 resources:
   - key: main
@@ -122,6 +178,7 @@ permissions:
   scopes:
     - read:jira-work
     - read:jira-user
+    - write:jira-work
 
 app:
   runtime:

@@ -12,9 +12,10 @@ Codegeist 2026 deadline: **Tue Dec 22, 2026, 12:00 PM Pacific**.
 - No hardcoded demo values in the engine or shipped logic. Demo data comes from `seed/` via CSV import.
 
 ## Rules
-- UI resolvers read Jira **asUser** (people only see what they can see). Rovo/MCP action handlers read **asApp** (asUser can fail without consent for external MCP clients).
+- UI resolvers read Jira **asUser** (people only see what they can see). Rovo/MCP actions also use **asUser**; only when that fails (external MCP clients without user consent) they fall back to **asApp**, after a `/permissions/check` for the asking account (BROWSE_PROJECTS to read, EDIT_ISSUES to move tickets).
+- `move_tickets_to_release` is the only action that writes to Jira (fix versions only, at most 10 tickets, after the person confirms).
 - Use `/rest/api/3/search/jql` (the old `/search` is retired) and `/search/approximate-count` for counts.
-- Keep scopes minimal: currently `read:jira-work`, `read:jira-user`. Adding a scope means redeploy **and** `forge install --upgrade`.
+- Keep scopes minimal: currently `read:jira-work`, `read:jira-user`, `write:jira-work` (for moving tickets between releases). Adding a scope means redeploy **and** `forge install --upgrade`.
 - Tests: Vitest with fixed seeds (`npm test`). Write the failing test first.
 
 ## Commands (run from this directory)
