@@ -9,6 +9,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@fontsource-variable/big-shoulders-display": "^5.3.1",
     "@forge/bridge": "^7.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
