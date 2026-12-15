@@ -17,9 +17,14 @@ export const asApp = (): JiraRequester => api.asApp();
 /** History window used for throughput: 12 weeks. */
 export const HISTORY_DAYS = 84;
 
-const PAGE_SIZE = 100;
-/** Safety cap so a huge project can't blow the function's time budget. */
-const MAX_PAGES = 20;
+/** Jira returns up to 5,000 ids per page when only `id` is asked for... */
+const ID_PAGE_SIZE = 5000;
+/** ...but at most 100 tickets per page with any other field, so details come in batches. */
+const DETAIL_BATCH = 100;
+/** Detail batches in flight at once: fast, without tripping Jira's rate limits. */
+const CONCURRENCY = 6;
+/** Safety cap (20,000 tickets) so a huge project can't blow the function's time budget. */
+const MAX_ID_PAGES = 4;
 
 interface RequestOptions {
   method?: 'GET' | 'POST';
@@ -75,32 +80,53 @@ export async function getRelease(jira: JiraRequester, versionId: string): Promis
 // ---------- Search (new /search/jql endpoint; the old /search is retired) ----------
 
 interface SearchPage<F> {
-  issues: { key: string; fields: F; changelog?: Changelog }[];
+  issues: { id: string; key: string; fields: F; changelog?: Changelog }[];
   nextPageToken?: string;
   isLast?: boolean;
 }
 
-async function searchAll<F>(
+function search<F>(jira: JiraRequester, body: Record<string, unknown>): Promise<SearchPage<F>> {
+  return getJson<SearchPage<F>>(jira, route`/rest/api/3/search/jql`, { method: 'POST', body: JSON.stringify(body) });
+}
+
+/**
+ * Every ticket matching `jql`, in the search's order. Paging 100 at a time is slow
+ * for big releases (one round trip after another), so this first collects the ids
+ * in pages of 5,000, then loads the fields in parallel batches of 100.
+ */
+export async function searchAll<F>(
   jira: JiraRequester,
   jql: string,
   fields: string[],
   expand?: string,
 ): Promise<SearchPage<F>['issues']> {
-  const out: SearchPage<F>['issues'] = [];
+  const ids: string[] = [];
   let nextPageToken: string | undefined;
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const body: Record<string, unknown> = { jql, fields, maxResults: PAGE_SIZE };
-    if (expand) body.expand = expand;
-    if (nextPageToken) body.nextPageToken = nextPageToken;
-    const res = await getJson<SearchPage<F>>(jira, route`/rest/api/3/search/jql`, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-    out.push(...res.issues);
+  for (let page = 0; page < MAX_ID_PAGES; page++) {
+    const res = await search<unknown>(jira, { jql, fields: ['id'], maxResults: ID_PAGE_SIZE, ...(nextPageToken && { nextPageToken }) });
+    ids.push(...res.issues.map((i) => i.id));
     if (res.isLast || !res.nextPageToken) break;
     nextPageToken = res.nextPageToken;
   }
-  return out;
+
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += DETAIL_BATCH) batches.push(ids.slice(i, i + DETAIL_BATCH));
+  const byId = new Map<string, SearchPage<F>['issues'][number]>();
+  let next = 0;
+  const worker = async () => {
+    while (next < batches.length) {
+      const batch = batches[next++];
+      const res = await search<F>(jira, {
+        jql: `id in (${batch.join(',')})`,
+        fields,
+        maxResults: DETAIL_BATCH,
+        ...(expand && { expand }),
+      });
+      for (const issue of res.issues) byId.set(issue.id, issue);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, batches.length) }, worker));
+  return ids.map((id) => byId.get(id)).filter((i): i is SearchPage<F>['issues'][number] => !!i);
 }
 
 // ---------- Release issues ----------

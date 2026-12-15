@@ -72,7 +72,7 @@ export function risksAnswer(f: Forecast, release: ReleaseInfo) {
 }
 
 export function scopeCutAnswer(before: Forecast, after: Forecast, release: ReleaseInfo, cut: string[], unknown: string[]) {
-  const due = before.dueDate ? ` by ${formatDay(before.dueDate)}` : '';
+  const due = before.dueDate ? ` by ${formatDay(before.dueDate, before.start)}` : '';
   const parts: string[] = [];
   if (cut.length === 0) parts.push(`None of those tickets are open in ${release.name}, so the forecast is unchanged.`);
   else if (before.chanceByDue !== null && after.chanceByDue !== null)
@@ -81,7 +81,7 @@ export function scopeCutAnswer(before: Forecast, after: Forecast, release: Relea
     );
   else
     parts.push(
-      `Leaving out ${joinKeys(cut)} moves the likely finish of ${release.name} from ${before.p50 ? formatDay(before.p50) : 'over a year'} to ${after.p50 ? formatDay(after.p50) : 'over a year'}.`,
+      `Leaving out ${joinKeys(cut)} moves the likely finish of ${release.name} from ${before.p50 ? formatDay(before.p50, before.start) : 'over a year'} to ${after.p50 ? formatDay(after.p50, after.start) : 'over a year'}.`,
     );
   for (const k of unknown) parts.push(`${k} is not an open ticket in ${release.name}, so it was ignored.`);
   parts.push('Nothing was changed in Jira.');

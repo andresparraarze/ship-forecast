@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
-import { describeForecast, formatDay, formatPercent } from '../../src/engine/narrate';
+import { describeForecast, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`A-${i + 1}`));
@@ -9,6 +9,19 @@ describe('formatDay', () => {
   it('reads like a person would say it', () => {
     expect(formatDay('2026-12-24')).toBe('Thu, Dec 24');
     expect(formatDay('2027-01-08')).toBe('Fri, Jan 8');
+  });
+  it('adds the year when it is not the year of the reference day', () => {
+    expect(formatDay('2027-11-18', '2026-12-14')).toBe('Thu, Nov 18, 2027');
+    expect(formatDay('2026-12-24', '2026-12-14')).toBe('Thu, Dec 24');
+  });
+});
+
+describe('describeForecast, far-off finish', () => {
+  it("says the year of a finish that falls in the next year", () => {
+    const issues = Array.from({ length: 150 }, (_, i) => issue(`L-${i + 1}`));
+    const f = forecastRelease(data({ issues, historyResolved: steadyHistory(1), release: release({ releaseDate: null }) }));
+    expect(f.start).toBe('2026-12-14');
+    expect(describeForecast(f, 'Big').headline).toMatch(/, 2027\./);
   });
 });
 
@@ -51,5 +64,29 @@ describe('describeForecast', () => {
     expect(describeForecast(f, 'v2.0').confidence).toMatch(/^Low confidence/);
     const g = forecastRelease(data({ issues: open(4), historyResolved: steadyHistory(2) }));
     expect(describeForecast(g, 'v2.0').confidence).toBeNull();
+  });
+});
+
+describe('describeWhatIf', () => {
+  const input = (due: string) => data({ issues: open(10), historyResolved: steadyHistory(2), release: release({ releaseDate: due }) });
+  it('reports the change in chance', () => {
+    const d = input('2026-12-24');
+    const before = forecastRelease({ ...d, issues: [...open(10), ...Array.from({ length: 20 }, (_, i) => issue(`B-${i}`))] });
+    const after = forecastRelease(d);
+    expect(describeWhatIf(before, after, 20)).toMatch(/^Leaving out 20 tickets moves the chance from \d+% to \d+%\.$/);
+  });
+  it('talks about the finish date when the chance does not move', () => {
+    const d = input('2027-01-29');
+    const before = forecastRelease(d);
+    const after = forecastRelease(d, { excludeKeys: ['A-1', 'A-2', 'A-3', 'A-4'] });
+    expect(describeWhatIf(before, after, 4)).toBe(
+      `Leaving out 4 tickets keeps the chance at 100%, and moves the likely finish from ${formatDay(before.p50!)} to ${formatDay(after.p50!)}.`,
+    );
+  });
+  it('handles a release with no due date', () => {
+    const d = data({ issues: open(10), historyResolved: steadyHistory(2), release: release({ releaseDate: null }) });
+    expect(describeWhatIf(forecastRelease(d), forecastRelease(d, { excludeKeys: ['A-1', 'A-2', 'A-3', 'A-4'] }), 4)).toMatch(
+      /^Leaving out 4 tickets moves the likely finish from .+ to .+\.$/,
+    );
   });
 });

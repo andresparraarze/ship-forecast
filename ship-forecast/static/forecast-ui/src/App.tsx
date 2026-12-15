@@ -1,7 +1,7 @@
 // Ship Forecast project page: pick a release, see its weather, cut scope to see what changes.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { forecastRelease } from '@engine/forecast';
-import { describeForecast, formatDay, formatPercent } from '@engine/narrate';
+import { describeForecast, describeWhatIf, formatDay } from '@engine/narrate';
 import type { ForecastData } from '@engine/types';
 import { fetchForecastData, fetchReleases, type ReleasesResponse } from './api';
 import { ChanceCurve } from './ChanceCurve';
@@ -81,7 +81,7 @@ export default function App() {
             {releases.releases.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
-                {r.releaseDate ? `, due ${formatDay(r.releaseDate)}` : ', no due date'}
+                {r.releaseDate ? `, due ${formatDay(r.releaseDate, localNoon().slice(0, 10))}` : ', no due date'}
               </option>
             ))}
           </select>
@@ -94,11 +94,9 @@ export default function App() {
         <>
           {text.confidence && <p className="message message--warning">{text.confidence}</p>}
           <Sky forecast={forecast} releaseName={release.name} />
-          {excluded.length > 0 && baseline.chanceByDue !== null && forecast.chanceByDue !== null && (
+          {excluded.length > 0 && (
             <p className="whatif">
-              Leaving out {excluded.length} ticket{excluded.length === 1 ? '' : 's'} moves the chance from{' '}
-              {formatPercent(baseline.chanceByDue)} to {formatPercent(forecast.chanceByDue)}. This is a what-if: nothing has
-              changed in Jira.
+              {describeWhatIf(baseline, forecast, excluded.length)} This is a what-if: nothing has changed in Jira.
             </p>
           )}
           <div className="grid">

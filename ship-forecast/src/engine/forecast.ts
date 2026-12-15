@@ -17,14 +17,20 @@ export const ASSUMED_RATE = 1;
 const DEFAULT_RUNS = 10_000;
 const DEFAULT_SEED = 20261222;
 const MAX_CURVE_POINTS = 60;
+/** Simulated futures stop after about a year of working days; later finishes count as "over a year". */
+const HORIZON_DAYS = 260;
 
 export interface CurvePoint {
   day: DayString;
+  /** Working days after the forecast's start day (0 = start). Long curves skip days. */
+  index: number;
   /** Chance (0–1) that everything is done by the end of this day. */
   chance: number;
 }
 
 export interface Forecast {
+  /** The first working day of the forecast ("today", or the next working day). */
+  start: DayString;
   total: number;
   done: number;
   remaining: number;
@@ -102,6 +108,7 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
   const pace = choosePace({ ...data, issues }, done, today);
 
   const finishes = simulateFinish({
+    maxDays: HORIZON_DAYS,
     remaining,
     runs,
     rng: mulberry32(options.seed ?? DEFAULT_SEED),
@@ -132,14 +139,21 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
   const chanceByDue = dueIdx === null ? null : chanceBy(dueIdx);
 
   const p95Idx = finishes[Math.max(0, Math.ceil(0.95 * finishes.length) - 1)];
-  const lastIdx = Math.min(
-    MAX_CURVE_POINTS - 1,
-    Math.max(Number.isFinite(p95Idx) ? p95Idx : MAX_CURVE_POINTS, dueIdx ?? 0) + 2,
-  );
-  const curve: CurvePoint[] = [];
-  for (let i = 0; i <= lastIdx; i++) curve.push({ day: addWorkingDays(start, i), chance: chanceBy(i) });
+  // Run the curve a little past the later of the 95% date and the due date. Long
+  // curves are thinned to at most MAX_CURVE_POINTS, keeping both of those days exact.
+  const lastIdx = Math.min(HORIZON_DAYS, Math.max(Number.isFinite(p95Idx) ? p95Idx : HORIZON_DAYS, dueIdx ?? 0) + 2);
+  const step = Math.max(1, Math.ceil(lastIdx / (MAX_CURVE_POINTS - 3)));
+  const indices = new Set<number>();
+  for (let i = 0; i < lastIdx; i += step) indices.add(i);
+  indices.add(lastIdx);
+  if (Number.isFinite(p95Idx)) indices.add(p95Idx);
+  if (dueIdx !== null && dueIdx >= 0) indices.add(dueIdx);
+  const curve: CurvePoint[] = [...indices]
+    .sort((a, b) => a - b)
+    .map((i) => ({ day: addWorkingDays(start, i), index: i, chance: chanceBy(i) }));
 
   return {
+    start,
     total: issues.length + data.doneCount,
     done,
     remaining,

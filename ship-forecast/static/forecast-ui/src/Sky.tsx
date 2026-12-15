@@ -46,7 +46,7 @@ export function Sky({ forecast, releaseName }: Props) {
           </>
         ) : pct === null || !forecast.dueDate ? (
           <>
-            <p className="sky__pct sky__pct--date">{forecast.p50 ? formatDay(forecast.p50) : 'Over a year'}</p>
+            <p className="sky__pct sky__pct--date">{forecast.p50 ? formatDay(forecast.p50, forecast.start) : 'Over a year'}</p>
             <p className="sky__line">is when {releaseName} is most likely done. Add a due date to see the chance of making it.</p>
           </>
         ) : (
@@ -56,11 +56,11 @@ export function Sky({ forecast, releaseName }: Props) {
               <span className="sky__pct-sign">%</span>
             </p>
             <p className="sky__line">
-              chance {releaseName} ships by <strong>{formatDay(forecast.dueDate)}</strong>
+              chance {releaseName} ships by <strong>{formatDay(forecast.dueDate, forecast.start)}</strong>
             </p>
             <p className="sky__sub">
-              Most likely done {forecast.p50 ? formatDay(forecast.p50) : 'after a year'}. 85% sure by{' '}
-              {forecast.p85 ? formatDay(forecast.p85) : 'after a year'}.
+              Most likely done {forecast.p50 ? formatDay(forecast.p50, forecast.start) : 'after a year'}. 85% sure by{' '}
+              {forecast.p85 ? formatDay(forecast.p85, forecast.start) : 'after a year'}.
             </p>
           </>
         )}

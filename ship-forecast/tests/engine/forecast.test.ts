@@ -69,6 +69,19 @@ describe('forecastRelease', () => {
     for (let i = 1; i < chances.length; i++) expect(chances[i]).toBeGreaterThanOrEqual(chances[i - 1]);
     expect(f.curve.some((p) => p.day === f.p95)).toBe(true);
     expect(f.curve[0].day).toBe('2026-12-14');
+    expect(f.curve.map((p) => p.index)).toEqual(f.curve.map((_, i) => i));
+  });
+
+  it('spreads a long curve over at most 60 points, still reaching the p95 date and including the due date', () => {
+    const input = data({ issues: open(150), historyResolved: steadyHistory(1), release: release({ releaseDate: "2027-03-05" }) });
+    const f = forecastRelease(input, { seed: 3 });
+    expect(f.curve.length).toBeLessThanOrEqual(60);
+    expect(f.curve.some((p) => p.day === f.p95)).toBe(true);
+    const due = f.curve.find((p) => p.day === '2027-03-05');
+    expect(due?.chance).toBe(f.chanceByDue);
+    expect(f.curve[f.curve.length - 1].chance).toBeGreaterThan(0.95);
+    const idx = f.curve.map((p) => p.index);
+    for (let i = 1; i < idx.length; i++) expect(idx[i]).toBeGreaterThan(idx[i - 1]);
   });
 
   it('is done and sunny when nothing remains', () => {
@@ -118,5 +131,15 @@ describe('forecastRelease', () => {
       expect(f.lowConfidence).toBe(true);
       expect(f.p50).not.toBeNull();
     });
+  });
+});
+
+describe('forecastRelease, finish beyond the simulated year', () => {
+  it('runs the curve out to the end of the simulated year when the 95% date is beyond it', () => {
+    const input = data({ issues: open(300), historyResolved: steadyHistory(1), release: release({ releaseDate: null }) });
+    const f = forecastRelease(input, { seed: 5 });
+    expect(f.p95).toBeNull();
+    expect(f.curve[f.curve.length - 1].index).toBe(260);
+    expect(f.curve.length).toBeLessThanOrEqual(60);
   });
 });
