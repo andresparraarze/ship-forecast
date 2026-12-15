@@ -80,6 +80,18 @@ const OPEN_SUMMARIES = [
   'Express checkout for returning users', 'Tip jar for marketplace sellers',
 ];
 
+const CONTEXTS = ['', ' (iOS)', ' (Android)', ' (web)', ' in merchant admin', ' for EU merchants'];
+
+/** Unique finished-ticket summaries in a seeded order. */
+function doneSummaries(rng: Rng): string[] {
+  const all = DONE_SUMMARIES.flatMap((s) => CONTEXTS.map((c) => s + c));
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+}
+
 function pick<T>(rng: Rng, list: T[]): T {
   return list[Math.floor(rng() * list.length)];
 }
@@ -111,6 +123,7 @@ function versionFor(resolvedDay: string): string {
 function buildTeam(seed: number): SeedTicket[] {
   const rng = mulberry32(seed);
   const tickets: SeedTicket[] = [];
+  const names = doneSummaries(rng);
   let id = 1;
 
   // 12 weeks of finished work, ending the working day before TODAY.
@@ -122,7 +135,7 @@ function buildTeam(seed: number): SeedTicket[] {
       const resolved = at(d, 10 + Math.floor(rng() * 7));
       tickets.push({
         id: id++,
-        summary: pick(rng, DONE_SUMMARIES),
+        summary: names[(id - 1) % names.length],
         type: rng() < 0.25 ? 'Bug' : rng() < 0.5 ? 'Task' : 'Story',
         status: 'Done',
         created: at(created, 9),
@@ -154,10 +167,12 @@ function buildTeam(seed: number): SeedTicket[] {
 
   // Open work in v2.0 Launch. The first three are the story's risky tickets.
   const recent = at(workingDaysBefore(TODAY, 1), 14);
+  const specials = ['Apple Pay button on checkout', 'Split payments between two cards', 'Instalments option for orders over $200'];
+  const others = OPEN_SUMMARIES.filter((x) => !specials.includes(x));
   for (let i = 0; i < OPEN; i++) {
     const base: SeedTicket = {
       id: id++,
-      summary: OPEN_SUMMARIES[i % OPEN_SUMMARIES.length],
+      summary: i < specials.length ? specials[i] : others[(i - specials.length) % others.length],
       type: 'Story',
       status: i % 3 === 0 ? 'To Do' : i % 3 === 1 ? 'In Progress' : 'In Review',
       created: at(addDays(V20_START, i % 5), 9),
