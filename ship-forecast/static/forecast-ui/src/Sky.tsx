@@ -1,7 +1,7 @@
 // The forecast's hero: a sky whose weather and number change with the chance of shipping.
 import { lazy, Suspense, useMemo, useState } from 'react';
 import type { Forecast } from '@engine/forecast';
-import { formatDay, sureBy } from '@engine/narrate';
+import { describeLikely, formatDay } from '@engine/narrate';
 import { stormModel } from '@engine/storm';
 import type { IssueSnapshot } from '@engine/types';
 import { stormSky } from './stormSky';
@@ -89,7 +89,7 @@ export function Sky({ forecast, releaseName, issues }: Props) {
               chance {releaseName} ships by <strong>{formatDay(forecast.dueDate, forecast.start)}</strong>
             </p>
             <p className="sky__sub">
-              Most likely done {forecast.p50 ? formatDay(forecast.p50, forecast.start) : 'after a year'}. {sureBy(forecast)}.
+              {describeLikely(forecast)}
             </p>
           </>
         )}

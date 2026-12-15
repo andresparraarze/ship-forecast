@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
-import { describeForecast, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
+import { describeForecast, describeLikely, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`A-${i + 1}`));
@@ -41,7 +41,14 @@ describe('describeForecast', () => {
     const text = describeForecast(f, 'v2.0 Launch');
     expect(text.headline).toBe("There's a 0% chance v2.0 Launch ships by Thu, Dec 17.");
     // The chance by that day, not the 85% target, so it matches the day-by-day table.
-    expect(text.likely).toBe('Most likely done Fri, Dec 18. 100% sure by Fri, Dec 18.');
+    // When the likely day and the 85% day match, name the day once.
+    expect(text.likely).toBe('Most likely done Fri, Dec 18, 100% sure by then.');
+  });
+
+  it('names both days when the likely day and the 85% day differ', () => {
+    expect(describeLikely({ start: '2026-12-15', p50: '2026-12-21', p85: '2026-12-25', p85Chance: 0.88 })).toBe(
+      'Most likely done Mon, Dec 21. 88% sure by Fri, Dec 25.',
+    );
   });
 
   it('names the top reasons in plain words', () => {

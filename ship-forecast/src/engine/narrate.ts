@@ -31,6 +31,14 @@ export function sureBy(f: Pick<Forecast, 'p85' | 'p85Chance' | 'start'>): string
   return `${formatPercent(f.p85Chance)} sure by ${formatDay(f.p85, f.start)}`;
 }
 
+/** "Most likely done Mon, Dec 21. 88% sure by Fri, Dec 25." Names the day once when both are the same. */
+export function describeLikely(f: Pick<Forecast, 'p50' | 'p85' | 'p85Chance' | 'start'>): string {
+  if (!f.p50) return 'Not likely done within a year.';
+  const likely = `Most likely done ${formatDay(f.p50, f.start)}`;
+  if (f.p85 === f.p50 && f.p85Chance !== null) return `${likely}, ${formatPercent(f.p85Chance)} sure by then.`;
+  return `${likely}. ${sureBy(f)}.`;
+}
+
 export interface ForecastText {
   headline: string;
   likely: string;
@@ -40,7 +48,7 @@ export interface ForecastText {
 
 export function describeForecast(f: Forecast, releaseName: string): ForecastText {
   const when = (day: DayString | null) => (day ? formatDay(day, f.start) : 'not within a year');
-  const likely = `Most likely done ${when(f.p50)}. ${sureBy(f)}.`;
+  const likely = describeLikely(f);
   let headline: string;
   if (f.remaining === 0) headline = `Every ticket in ${releaseName} is done.`;
   else if (f.chanceByDue === null || !f.dueDate) headline = `${releaseName} has no due date. Most likely done ${when(f.p50)}.`;

@@ -21,7 +21,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
 6. Set release dates (Releases page, or `PUT /rest/api/3/version/{id}`):
    v1.8 2026-09-21 → 2026-10-30 released · v1.9 2026-11-02 → 2026-11-27 released ·
    v2.0 Launch 2026-11-30 → 2026-12-24 · v2.1 2026-12-28 → 2027-01-22.
-7. Add the app to the project's tabs: **+ → Apps → Shipcast → Add to navigation**.
+7. Open the app's tab: it is usually already there (under **More** if the bar is full); if not, **+ → Apps → Shipcast → Add to navigation**.
    (Judges need this step too. Put it in the install instructions.)
 8. By hand, so the changelog records them:
    - Add **v2.0 Launch** to the ticket labelled `add-to-v2.0-after-import` (Instalments). This gives "added after the release started".

@@ -33,9 +33,9 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
    Choose your site, choose **Jira**, and approve the permissions (see [Permissions](#permissions-and-privacy)).
    If your new site opens in Confluence, switch to Jira with the app switcher at the top left.
 2. **Add the page to a space.** Jira now calls projects *spaces*. Shipcast is a tab inside a space, not an entry
-   in the left-hand **Apps** menu. Open a space, and in its tab bar click **+** → **Apps** → **Shipcast** →
-   **Add to navigation**. If the space has many tabs, the new **Shipcast** tab may be hidden at the end of
-   the bar, under **More**.
+   in the left-hand **Apps** menu. Open a space and look for the **Shipcast** tab: new spaces often get it
+   automatically, and when the space has many tabs it sits at the end of the bar under **More**. If it isn't
+   there, click **+** → **Apps** → **Shipcast** → **Add to navigation**.
 3. **Give it a release.** If the space has no releases yet, the Shipcast tab says so and lists these steps:
    in the tab bar click **+** → **Releases** → **Add to navigation**, create a release with a due date, and set it as
    the **Fix versions** of its tickets.
