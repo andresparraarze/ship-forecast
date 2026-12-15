@@ -1,0 +1,19 @@
+modules:
+  jira:projectPage:
+    - key: ship-forecast-hello-world-project-page
+      resource: main
+      resolver:
+        function: resolver
+      title: ship-forecast
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/hello-world/build
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09
