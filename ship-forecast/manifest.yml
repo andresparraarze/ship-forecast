@@ -7,6 +7,14 @@ modules:
       title: Ship Forecast
       layout: basic
 
+  jira:issuePanel:
+    - key: ship-forecast-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Ship Forecast
+      icon: resource:main;icon.svg
+
   rovo:agent:
     - key: release-forecaster
       name: Release Forecaster

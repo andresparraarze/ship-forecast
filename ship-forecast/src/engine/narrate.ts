@@ -2,7 +2,7 @@
 // actions so every surface says the same thing in the same words.
 import type { Forecast } from './forecast';
 import type { Replay } from './replay';
-import type { DayString } from './types';
+import type { DayString, IssueSnapshot } from './types';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -94,4 +94,45 @@ export function describeTrackRecord(replays: Replay[]): string {
   return worst === 0
     ? `Replayed from two weeks out, ${which} finished on the day the forecast said.`
     : `Replayed from two weeks out, ${which} finished within ${workingDays(worst)} of the forecast.`;
+}
+
+/**
+ * For the ticket panel: where one ticket stands in its release's forecast.
+ * `after` is the forecast without this ticket (null when it is done).
+ * `waiting` are open tickets in the release that this ticket blocks.
+ */
+export function describeImpact(
+  key: string,
+  issues: IssueSnapshot[],
+  before: Forecast,
+  after: Forecast | null,
+  releaseName: string,
+  waiting: string[],
+): string {
+  const day = (d: DayString | null) => (d ? formatDay(d, before.start) : 'not within a year');
+  const outlook = (f: Forecast) =>
+    f.chanceByDue !== null && f.dueDate
+      ? `a ${formatPercent(f.chanceByDue)} chance of shipping by ${day(f.dueDate)}`
+      : `most likely done ${day(f.p50)}`;
+  const waitingText = waiting.length ? ` ${list(waiting)} ${waiting.length === 1 ? 'is' : 'are'} waiting on it.` : '';
+  const issue = issues.find((i) => i.key === key);
+
+  if (!issue) return `${key} isn't in ${releaseName}.${waitingText} ${releaseName} has ${outlook(before)}.`;
+  if (issue.statusCategory === 'done' || !after) {
+    const has = before.chanceByDue !== null ? `has ${outlook(before)}` : `is ${outlook(before)}`;
+    return `${key} is done.${waitingText} ${releaseName} ${has}.`;
+  }
+
+  const intro = `${key} is one of ${before.remaining} open tickets in ${releaseName}`;
+  if (before.chanceByDue !== null && after.chanceByDue !== null) {
+    const was = formatPercent(before.chanceByDue);
+    const would = formatPercent(after.chanceByDue);
+    const without = was === would ? `Without it, the chance would still be ${would}.` : `Without it, the chance would be ${would}.`;
+    return `${intro}, which has ${outlook(before)}. ${without}${waitingText}`;
+  }
+  return `${intro}, ${outlook(before)}. Without it, ${outlook(after)}.${waitingText}`;
+}
+
+function list(items: string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }

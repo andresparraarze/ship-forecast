@@ -16,3 +16,12 @@ async function call<T>(key: string, payload?: Record<string, unknown>): Promise<
 export const fetchReleases = () => call<ReleasesResponse>('getReleases');
 export const fetchForecastData = (versionId: string) => call<ForecastData>('getForecastData', { versionId });
 export const fetchTrackRecord = () => call<TrackRecordData>('getTrackRecord');
+
+export interface IssueImpactResponse {
+  issueKey: string;
+  /** The forecast inputs of the ticket's release; null when it is in no open release. */
+  data: ForecastData | null;
+  /** True when the release is the one of the tickets this ticket blocks. */
+  viaBlocked: boolean;
+}
+export const fetchIssueImpact = () => call<IssueImpactResponse>('getIssueImpact');

@@ -227,3 +227,19 @@ button { font: inherit; color: inherit; }
 .record__swatch--range { width: 22px; height: 10px; border-radius: 5px; background: var(--sky-sunny-top); opacity: 0.55; }
 .record__swatch--due { width: 0; height: 14px; border-left: 1px dashed var(--ink); }
 .record__swatch--actual { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+
+/* ---------- ticket panel ---------- */
+.panel-message { margin: 4px 0; color: var(--ink-subtle); }
+.impact { padding: 2px 0 4px; }
+.impact__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.impact__pct {
+  font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1;
+  padding: 4px 10px 2px; border-radius: 6px; color: #172b4d; font-variant-numeric: tabular-nums;
+}
+.impact--sunny .impact__pct { background: linear-gradient(180deg, var(--sky-sunny-top), var(--sky-sunny-bottom)); }
+.impact--cloudy .impact__pct { background: linear-gradient(180deg, var(--sky-cloudy-top), var(--sky-cloudy-bottom)); }
+.impact--storm .impact__pct { background: linear-gradient(180deg, var(--sky-storm-top), var(--sky-storm-bottom)); color: #ffffff; }
+.impact--none .impact__pct { background: var(--surface-sunken); font-size: 28px; }
+.impact__release { color: var(--ink-subtle); }
+.impact__text { margin: 10px 0 0; max-width: 72ch; }
+.impact__reasons { margin: 8px 0 0; padding-left: 18px; color: var(--danger); font-size: 13px; }

@@ -199,6 +199,56 @@ export async function getFirstResolved(jira: JiraRequester, projectKey: string):
   return res.issues[0]?.fields.resolutiondate ?? null;
 }
 
+// ---------- Ticket panel ----------
+
+interface FixVersion {
+  id: string;
+  released: boolean;
+  archived: boolean;
+  releaseDate?: string;
+}
+
+/** The open release a ticket belongs to: soonest due date first. */
+function soonestOpen(versions: FixVersion[]): FixVersion | null {
+  const open = versions.filter((v) => !v.released && !v.archived);
+  return open.sort((a, b) => (a.releaseDate ?? '9999').localeCompare(b.releaseDate ?? '9999'))[0] ?? null;
+}
+
+/**
+ * Which release a ticket's panel should forecast: its own open release, or, for a
+ * ticket outside any release (say, platform work), the release of the tickets it blocks.
+ */
+export async function releaseForIssue(
+  jira: JiraRequester,
+  issueKey: string,
+): Promise<{ projectKey: string; versionId: string; viaBlocked: boolean } | null> {
+  const issue = await getJson<{
+    fields: {
+      project: { key: string };
+      fixVersions: FixVersion[];
+      issuelinks?: { type: { outward: string }; outwardIssue?: { key: string } }[];
+    };
+  }>(jira, route`/rest/api/3/issue/${issueKey}?fields=project,fixVersions,issuelinks`);
+
+  const own = soonestOpen(issue.fields.fixVersions ?? []);
+  if (own) return { projectKey: issue.fields.project.key, versionId: own.id, viaBlocked: false };
+
+  const blocked = (issue.fields.issuelinks ?? [])
+    .filter((l) => l.outwardIssue && /blocks/i.test(l.type.outward))
+    .map((l) => l.outwardIssue!.key);
+  if (blocked.length === 0) return null;
+  const res = await search<{ fixVersions: FixVersion[]; project: { key: string } }>(jira, {
+    jql: `key in (${blocked.join(',')})`,
+    fields: ['fixVersions', 'project'],
+    maxResults: 50,
+  });
+  const candidates = res.issues
+    .map((i) => ({ projectKey: i.fields.project.key, version: soonestOpen(i.fields.fixVersions ?? []) }))
+    .filter((c): c is { projectKey: string; version: FixVersion } => c.version !== null)
+    .sort((a, b) => (a.version.releaseDate ?? '9999').localeCompare(b.version.releaseDate ?? '9999'));
+  return candidates[0] ? { projectKey: candidates[0].projectKey, versionId: candidates[0].version.id, viaBlocked: true } : null;
+}
+
 // ---------- Track record ----------
 
 /** How many recent finished releases the Track record replays. */
