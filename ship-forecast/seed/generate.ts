@@ -46,7 +46,7 @@ const TEAM = ['Alana Grant', 'Mitch Davis', 'Ada Isadora', 'Kevin Campbell', 'Ma
 
 // ---------- model ----------
 
-type Status = 'To Do' | 'In Progress' | 'In Review' | 'Done';
+type Status = 'To Do' | 'In Progress' | 'Done';
 
 interface SeedTicket {
   id: number;
@@ -174,7 +174,7 @@ function buildTeam(seed: number): SeedTicket[] {
       id: id++,
       summary: i < specials.length ? specials[i] : others[(i - specials.length) % others.length],
       type: 'Story',
-      status: i % 3 === 0 ? 'To Do' : i % 3 === 1 ? 'In Progress' : 'In Review',
+      status: i % 2 === 0 ? 'To Do' : 'In Progress',
       created: at(addDays(V20_START, i % 5), 9),
       updated: recent,
       resolved: null,
