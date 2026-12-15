@@ -5,13 +5,8 @@
 // (Rovo / MCP actions, where asUser() can fail without user consent).
 
 import api, { route } from '@forge/api';
-import type {
-  BlockerRef,
-  ForecastData,
-  IssueSnapshot,
-  ReleaseInfo,
-  StatusCategory,
-} from '../engine/types';
+import type { ForecastData, IssueSnapshot, ReleaseInfo, StatusCategory } from '../engine/types';
+import { toCategory, toSnapshot, type Changelog, type ReleaseIssueFields } from './parse';
 
 /** The one method we use; both api.asUser() and api.asApp() provide it. */
 export type JiraRequester = Pick<ReturnType<typeof api.asApp>, 'requestJira'>;
@@ -110,108 +105,39 @@ async function searchAll<F>(
 
 // ---------- Release issues ----------
 
-interface StatusField {
-  name: string;
-  statusCategory: { key: string };
-}
-
-interface IssueLink {
-  type: { inward: string; outward: string };
-  inwardIssue?: { key: string; fields: { status: StatusField } };
-  outwardIssue?: { key: string; fields: { status: StatusField } };
-}
-
-interface ReleaseIssueFields {
-  summary: string;
-  status: StatusField;
-  assignee: { displayName: string } | null;
-  created: string;
-  updated: string;
-  resolutiondate: string | null;
-  issuelinks?: IssueLink[];
-}
-
-interface ChangelogItem {
-  field: string;
-  fieldId?: string;
-  from: string | null;
-  fromString: string | null;
-  to: string | null;
-  toString: string | null;
-}
-
-interface Changelog {
-  histories: { created: string; items: ChangelogItem[] }[];
-}
-
-function toCategory(key: string): StatusCategory {
-  if (key === 'done') return 'done';
-  if (key === 'indeterminate') return 'indeterminate';
-  return 'new';
-}
-
-/** Map of status id -> category key, used to spot "reopened" transitions in changelogs. */
+/** Map of status id -> category, used to spot "reopened" transitions in changelogs. */
 async function statusCategories(jira: JiraRequester): Promise<Map<string, StatusCategory>> {
   const statuses = await getJson<{ id: string; statusCategory: { key: string } }[]>(jira, route`/rest/api/3/status`);
   return new Map(statuses.map((s) => [s.id, toCategory(s.statusCategory.key)]));
 }
 
-export function blockersOf(links: IssueLink[] | undefined): BlockerRef[] {
-  // A blocker shows up as an inward link whose inward text is "is blocked by".
-  return (links ?? [])
-    .filter((l) => l.inwardIssue && /blocked by/i.test(l.type.inward))
-    .map((l) => ({
-      key: l.inwardIssue!.key,
-      done: l.inwardIssue!.fields.status.statusCategory.key === 'done',
-    }));
+async function approximateCount(jira: JiraRequester, jql: string): Promise<number> {
+  const res = await getJson<{ count: number }>(jira, route`/rest/api/3/search/approximate-count`, {
+    method: 'POST',
+    body: JSON.stringify({ jql }),
+  });
+  return res.count;
 }
 
-export function countReopens(changelog: Changelog | undefined, categories: Map<string, StatusCategory>): number {
-  let n = 0;
-  for (const h of changelog?.histories ?? []) {
-    for (const item of h.items) {
-      if (item.field !== 'status' || !item.from || !item.to) continue;
-      if (categories.get(item.from) === 'done' && categories.get(item.to) !== 'done') n++;
-    }
-  }
-  return n;
-}
-
-export function addedToReleaseAt(changelog: Changelog | undefined, versionId: string): string | null {
-  let latest: string | null = null;
-  for (const h of changelog?.histories ?? []) {
-    for (const item of h.items) {
-      if (item.field === 'Fix Version' && item.to === versionId) {
-        if (!latest || h.created > latest) latest = h.created;
-      }
-    }
-  }
-  return latest;
-}
-
-export async function getReleaseIssues(jira: JiraRequester, versionId: string): Promise<IssueSnapshot[]> {
-  const [raw, categories] = await Promise.all([
+/**
+ * Unfinished tickets in full (with changelog for reopens and late additions),
+ * plus only a count of finished ones: big releases stay fast.
+ */
+export async function getReleaseIssues(
+  jira: JiraRequester,
+  versionId: string,
+): Promise<{ issues: IssueSnapshot[]; doneCount: number }> {
+  const [raw, categories, doneCount] = await Promise.all([
     searchAll<ReleaseIssueFields>(
       jira,
-      `fixVersion = ${versionId} ORDER BY key ASC`,
+      `fixVersion = ${versionId} AND statusCategory != Done ORDER BY key ASC`,
       ['summary', 'status', 'assignee', 'created', 'updated', 'resolutiondate', 'issuelinks'],
       'changelog',
     ),
     statusCategories(jira),
+    approximateCount(jira, `fixVersion = ${versionId} AND statusCategory = Done`),
   ]);
-  return raw.map(({ key, fields, changelog }) => ({
-    key,
-    summary: fields.summary,
-    statusName: fields.status.name,
-    statusCategory: toCategory(fields.status.statusCategory.key),
-    assigneeName: fields.assignee?.displayName ?? null,
-    created: fields.created,
-    updated: fields.updated,
-    resolved: fields.resolutiondate,
-    blockedBy: blockersOf(fields.issuelinks),
-    reopenCount: countReopens(changelog, categories),
-    addedToReleaseAt: addedToReleaseAt(changelog, versionId),
-  }));
+  return { issues: raw.map((r) => toSnapshot(r, versionId, categories)), doneCount };
 }
 
 // ---------- Throughput history ----------
@@ -234,10 +160,10 @@ export async function getForecastData(
   versionId: string,
   now: Date = new Date(),
 ): Promise<ForecastData> {
-  const [release, issues, historyResolved] = await Promise.all([
+  const [release, { issues, doneCount }, historyResolved] = await Promise.all([
     getRelease(jira, versionId),
     getReleaseIssues(jira, versionId),
     getResolvedHistory(jira, projectKey),
   ]);
-  return { release, issues, historyResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
+  return { release, issues, doneCount, historyResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
 }

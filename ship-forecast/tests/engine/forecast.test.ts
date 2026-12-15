@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import { forecastRelease } from '../../src/engine/forecast';
+import { data, issue, release, steadyHistory } from '../fixtures';
+
+const open = (n: number, prefix = 'A') => Array.from({ length: n }, (_, i) => issue(`${prefix}-${i + 1}`));
+
+/** A noisy but fixed history: alternating 0..4 tickets a day (mean 2). */
+function noisyHistory(): string[] {
+  const steady = steadyHistory(4);
+  // Keep a varying subset per day so the samples are not constant.
+  const byDay = new Map<string, string[]>();
+  for (const iso of steady) byDay.set(iso.slice(0, 10), [...(byDay.get(iso.slice(0, 10)) ?? []), iso]);
+  return [...byDay.values()].flatMap((list, i) => list.slice(0, i % 5));
+}
+
+describe('forecastRelease', () => {
+  it('is certain when steady throughput clearly finishes before the due date', () => {
+    // 2/day, 10 open, starting Mon 12-14 -> done Fri 12-18.
+    const f = forecastRelease(data({ issues: open(10), historyResolved: steadyHistory(2), release: release({ releaseDate: '2026-12-18' }) }));
+    expect(f.method).toBe('history');
+    expect(f.lowConfidence).toBe(false);
+    expect(f.chanceByDue).toBe(1);
+    expect(f.weather).toBe('sunny');
+    expect([f.p50, f.p85, f.p95]).toEqual(['2026-12-18', '2026-12-18', '2026-12-18']);
+    expect(f.throughputPerWeek).toBeCloseTo(10, 0);
+  });
+
+  it('is zero when steady throughput clearly misses the due date', () => {
+    const f = forecastRelease(data({ issues: open(10), historyResolved: steadyHistory(2), release: release({ releaseDate: '2026-12-17' }) }));
+    expect(f.chanceByDue).toBe(0);
+    expect(f.weather).toBe('storm');
+  });
+
+  it('counts only unfinished tickets as remaining', () => {
+    const issues = [...open(3), issue('D-1', { statusCategory: 'done' })];
+    const f = forecastRelease(data({ issues, historyResolved: steadyHistory(2) }));
+    expect([f.total, f.done, f.remaining]).toEqual([4, 1, 3]);
+  });
+
+  it('adds finished tickets that are only reported as a count', () => {
+    const f = forecastRelease(data({ issues: open(3), doneCount: 40, historyResolved: steadyHistory(2) }));
+    expect([f.total, f.done, f.remaining]).toEqual([43, 40, 3]);
+  });
+
+  it('gives a partial, reproducible chance with noisy history', () => {
+    const input = data({ issues: open(18), historyResolved: noisyHistory(), release: release({ releaseDate: '2026-12-25' }) });
+    const a = forecastRelease(input, { seed: 9 });
+    const b = forecastRelease(input, { seed: 9 });
+    expect(a.chanceByDue).toBe(b.chanceByDue);
+    expect(a.chanceByDue!).toBeGreaterThan(0);
+    expect(a.chanceByDue!).toBeLessThan(1);
+    expect(a.p50! <= a.p85! && a.p85! <= a.p95!).toBe(true);
+  });
+
+  it('cutting scope raises the chance and drops the cut tickets from the risks', () => {
+    const issues = [...open(16), issue('R-1', { assigneeName: null }), issue('R-2', { assigneeName: null })];
+    const input = data({ issues, historyResolved: noisyHistory(), release: release({ releaseDate: '2026-12-23' }) });
+    const before = forecastRelease(input, { seed: 4 });
+    const after = forecastRelease(input, { seed: 4, excludeKeys: ['R-1', 'R-2', 'A-1', 'A-2'] });
+    expect(after.remaining).toBe(before.remaining - 4);
+    expect(after.chanceByDue!).toBeGreaterThan(before.chanceByDue!);
+    expect(after.risks.map((r) => r.key)).not.toContain('R-1');
+    expect(after.excluded).toEqual(['R-1', 'R-2', 'A-1', 'A-2']);
+  });
+
+  it('has a chance-by-date curve that never goes down and reaches the p95 date', () => {
+    const f = forecastRelease(data({ issues: open(18), historyResolved: noisyHistory() }), { seed: 2 });
+    const chances = f.curve.map((p) => p.chance);
+    for (let i = 1; i < chances.length; i++) expect(chances[i]).toBeGreaterThanOrEqual(chances[i - 1]);
+    expect(f.curve.some((p) => p.day === f.p95)).toBe(true);
+    expect(f.curve[0].day).toBe('2026-12-14');
+  });
+
+  it('is done and sunny when nothing remains', () => {
+    const f = forecastRelease(data({ issues: [issue('A-1', { statusCategory: 'done' })], historyResolved: steadyHistory(1) }));
+    expect(f.remaining).toBe(0);
+    expect(f.chanceByDue).toBe(1);
+    expect(f.weather).toBe('sunny');
+  });
+
+  it('has no chance or weather when the release has no due date', () => {
+    const f = forecastRelease(data({ issues: open(5), historyResolved: steadyHistory(2), release: release({ releaseDate: null }) }));
+    expect(f.chanceByDue).toBeNull();
+    expect(f.weather).toBeNull();
+    expect(f.p85).not.toBeNull();
+  });
+
+  it('gives zero chance when the due date has passed and work remains', () => {
+    const f = forecastRelease(data({ issues: open(5), historyResolved: steadyHistory(2), release: release({ releaseDate: '2026-12-10' }) }));
+    expect(f.chanceByDue).toBe(0);
+  });
+
+  describe('thin history fallback', () => {
+    it('estimates with low confidence from the few tickets there are', () => {
+      const f = forecastRelease(data({ issues: open(10), historyResolved: steadyHistory(1).slice(0, 10) }), { seed: 1 });
+      expect(f.method).toBe('estimate');
+      expect(f.lowConfidence).toBe(true);
+      expect(f.assumedPace).toBe(false);
+      expect(f.chanceByDue).not.toBeNull();
+    });
+
+    it('uses the release’s own pace when there is no project history', () => {
+      const issues = [
+        ...open(6),
+        ...Array.from({ length: 9 }, (_, i) => issue(`D-${i}`, { statusCategory: 'done', resolved: '2026-12-08T10:00:00Z' })),
+      ];
+      const f = forecastRelease(data({ issues, release: release({ startDate: '2026-12-01', releaseDate: '2026-12-18' }) }), { seed: 1 });
+      expect(f.method).toBe('estimate');
+      expect(f.assumedPace).toBe(false);
+      // 9 done in 9 working days -> ~1/day; 6 left with 5 days to go: a real but uncertain chance.
+      expect(f.chanceByDue!).toBeGreaterThan(0.1);
+      expect(f.chanceByDue!).toBeLessThan(0.9);
+    });
+
+    it('falls back to an assumed pace on an empty site, and says so', () => {
+      const f = forecastRelease(data({ issues: open(4) }), { seed: 1 });
+      expect(f.assumedPace).toBe(true);
+      expect(f.lowConfidence).toBe(true);
+      expect(f.p50).not.toBeNull();
+    });
+  });
+});

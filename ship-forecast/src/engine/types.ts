@@ -43,7 +43,10 @@ export interface IssueSnapshot {
 /** Everything the engine needs to forecast one release. */
 export interface ForecastData {
   release: ReleaseInfo;
+  /** Tickets listed one by one (at least every unfinished ticket in the release). */
   issues: IssueSnapshot[];
+  /** Finished tickets in the release that are NOT in `issues`, only counted (keeps big releases fast). */
+  doneCount: number;
   /** Resolution timestamps of all project tickets finished in the history window. */
   historyResolved: string[];
   /** Length of the history window in calendar days. */
