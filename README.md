@@ -86,7 +86,7 @@ Every tool takes a project key and a release name (both optional on a Jira page)
   that person can see. If an MCP client hasn't been granted per-user consent, the tools fall back to the app's access
   only after Jira confirms the asking person may browse the project (and edit tickets, to move them).
 - **Nothing is stored.** Ship Forecast keeps no data: every forecast is computed from Jira when you open it.
-  Nothing is sent outside Atlassian's platform. See [PRIVACY.md](PRIVACY.md).
+  Nothing is sent outside Atlassian's platform. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).
 - Runs entirely on Atlassian Forge (eligible for *Runs on Atlassian*).
 
 ## Development
