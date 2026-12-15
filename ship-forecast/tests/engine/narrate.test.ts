@@ -40,7 +40,8 @@ describe('describeForecast', () => {
     const f = forecastRelease(data({ issues: open(10), historyResolved: steadyHistory(2), release: release({ releaseDate: '2026-12-17' }) }));
     const text = describeForecast(f, 'v2.0 Launch');
     expect(text.headline).toBe("There's a 0% chance v2.0 Launch ships by Thu, Dec 17.");
-    expect(text.likely).toBe('Most likely done Fri, Dec 18. 85% sure by Fri, Dec 18.');
+    // The chance by that day, not the 85% target, so it matches the day-by-day table.
+    expect(text.likely).toBe('Most likely done Fri, Dec 18. 100% sure by Fri, Dec 18.');
   });
 
   it('names the top reasons in plain words', () => {

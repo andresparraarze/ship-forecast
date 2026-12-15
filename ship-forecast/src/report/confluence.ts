@@ -63,8 +63,8 @@ export function buildReport({ projectKey, release, forecast: f, change, replays,
   const rows: [string, string][] = [
     ['Due date', f.dueDate ? formatDay(f.dueDate, madeOn) : 'None set'],
     ['Most likely done', day(f.p50)],
-    ['85% sure by', day(f.p85)],
-    ['95% sure by', day(f.p95)],
+    ['85% sure by', f.p85 ? `${day(f.p85)} (${formatPercent(f.p85Chance ?? 0.85)} by then)` : day(f.p85)],
+    ['95% sure by', f.p95 ? `${day(f.p95)} (${formatPercent(f.p95Chance ?? 0.95)} by then)` : day(f.p95)],
     ['Tickets left', `${f.remaining} of ${f.total}`],
     ['Team pace', `About ${f.throughputPerWeek.toFixed(1)} tickets a week`],
   ];

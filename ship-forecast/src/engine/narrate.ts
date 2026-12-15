@@ -22,6 +22,15 @@ export function formatPercent(chance: number): string {
 }
 
 
+/**
+ * "88% sure by Fri, Dec 25": the real chance by the 85% day, so it matches the day-by-day table.
+ * (With few tickets the chance moves in steps, so the 85% day is often well past 85%.)
+ */
+export function sureBy(f: Pick<Forecast, 'p85' | 'p85Chance' | 'start'>): string {
+  if (!f.p85 || f.p85Chance === null) return 'Not likely done within a year';
+  return `${formatPercent(f.p85Chance)} sure by ${formatDay(f.p85, f.start)}`;
+}
+
 export interface ForecastText {
   headline: string;
   likely: string;
@@ -31,7 +40,7 @@ export interface ForecastText {
 
 export function describeForecast(f: Forecast, releaseName: string): ForecastText {
   const when = (day: DayString | null) => (day ? formatDay(day, f.start) : 'not within a year');
-  const likely = `Most likely done ${when(f.p50)}. 85% sure by ${when(f.p85)}.`;
+  const likely = `Most likely done ${when(f.p50)}. ${sureBy(f)}.`;
   let headline: string;
   if (f.remaining === 0) headline = `Every ticket in ${releaseName} is done.`;
   else if (f.chanceByDue === null || !f.dueDate) headline = `${releaseName} has no due date. Most likely done ${when(f.p50)}.`;

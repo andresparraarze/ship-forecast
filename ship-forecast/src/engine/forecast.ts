@@ -50,6 +50,9 @@ export interface Forecast {
   p50: DayString | null;
   p85: DayString | null;
   p95: DayString | null;
+  /** The real chance of being done by the p85/p95 day: at least 85%/95%, often more, since tickets finish in steps. */
+  p85Chance: number | null;
+  p95Chance: number | null;
   curve: CurvePoint[];
   /** Chance (0–1) of being done by the end of each working day from `start`, unthinned, through the curve's end. */
   chances: number[];
@@ -138,6 +141,10 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     const idx = finishes[Math.max(0, Math.ceil(q * finishes.length) - 1)];
     return Number.isFinite(idx) ? addWorkingDays(start, idx) : null;
   };
+  const percentileChance = (q: number): number | null => {
+    const idx = finishes[Math.max(0, Math.ceil(q * finishes.length) - 1)];
+    return Number.isFinite(idx) ? chanceBy(idx) : null;
+  };
 
   const dueDate = data.release.releaseDate;
   const dueIdx = dueDate ? dueIndex(start, dueDate) : null;
@@ -176,6 +183,8 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     p50: percentile(0.5),
     p85: percentile(0.85),
     p95: percentile(0.95),
+    p85Chance: percentileChance(0.85),
+    p95Chance: percentileChance(0.95),
     curve,
     chances: Array.from({ length: lastIdx + 1 }, (_, i) => chanceBy(i)),
     risks: assessRisks(issues, data.release, data.now),

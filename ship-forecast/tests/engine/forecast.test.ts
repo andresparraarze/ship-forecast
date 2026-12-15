@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
+import { addWorkingDays } from '../../src/engine/dates';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number, prefix = 'A') => Array.from({ length: n }, (_, i) => issue(`${prefix}-${i + 1}`));
@@ -14,6 +15,15 @@ function noisyHistory(): string[] {
 }
 
 describe('forecastRelease', () => {
+  it("gives the real chance of being done by the 85% and 95% days, the same number the day-by-day chances show", () => {
+    const f = forecastRelease(data({ issues: open(40), historyResolved: noisyHistory(), release: release({ releaseDate: '2027-01-29' }) }));
+    const chanceOn = (day: string) => f.chances[f.chances.findIndex((_, i) => addWorkingDays(f.start, i) === day)];
+    expect(f.p85Chance).toBe(chanceOn(f.p85!));
+    expect(f.p95Chance).toBe(chanceOn(f.p95!));
+    expect(f.p85Chance!).toBeGreaterThanOrEqual(0.85);
+    expect(f.p95Chance!).toBeGreaterThanOrEqual(0.95);
+  });
+
   it('is certain when steady throughput clearly finishes before the due date', () => {
     // 2/day, 10 open, starting Mon 12-14 -> done Fri 12-18.
     const f = forecastRelease(data({ issues: open(10), historyResolved: steadyHistory(2), release: release({ releaseDate: '2026-12-18' }) }));
