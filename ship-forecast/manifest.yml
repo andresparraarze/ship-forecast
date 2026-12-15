@@ -1,16 +1,21 @@
 modules:
   jira:projectPage:
-    - key: ship-forecast-hello-world-project-page
+    - key: ship-forecast-project-page
       resource: main
       resolver:
         function: resolver
-      title: ship-forecast
+      title: Ship Forecast
+      layout: basic
   function:
     - key: resolver
       handler: index.handler
 resources:
   - key: main
-    path: static/hello-world/build
+    path: static/forecast-ui/dist
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
 app:
   runtime:
     name: nodejs24.x

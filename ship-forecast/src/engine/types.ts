@@ -1,0 +1,53 @@
+// Shared data shapes for the forecast engine.
+// The engine is pure TypeScript with no Forge imports, so it runs both in the
+// Forge function (for Rovo/MCP actions) and in the browser (for live what-ifs).
+
+/** Calendar day as "YYYY-MM-DD" (UTC). */
+export type DayString = string;
+
+export type StatusCategory = 'new' | 'indeterminate' | 'done';
+
+export interface ReleaseInfo {
+  id: string;
+  name: string;
+  /** Planned release date, if set on the Jira version. */
+  releaseDate: DayString | null;
+  /** Version start date, if set. Used for "added after the release started". */
+  startDate: DayString | null;
+  released: boolean;
+}
+
+export interface BlockerRef {
+  key: string;
+  done: boolean;
+}
+
+/** One ticket in the release, already flattened from Jira's JSON. */
+export interface IssueSnapshot {
+  key: string;
+  summary: string;
+  statusName: string;
+  statusCategory: StatusCategory;
+  assigneeName: string | null;
+  created: string; // ISO timestamp
+  updated: string; // ISO timestamp
+  resolved: string | null; // ISO timestamp
+  /** Issues this one "is blocked by". */
+  blockedBy: BlockerRef[];
+  /** Times the ticket moved from a done status back to a not-done status. */
+  reopenCount: number;
+  /** When this release was last added to the ticket's Fix Version, from the changelog. */
+  addedToReleaseAt: string | null;
+}
+
+/** Everything the engine needs to forecast one release. */
+export interface ForecastData {
+  release: ReleaseInfo;
+  issues: IssueSnapshot[];
+  /** Resolution timestamps of all project tickets finished in the history window. */
+  historyResolved: string[];
+  /** Length of the history window in calendar days. */
+  historyDays: number;
+  /** "Now", injected so results are reproducible. ISO timestamp. */
+  now: string;
+}
