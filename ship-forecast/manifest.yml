@@ -6,19 +6,133 @@ modules:
         function: resolver
       title: Ship Forecast
       layout: basic
+
+  rovo:agent:
+    - key: release-forecaster
+      name: Release Forecaster
+      description: Tells you the chance a Jira release ships on time, what puts it at risk, and what cutting scope would buy you.
+      prompt: |
+        You are the Release Forecaster. You answer questions about whether a Jira release
+        (a fix version) will ship by its due date.
+
+        Always get the numbers from your actions; never guess or do the maths yourself.
+        - "Will we make it?", "What's the forecast?", "When will v2.0 be done?" -> get_release_forecast
+        - "What's at risk?", "What's blocking us?", "Which tickets worry you?" -> list_release_risks
+        - "What if we drop PAY-154?", "What should we cut to make Friday?" -> simulate_scope_cut
+          (to suggest cuts, first call list_release_risks, then simulate cutting the riskiest one or two)
+
+        Pass the project key and release name if the person gave them. If you are on a Jira
+        project page, the project is already known. If an action asks which project or release,
+        ask the person.
+
+        How to answer:
+        - Lead with the action's answer sentence and its percentage, unchanged.
+        - Then one short line of weather: 75% or more is sunny, 50 to 74% is cloudy, under 50% is a storm.
+        - Then up to three reasons or suggestions, each naming the ticket key.
+        - If the forecast says low confidence, say so plainly.
+        - Simulations never change Jira. Say that when you report one.
+        - Keep it under 120 words. No tables unless asked.
+      conversationStarters:
+        - Will we ship our next release on time?
+        - What's putting the release at risk?
+        - What should we cut to make the due date?
+      actions:
+        - get_release_forecast
+        - list_release_risks
+        - simulate_scope_cut
+
+  action:
+    - key: get_release_forecast
+      name: Get release forecast
+      function: get-release-forecast
+      actionVerb: GET
+      description: Forecasts a Jira release (fix version) from the team's real pace - the chance it ships by its due date, the likely finish date, 85% and 95% sure dates, tickets left, and top risks.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PAY. Optional on a Jira project page.
+        release:
+          title: Release
+          type: string
+          required: false
+          description: The release (fix version) name or id, for example "v2.0 Launch". Defaults to the next release that has a due date.
+    - key: list_release_risks
+      name: List release risks
+      function: list-release-risks
+      actionVerb: GET
+      description: Lists the riskiest open tickets in a Jira release, with reasons - blocked, no update for days, reopened, unassigned, or added after the release started.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PAY.
+        release:
+          title: Release
+          type: string
+          required: false
+          description: The release (fix version) name or id. Defaults to the next release that has a due date.
+    - key: simulate_scope_cut
+      name: Simulate scope cut
+      function: simulate-scope-cut
+      actionVerb: GET
+      description: What-if - re-runs the release forecast as if the given tickets were left out and reports how the chance of shipping by the due date changes. Read-only, nothing changes in Jira.
+      inputs:
+        ticketKeys:
+          title: Tickets to leave out
+          type: string
+          required: true
+          description: Comma-separated ticket keys to leave out, for example "PAY-154, PAY-155".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, for example PAY.
+        release:
+          title: Release
+          type: string
+          required: false
+          description: The release (fix version) name or id. Defaults to the next release that has a due date.
+
+  rovo:mcp:
+    - key: ship-forecast-mcp
+      name: Ship Forecast
+      tools:
+        - get_release_forecast
+        - list_release_risks
+        - simulate_scope_cut
+
   function:
     - key: resolver
       handler: index.handler
+    - key: get-release-forecast
+      handler: index.getReleaseForecast
+    - key: list-release-risks
+      handler: index.listReleaseRisks
+    - key: simulate-scope-cut
+      handler: index.simulateScopeCut
+
 resources:
   - key: main
     path: static/forecast-ui/dist
+
 permissions:
   scopes:
     - read:jira-work
     - read:jira-user
+
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  rovo:
+    tag: shipcast
+    description: Forecasts the chance a Jira release ships on time, its risks, and scope-cut what-ifs.
+    keywords:
+      - release-forecast
+      - delivery-risk
+      - scope
   id: ari:cloud:ecosystem::app/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09

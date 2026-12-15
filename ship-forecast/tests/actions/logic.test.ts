@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { forecastAnswer, localNoon, parseTicketKeys, pickRelease, risksAnswer, scopeCutAnswer } from '../../src/actions/logic';
+import { forecastRelease } from '../../src/engine/forecast';
+import { data, issue, release, steadyHistory } from '../fixtures';
+
+const releases = [
+  release({ id: '1', name: 'v2.0 Launch', releaseDate: '2026-12-24' }),
+  release({ id: '2', name: 'v2.1', releaseDate: '2027-01-22' }),
+  release({ id: '3', name: 'Backlog bucket', releaseDate: null }),
+];
+
+describe('pickRelease', () => {
+  it('matches by exact name, ignoring case', () => {
+    expect(pickRelease(releases, 'V2.1')).toMatchObject({ id: '2' });
+  });
+  it('matches by id', () => {
+    expect(pickRelease(releases, '3')).toMatchObject({ id: '3' });
+  });
+  it('matches a partial name when only one release contains it', () => {
+    expect(pickRelease(releases, 'launch')).toMatchObject({ id: '1' });
+  });
+  it('defaults to the soonest release with a due date', () => {
+    expect(pickRelease(releases, undefined)).toMatchObject({ id: '1' });
+    expect(pickRelease(releases, '  ')).toMatchObject({ id: '1' });
+  });
+  it('explains when nothing matches, listing what exists', () => {
+    const r = pickRelease(releases, 'v9');
+    expect(r).toEqual({ error: 'No open release matches "v9". Open releases: v2.0 Launch, v2.1, Backlog bucket.' });
+  });
+  it('asks to be specific when a partial name is ambiguous', () => {
+    expect(pickRelease(releases, 'v2')).toEqual({ error: 'More than one release matches "v2": v2.0 Launch, v2.1. Which one?' });
+  });
+  it('explains when there are no open releases', () => {
+    expect(pickRelease([], undefined)).toEqual({ error: 'There are no open releases.' });
+  });
+});
+
+describe('parseTicketKeys', () => {
+  it('accepts commas, spaces and lower case', () => {
+    expect(parseTicketKeys('pay-154, PAY-155  pay-160')).toEqual(['PAY-154', 'PAY-155', 'PAY-160']);
+  });
+  it('drops anything that is not a ticket key, and duplicates', () => {
+    expect(parseTicketKeys('PAY-1; drop table; PAY-1 x-')).toEqual(['PAY-1']);
+  });
+});
+
+describe('answers', () => {
+  const issues = [...Array.from({ length: 9 }, (_, i) => issue(`PAY-${i + 1}`)), issue('PAY-20', { blockedBy: [{ key: 'PAY-30', done: false }] })];
+  const input = data({ issues, historyResolved: steadyHistory(2), release: release({ name: 'v2.0 Launch', releaseDate: '2026-12-18' }) });
+
+  it('forecastAnswer leads with the sentence and carries the numbers', () => {
+    const a = forecastAnswer(forecastRelease(input), input.release);
+    expect(a.answer).toMatch(/^There's a \d+% chance v2.0 Launch ships by Fri, Dec 18\./);
+    expect(a.answer).toContain('PAY-20');
+    expect(a).toMatchObject({ release: 'v2.0 Launch', dueDate: '2026-12-18', ticketsLeft: 10 });
+    expect(typeof a.chanceByDueDate).toBe('number');
+  });
+
+  it('risksAnswer lists reasons, or says there are none', () => {
+    expect(risksAnswer(forecastRelease(input), input.release).answer).toContain("PAY-20 Ticket PAY-20: Blocked by PAY-30, which isn't done");
+    const calm = data({ issues: [issue('PAY-1')], historyResolved: steadyHistory(2) });
+    expect(risksAnswer(forecastRelease(calm), calm.release).answer).toBe('No risky tickets in v2.0 Launch right now.');
+  });
+
+  it('scopeCutAnswer compares before and after, and names keys it did not find', () => {
+    const before = forecastRelease(input);
+    const after = forecastRelease(input, { excludeKeys: ['PAY-20', 'PAY-1'] });
+    const a = scopeCutAnswer(before, after, input.release, ['PAY-20', 'PAY-1'], ['PAY-99']);
+    expect(a.answer).toMatch(/^Leaving out PAY-20 and PAY-1 moves v2.0 Launch from \d+% to \d+% by Fri, Dec 18\./);
+    expect(a.answer).toContain('PAY-99 is not an open ticket in v2.0 Launch, so it was ignored.');
+    expect(a.answer).toContain('Nothing was changed in Jira.');
+    expect(a.chanceAfter).toBeGreaterThanOrEqual(a.chanceBefore!);
+  });
+});
+
+describe('localNoon', () => {
+  // 2026-12-15 03:30 UTC is still the evening of Dec 14 in Denver, but Dec 15 in Madrid.
+  const instant = new Date('2026-12-15T03:30:00.000Z');
+  it("uses the person's own calendar day", () => {
+    expect(localNoon('America/Denver', instant)).toBe('2026-12-14T12:00:00.000Z');
+    expect(localNoon('Europe/Madrid', instant)).toBe('2026-12-15T12:00:00.000Z');
+  });
+  it('falls back to the UTC day for a missing or unknown time zone', () => {
+    expect(localNoon(undefined, instant)).toBe('2026-12-15T12:00:00.000Z');
+    expect(localNoon('Not/AZone', instant)).toBe('2026-12-15T12:00:00.000Z');
+  });
+});
