@@ -472,3 +472,34 @@ export async function getProjectName(jira: JiraRequester, projectKey: string): P
   if (!res.ok) return projectKey;
   return ((await res.json()) as { name?: string }).name ?? projectKey;
 }
+
+/** The most releases the portfolio map shows. */
+export const PORTFOLIO_MAX = 8;
+
+/**
+ * For the portfolio map: the projects the person can browse (most recently active first) that have an
+ * unreleased version due today or later, with that soonest version; at most 8, soonest due first.
+ */
+export async function listPortfolio(
+  jira: JiraRequester,
+  today: DayString,
+): Promise<{ projectKey: string; projectName: string; release: ReleaseInfo }[]> {
+  const page = await getJson<{ values: { key: string; name: string }[] }>(
+    jira,
+    route`/rest/api/3/project/search?maxResults=50&orderBy=-lastIssueUpdatedTime`,
+  );
+  const found = await Promise.all(
+    page.values.map(async (p) => {
+      try {
+        const next = (await listOpenReleases(jira, p.key)).find((r) => r.releaseDate && r.releaseDate >= today);
+        return next ? { projectKey: p.key, projectName: p.name, release: next } : null;
+      } catch {
+        return null; // a project whose versions this person can't read is left off the map
+      }
+    }),
+  );
+  return found
+    .filter((x): x is NonNullable<typeof x> => x !== null)
+    .sort((a, b) => a.release.releaseDate!.localeCompare(b.release.releaseDate!))
+    .slice(0, PORTFOLIO_MAX);
+}

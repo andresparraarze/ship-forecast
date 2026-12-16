@@ -8,7 +8,7 @@ import { ConfluenceUnavailable, createPage, listSpaces } from '../confluence/cli
 import { forecastRelease } from '../engine/forecast';
 import { replayAll } from '../engine/replay';
 import { changeSince } from '../engine/warning';
-import { addComment, asUser, CommentRefused, DaysOffForbidden, getForecastData, getProjectName, getTimelineData, getTrackRecordData, listOpenReleases, releaseForIssue, setDaysOff } from '../jira/client';
+import { addComment, asUser, CommentRefused, DaysOffForbidden, getForecastData, getProjectName, getTimelineData, getTrackRecordData, listOpenReleases, listPortfolio, releaseForIssue, setDaysOff } from '../jira/client';
 import { buildReport } from '../report/confluence';
 
 const resolver = new Resolver();
@@ -19,6 +19,22 @@ function projectKeyFrom(context: { extension?: { project?: { key?: string } } })
   return key;
 }
 
+/** The page's project, or on the portfolio page (no project) the one the call names. */
+function projectKeyOr(context: { extension?: { project?: { key?: string } } }, payload: unknown): string {
+  if (context.extension?.project?.key) return context.extension.project.key;
+  const key = String((payload as { projectKey?: string } | undefined)?.projectKey ?? '');
+  if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new Error('A project key is required.');
+  return key;
+}
+
+/** Releases across projects for the portfolio map; the browser forecasts each one. */
+resolver.define('getPortfolio', async ({ context }) => {
+  const jira = asUser();
+  const me = await jira.requestJira(route`/rest/api/3/myself`, { headers: { Accept: 'application/json' } });
+  const timeZone = me.ok ? ((await me.json()) as { timeZone?: string }).timeZone : (context as { timezone?: string }).timezone;
+  return { releases: await listPortfolio(jira, localNoon(timeZone).slice(0, 10)) };
+});
+
 /** Open releases for the project the page is opened in. */
 resolver.define('getReleases', async ({ context }) => {
   const projectKey = projectKeyFrom(context);
@@ -27,7 +43,7 @@ resolver.define('getReleases', async ({ context }) => {
 
 /** Raw inputs for one release; the browser runs the forecast so what-ifs are instant. */
 resolver.define('getForecastData', async ({ payload, context }) => {
-  const projectKey = projectKeyFrom(context);
+  const projectKey = projectKeyOr(context, payload);
   const versionId = String((payload as { versionId?: string }).versionId ?? '');
   if (!/^\d+$/.test(versionId)) throw new Error('A release id is required.');
   return getForecastData(asUser(), projectKey, versionId);

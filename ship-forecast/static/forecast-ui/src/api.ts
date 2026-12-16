@@ -47,3 +47,10 @@ export type NoticePreview = { ok: true; key: string; text: string } | { ok: fals
 export const previewNotice = (versionId: string, blockerKey: string) => call<NoticePreview>('previewNotice', { versionId, blockerKey });
 export const notifyBlocker = (versionId: string, blockerKey: string) =>
   call<{ ok: true; key: string; url: string | null } | { ok: false; message: string }>('notifyBlocker', { versionId, blockerKey });
+
+export interface PortfolioResponse {
+  releases: { projectKey: string; projectName: string; release: ReleaseInfo }[];
+}
+export const fetchPortfolio = () => call<PortfolioResponse>('getPortfolio');
+export const fetchForecastDataFor = (projectKey: string, versionId: string) =>
+  call<ForecastData>('getForecastData', { projectKey, versionId });
