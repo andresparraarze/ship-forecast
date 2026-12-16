@@ -15,6 +15,8 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 | Where | What it does |
 |---|---|
 | **Project page** (Jira) | The release's chance of shipping by its due date as an animated sky, a chance-by-date curve, and the open tickets ranked by risk with plain reasons ("Blocked by PAY-153, which isn't done", "No update for 9 days"). |
+| **Storm fronts** | When a ticket is blocked by work in another project, Shipcast forecasts that team too: its own pace, what it's already working on and how far down its backlog the blocker sits. The release can't finish until the blocker is done, so the main forecast includes the wait, and the page names it: "PAY-159 is waiting on Platform's PLTF-71. Platform has a 40% chance of finishing it by Wed, Dec 23." It also says what the release would look like without the wait. |
+| **Days off** | Project admins add holidays and other days the team won't work, right under the forecast. Every forecast for that project skips them, and the calendar shows them hatched. |
 | **Storm warning** | Rebuilds the forecast as it stood a week ago from Jira's own history and, when the chance has fallen 15 points or more, says so under the sky and names the cause: tickets added (by key) or the pace slipping. Nothing is stored. |
 | **3D storm** | A switch on the sky turns the forecast into a storm you can watch: every open ticket swirls around the eye, risky ones glow amber, blocked ones flash with lightning, and the sky darkens as the chance falls. Hover a ticket to see its key. It follows the what-if, loads only when switched on, and falls back to the flat sky without WebGL; with reduced motion it stays still. |
 | **Where it lands** | The forecast as a hurricane cone on a calendar: how likely each day (or week, for long releases) is to be the finish, the span where 9 in 10 simulated futures finish, the most likely day and the due date. |
@@ -60,7 +62,9 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
 ### No history on your site?
 
 Shipcast still works: with fewer than 15 tickets finished in the last 12 weeks it estimates from the release's own
-pace and says so ("Low confidence"). To see the full experience, import the demo team: [`ship-forecast/seed/README.md`](ship-forecast/seed/README.md)
+pace and says so ("Low confidence"). Click **See it with a sample team** (or **try Shipcast with a sample team** on a
+space with no releases) to explore the full page with a made-up team: a storm, a storm front, the cut that makes it
+sunny and a track record. The sample is clearly labelled, lives only in your browser, and changes nothing in Jira. To see the full experience, import the demo team: [`ship-forecast/seed/README.md`](ship-forecast/seed/README.md)
 generates a CSV for Jira's importer (12 weeks of a payments team's work, a risky v2.0 release, two finished releases).
 
 ## How the forecast works
@@ -71,9 +75,13 @@ generates a CSV for Jira's importer (12 weeks of a payments team's work, a risky
    release's open tickets run out. The spread of finish days is the forecast: the chance of finishing by each date,
    plus the most likely (50%), 85% and 95% dates.
 3. **Weather.** The chance of finishing by the release's due date: sunny ≥ 75%, cloudy ≥ 50%, storm below.
-4. **Risks.** Each open ticket is checked for: blocked by unfinished work, no update for 5+ days, reopened,
+4. **Other teams.** For each open ticket blocked by another project's ticket, simulate that project too, in the same
+   10,000 runs: its own pace, its work in progress first, then its backlog in rank order down to the blocker. The
+   blocked ticket can start one working day after the blocker is done, so each run finishes no earlier than that.
+5. **Days off.** Days the project marked as off are skipped, both when counting the pace and when simulating ahead.
+6. **Risks.** Each open ticket is checked for: blocked by unfinished work, no update for 5+ days, reopened,
    unassigned, added after the release started. Riskiest first.
-5. **Thin history.** Under 15 finished tickets, it switches to an estimate from the release's own pace (or an assumed
+7. **Thin history.** Under 15 finished tickets, it switches to an estimate from the release's own pace (or an assumed
    one ticket a day on an empty site) and labels the forecast low confidence.
 
 The engine is plain TypeScript (`ship-forecast/src/engine`), shared by the Forge functions and the browser, so what-ifs
@@ -83,8 +91,8 @@ run instantly on the page. A fixed random seed keeps the numbers stable between 
 
 | Tool | Changes Jira? | What it returns |
 |---|---|---|
-| `get_release_forecast` | No | Chance by the due date, likely / 85% / 95% dates, tickets left, pace, top risks, and a storm warning if the chance fell sharply this week |
-| `list_release_risks` | No | The riskiest open tickets with reasons |
+| `get_release_forecast` | No | Chance by the due date, likely / 85% / 95% dates, tickets left, pace, top risks, other teams the release is waiting on (with their chance of being in time and the chance without the wait), and a storm warning if the chance fell sharply this week |
+| `list_release_risks` | No | Storm fronts first (tickets waiting on other teams), then the riskiest open tickets with reasons |
 | `simulate_scope_cut` | No | How the chance changes if the given tickets were left out |
 | `suggest_scope_cut` | No | The fewest tickets to move to the next release to make the forecast sunny |
 | `move_tickets_to_release` | **Yes**: fix versions only | Moves the confirmed tickets (at most 10) to a later release and returns the new chance |
@@ -95,12 +103,14 @@ Every tool takes a project key and a release name (both optional on a Jira page)
 ## Permissions and privacy
 
 - **Scopes:** `read:jira-work` and `read:jira-user` to read releases, tickets and their history;
-  `write:jira-work` only for `move_tickets_to_release`; `read:space:confluence` and `write:page:confluence` only to
+  `write:jira-work` only for `move_tickets_to_release`; `write:project.property:jira` only to save a project's days off;
+  `read:space:confluence` and `write:page:confluence` only to
   list spaces and create the report page when you click *Share to Confluence*.
 - **Runs as you.** The page, the ticket panel and the tools read Jira as the signed-in person, so they only see what
   that person can see. If an MCP client hasn't been granted per-user consent, the tools fall back to the app's access
   only after Jira confirms the asking person may browse the project (and edit tickets, to move them).
-- **Nothing is stored.** Shipcast keeps no data: every forecast is computed from Jira when you open it.
+- **Nothing is stored outside Jira.** Every forecast is computed from Jira when you open it. The one setting, a
+  project's days off, is saved in Jira itself as a project property, and only project admins can change it.
   Nothing is sent outside Atlassian's platform. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).
 - Runs entirely on Atlassian Forge (eligible for *Runs on Atlassian*).
 
@@ -120,12 +130,12 @@ Layout:
 ```
 ship-forecast/
   manifest.yml            project page, ticket panel, Rovo agent, 6 actions, MCP module
-  src/engine/             forecast, risks, scope-cut planner, calendar cone, track record replay, wording (pure TypeScript)
+  src/engine/             forecast, other teams (fronts), risks, scope-cut planner, calendar cone, track record replay, wording (pure TypeScript)
   src/jira/               REST client (/search/jql) and JSON parsing
   src/resolvers/          functions behind the page and the ticket panel (asUser)
   src/actions/            Rovo / MCP actions
   src/report/, src/confluence/   Confluence weekly report page (storage format) and its REST calls
-  static/forecast-ui/     React + Vite Custom UI (page, ticket panel, 3D storm with three.js)
+  static/forecast-ui/     React + Vite Custom UI (page, ticket panel, days-off editor, sample team, 3D storm with three.js)
   seed/                   demo data generator for Jira's CSV importer
   tests/
 ```

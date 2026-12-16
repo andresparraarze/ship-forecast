@@ -69,3 +69,11 @@ describe('dailyThroughput for a young project', () => {
     expect(dailyThroughput([], now, 7, '2025-01-01T00:00:00.000Z')).toHaveLength(5);
   });
 });
+
+describe('dailyThroughput with days off', () => {
+  it('leaves days off out of the samples: nobody working is not a slow day', () => {
+    const now = '2026-12-14T12:00:00Z';
+    const resolved = ['2026-12-07T10:00:00Z', '2026-12-09T10:00:00Z', '2026-12-11T10:00:00Z'];
+    expect(dailyThroughput(resolved, now, 7, null, new Set(['2026-12-08']))).toEqual([1, 1, 0, 1]);
+  });
+});

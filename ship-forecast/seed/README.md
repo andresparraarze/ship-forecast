@@ -35,3 +35,23 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
   recording touch the normal open tickets (for example, a bulk edit), leaving Apple Pay and Split payments untouched.
 - Dates are read in the importing user's time zone. That doesn't matter at day granularity.
 - Nothing may be finished in the demo project between import and recording; the calibration assumes no new work.
+
+## The Platform team (storm front)
+A second project whose ticket Apple Pay waits on, so the page shows a storm front from real Jira data.
+
+```
+npx tsx seed/generate.ts --today <import day> --now <recording day> --platform [--seed <PAY seed>]
+```
+
+It builds about 80 Platform tickets (12 weeks of history, 3 in progress, a ranked To Do queue holding
+"Raise payment API rate limits") and checks v2.0 Launch at `--now` together with PAY's days off (Dec 25, Jan 1).
+Imported 2026-12-15 as `PLTF` (blocker `PLTF-71`, queue position 1); at 2026-12-21 the check printed:
+v2.0 17% (storm), 40% without the wait, Platform 40% likely in time, leaving out PAY-159 and PAY-160 → 76% (sunny).
+
+1. Create the project (company-managed Scrum, key `PLTF`, name *Platform*) and import the CSV with the same
+   field mapping as above, minus Fix Version and Blocks. Rows import in order, so the To Do order is the rank order.
+2. Link **PAY-159 is blocked by PLTF-71** and remove its old link to PAY-158. With the REST API the blocker is the
+   `inwardIssue`: `POST /rest/api/3/issueLink {"type":{"name":"Blocks"},"inwardIssue":{"key":"PLTF-71"},"outwardIssue":{"key":"PAY-159"}}`.
+   Linking counts as an update, so do it at least 5 days before recording to keep Apple Pay's "no update" reason.
+3. On PAY's Shipcast page, add the days off Dec 25 and Jan 1.
+4. Nothing in PLTF may be finished before recording either.

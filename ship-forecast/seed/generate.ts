@@ -8,10 +8,13 @@
 // --due    v2.0 Launch due date (default 2026-12-24)
 // --open   unfinished tickets in v2.0 Launch (default 11)
 // --calibrate  try seeds and pick the one closest to 41% before / 83% after cutting the top 2 risks
+// --platform   instead: the Platform team (a second project) whose ticket Apple Pay waits on, checked
+//              together with the already-imported PAY data (--seed, default 183) and PAY's days off
 //
 // This is demo data only. Nothing here is used by the shipped forecast logic.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { planScopeCut } from '../src/engine/cut';
 import { forecastRelease } from '../src/engine/forecast';
 import { addDays, isWorkingDay } from '../src/engine/dates';
 import { describeReplay } from '../src/engine/narrate';
@@ -284,6 +287,75 @@ function replays(tickets: SeedTicket[]) {
   );
 }
 
+// ---------- the Platform team (storm front demo) ----------
+
+const PLATFORM_KEY = 'PLTF';
+const PAY_DAYS_OFF = ['2026-12-25', '2027-01-01'];
+const PLATFORM_SUMMARIES = [
+  'Upgrade Postgres to 16', 'Rotate service certificates', 'Kafka consumer lag alerts', 'Terraform module for queues',
+  'CI cache for the monorepo', 'Load test the payment API', 'Feature flag cleanup', 'Secrets manager migration',
+  'Zero-downtime deploys for the API', 'Log retention policy', 'Read replicas for reporting', 'Service mesh mTLS',
+  'Cost alerts per team', 'On-call runbook for payments', 'Container image scanning', 'Blue-green for workers',
+];
+const BLOCKER_SUMMARY = 'Raise payment API rate limits';
+
+/** Platform: about one ticket a working day, three in progress, and a To Do queue with the blocker `ahead` places down. */
+function buildPlatform(seed: number, ahead: number): SeedTicket[] {
+  const rng = mulberry32(seed);
+  const tickets: SeedTicket[] = [];
+  let id = 1;
+  const who = ['Mitch Davis', 'Kevin Campbell'];
+  for (let d = addDays(TODAY, -84); d < TODAY; d = addDays(d, 1)) {
+    if (!isWorkingDay(d)) continue;
+    const r = rng();
+    const n = r < 0.3 ? 0 : r < 0.65 ? 1 : r < 0.9 ? 2 : 3;
+    for (let i = 0; i < n; i++) {
+      const resolved = at(d, 10 + Math.floor(rng() * 7));
+      tickets.push({
+        id: id++, summary: `${pick(rng, PLATFORM_SUMMARIES)}${pick(rng, CONTEXTS)}`, type: rng() < 0.3 ? 'Bug' : 'Task', status: 'Done',
+        created: at(workingDaysBefore(d, 4 + Math.floor(rng() * 10)), 9), updated: resolved, resolved,
+        fixVersion: null, assignee: pick(rng, who), blocks: [], labels: [],
+      });
+    }
+  }
+  const recent = at(workingDaysBefore(TODAY, 1), 14);
+  const open = (summary: string, status: Status): SeedTicket => ({
+    id: id++, summary, type: 'Task', status, created: at(workingDaysBefore(TODAY, 12), 9), updated: recent,
+    resolved: null, fixVersion: null, assignee: status === 'In Progress' ? pick(rng, who) : null, blocks: [], labels: [],
+  });
+  for (const summary of PLATFORM_SUMMARIES.slice(0, 3)) tickets.push(open(summary, 'In Progress'));
+  // Rows import in order, so this is also the backlog (rank) order.
+  const queue = PLATFORM_SUMMARIES.slice(3, 13);
+  queue.splice(ahead, 0, BLOCKER_SUMMARY);
+  for (const summary of queue) tickets.push(open(summary, 'To Do'));
+  return tickets;
+}
+
+function evaluatePlatform(paySeed: number, seed: number, ahead: number) {
+  const platform = buildPlatform(seed, ahead);
+  const blocker = platform.find((t) => t.summary === BLOCKER_SUMMARY)!;
+  const pay = toForecastData(buildTeam(paySeed));
+  const applePay = pay.issues.find((i) => i.summary === 'Apple Pay button on checkout')!;
+  const issues = pay.issues.map((i) => (i === applePay ? { ...i, blockedBy: [{ key: `${PLATFORM_KEY}-${blocker.id}`, done: false }] } : i));
+  const data: ForecastData = {
+    ...pay,
+    issues,
+    daysOff: PAY_DAYS_OFF,
+    otherTeams: [
+      {
+        projectKey: PLATFORM_KEY,
+        projectName: 'Platform',
+        historyResolved: platform.filter((t) => t.resolved).map((t) => t.resolved!),
+        firstResolved: null,
+        inProgress: platform.filter((t) => t.status === 'In Progress').length,
+        blockers: [{ key: `${PLATFORM_KEY}-${blocker.id}`, summary: BLOCKER_SUMMARY, statusCategory: 'new', ahead }],
+      },
+    ],
+  };
+  const before = forecastRelease(data);
+  return { seed, ahead, platform, data, before };
+}
+
 // ---------- CSV ----------
 
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -306,6 +378,31 @@ function toCsv(tickets: SeedTicket[]): string {
     t.blocks.join(' '),
   ]);
   return [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+
+if (args.has('platform')) {
+  const paySeed = Number(args.get('seed') ?? 183);
+  // Aim: the wait on Platform costs v2.0 about 15 points, and Platform is about 40% likely to be in time.
+  let best: ReturnType<typeof evaluatePlatform> | null = null;
+  const score = (r: ReturnType<typeof evaluatePlatform>) =>
+    Math.abs((r.before.fronts[0]?.chanceInTime ?? 0) - 0.4) + Math.abs((r.before.chanceWithoutFronts ?? 0) - (r.before.chanceByDue ?? 0) - 0.15);
+  for (let s = 1; s <= 60; s++) for (let a = 0; a <= 8; a++) {
+    const r = evaluatePlatform(paySeed, s, a);
+    if (!best || score(r) < score(best)) best = r;
+  }
+  const { seed, ahead, platform, data, before: f } = best!;
+  mkdirSync(new URL('./out/', import.meta.url), { recursive: true });
+  const file = new URL(`./out/platform-demo-${TODAY}.csv`, import.meta.url);
+  writeFileSync(file, toCsv(platform));
+  const pct = (x: number | null) => (x === null ? 'n/a' : `${Math.round(x * 100)}%`);
+  const front = f.fronts[0];
+  console.log(`platform seed ${seed}, blocker ${ahead} places down the To Do queue · forecast at ${NOW} · days off ${PAY_DAYS_OFF.join(', ')}`);
+  console.log(`${platform.length} Platform tickets (${platform.filter((t) => t.resolved).length} finished in 12 weeks); blocker is ${front?.key}`);
+  console.log(`v2.0: ${pct(f.chanceByDue)} (${f.weather}); without the wait ${pct(f.chanceWithoutFronts)}; Platform in time ${pct(front?.chanceInTime ?? null)} by ${front?.neededBy}, most likely ${front?.likely}`);
+  const cut = planScopeCut(data);
+  console.log(`make it safe: ${cut.status} ${cut.keys.join(', ')} -> ${pct(cut.after?.chanceByDue ?? null)}`);
+  console.log(`wrote ${file.pathname}`);
+  process.exit(0);
 }
 
 // ---------- main ----------

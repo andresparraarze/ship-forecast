@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
 import type { Replay } from '../../src/engine/replay';
 import { buildReport } from '../../src/report/confluence';
-import { data, issue, release, steadyHistory } from '../fixtures';
+import { data, issue, otherTeam, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`PAY-${i + 1}`));
 
@@ -65,5 +65,25 @@ describe('buildReport', () => {
   it('says plainly when there is nothing to replay yet', () => {
     const r = buildReport({ projectKey: 'PAY', release: sunnyData.release, forecast: forecastRelease(sunnyData), change: null, replays: [], madeOn: '2026-12-14' });
     expect(r.body).toContain('No finished releases with a due date to replay yet.');
+  });
+});
+
+describe('buildReport with a storm front', () => {
+  it('has a section on work waiting on other teams, with what the wait costs', () => {
+    const d = data({
+      issues: [issue('PAY-1', { blockedBy: [{ key: 'PLAT-7', done: false }] }), issue('PAY-2')],
+      historyResolved: steadyHistory(2),
+      release: release({ releaseDate: '2026-12-18' }),
+      otherTeams: [otherTeam({ projectKey: 'PLAT', blockers: [{ key: 'PLAT-7', summary: 'Raise API limits', statusCategory: 'new', ahead: 4 }] })],
+    });
+    const r = buildReport({ projectKey: 'PAY', release: d.release, forecast: forecastRelease(d), change: null, replays: [], madeOn: '2026-12-14' });
+    expect(r.body).toContain('<h2>Waiting on other teams</h2>');
+    expect(r.body).toContain('PAY-1 is waiting on Platform&#39;s PLAT-7, Raise API limits.');
+    expect(r.body).toContain('Without waiting on Platform, v2.0 Launch would be at 100%.');
+  });
+
+  it('has no such section when nothing waits on another team', () => {
+    const r = buildReport({ projectKey: 'PAY', release: sunnyData.release, forecast: forecastRelease(sunnyData), change: null, replays: [], madeOn: '2026-12-14' });
+    expect(r.body).not.toContain('Waiting on other teams');
   });
 });

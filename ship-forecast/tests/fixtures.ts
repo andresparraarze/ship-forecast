@@ -1,4 +1,4 @@
-import type { ForecastData, IssueSnapshot, ReleaseInfo } from '../src/engine/types';
+import type { ForecastData, IssueSnapshot, OtherTeam, ReleaseInfo } from '../src/engine/types';
 
 export const NOW = '2026-12-14T12:00:00.000Z'; // Monday
 
@@ -38,4 +38,17 @@ export function steadyHistory(perDay: number): string[] {
 
 export function data(over: Partial<ForecastData> = {}): ForecastData {
   return { release: release(), issues: [], doneCount: 0, historyResolved: [], historyDays: 84, now: NOW, ...over };
+}
+
+/** Another team (project P, "Platform") with a steady pace and the given blockers. */
+export function otherTeam(over: Partial<OtherTeam> = {}): OtherTeam {
+  return {
+    projectKey: 'P',
+    projectName: 'Platform',
+    historyResolved: steadyHistory(1),
+    firstResolved: null,
+    inProgress: 0,
+    blockers: [],
+    ...over,
+  };
 }

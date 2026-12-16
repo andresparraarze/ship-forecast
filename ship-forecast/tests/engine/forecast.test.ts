@@ -170,3 +170,20 @@ describe('forecastRelease for a young project', () => {
     expect(f.historyDaysUsed).toBe(84);
   });
 });
+
+describe('forecastRelease with days off', () => {
+  // 2/day, 10 open, from Mon 12-14: done Fri 12-18 without days off.
+  const base = { issues: open(10), historyResolved: steadyHistory(2) };
+
+  it('moves the finish past the days off and says which days it skipped', () => {
+    const f = forecastRelease(data({ ...base, daysOff: ['2026-12-16', '2026-12-17'], release: release({ releaseDate: '2026-12-22' }) }));
+    expect(f.p50).toBe('2026-12-22');
+    expect(f.daysOff).toEqual(['2026-12-16', '2026-12-17']);
+  });
+
+  it('counts a due date on a day off as the working day before it', () => {
+    const due = release({ releaseDate: '2026-12-18' });
+    expect(forecastRelease(data({ ...base, release: due })).chanceByDue).toBe(1);
+    expect(forecastRelease(data({ ...base, release: due, daysOff: ['2026-12-18'] })).chanceByDue).toBe(0);
+  });
+});

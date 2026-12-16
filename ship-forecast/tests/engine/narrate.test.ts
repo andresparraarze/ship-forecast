@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
-import { describeForecast, describeLikely, describeSignals, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
+import { describeForecast, describeFront, describeFrontCost, describeLikely, describeSignals, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`A-${i + 1}`));
@@ -111,5 +111,48 @@ describe('describeSignals', () => {
   });
   it('leaves a single reason as it is', () => {
     expect(describeSignals([{ code: 'unassigned', weight: 1, text: 'Nobody is assigned' }])).toBe('Nobody is assigned');
+  });
+});
+
+describe('describing storm fronts', () => {
+  const front = {
+    key: 'PLAT-42',
+    summary: 'Raise payment API rate limits',
+    projectKey: 'PLAT',
+    projectName: 'Platform',
+    blocks: ['PAY-159'],
+    likely: '2026-12-28',
+    neededBy: '2026-12-23',
+    chanceInTime: 0.35,
+  };
+
+  it("names the ticket waited on, the other team, and their chance of finishing it in time", () => {
+    expect(describeFront(front, '2026-12-21')).toBe(
+      "PAY-159 is waiting on Platform's PLAT-42, Raise payment API rate limits. Platform has a 35% chance of finishing it by Wed, Dec 23 (most likely Mon, Dec 28).",
+    );
+  });
+
+  it('without a due date, says only when the other team most likely finishes it', () => {
+    expect(describeFront({ ...front, blocks: ['A-1', 'A-2'], neededBy: null, chanceInTime: null }, '2026-12-21')).toBe(
+      "A-1 and A-2 are waiting on Platform's PLAT-42, Raise payment API rate limits. Platform most likely finishes it Mon, Dec 28.",
+    );
+  });
+
+  it('says what the wait costs the release when it costs at least 5 points', () => {
+    const f = { fronts: [front], chanceByDue: 0.4, chanceWithoutFronts: 0.78 };
+    expect(describeFrontCost(f, 'v2.0 Launch')).toBe('Without waiting on Platform, v2.0 Launch would be at 78%.');
+    expect(describeFrontCost({ ...f, fronts: [front, { ...front, projectName: 'Data' }] }, 'v2.0 Launch')).toBe(
+      'Without waiting on other teams, v2.0 Launch would be at 78%.',
+    );
+    expect(describeFrontCost({ ...f, chanceWithoutFronts: 0.43 }, 'v2.0 Launch')).toBeNull();
+  });
+});
+
+describe('describeFront when the likely day is the day it is needed by', () => {
+  it('does not repeat the date', () => {
+    const front = { key: 'P-1', summary: 'Limits', projectKey: 'P', projectName: 'Platform', blocks: ['A-1'], likely: '2026-12-23', neededBy: '2026-12-23', chanceInTime: 0.54 };
+    expect(describeFront(front, '2026-12-21')).toBe(
+      "A-1 is waiting on Platform's P-1, Limits. Platform has a 54% chance of finishing it by Wed, Dec 23 (most likely that day).",
+    );
   });
 });

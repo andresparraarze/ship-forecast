@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../../src/engine/rng';
-import { addWorkingDays, isWorkingDay, startDay, toDay, workingDaysBetween } from '../../src/engine/dates';
+import { addWorkingDays, isWorkingDay, startDay, subtractWorkingDays, toDay, workingDaysBetween } from '../../src/engine/dates';
 
 describe('mulberry32', () => {
   it('produces the same sequence for the same seed', () => {
@@ -46,5 +46,19 @@ describe('dates', () => {
     expect(workingDaysBetween('2026-12-14', '2026-12-21')).toBe(5);
     expect(workingDaysBetween('2026-12-14', '2026-12-14')).toBe(0);
     expect(workingDaysBetween('2026-12-19', '2026-12-21')).toBe(0);
+  });
+});
+
+describe('days off', () => {
+  const off = new Set(['2026-12-24', '2026-12-25']);
+  it('are not working days', () => {
+    expect(isWorkingDay('2026-12-24', off)).toBe(false);
+    expect(isWorkingDay('2026-12-23', off)).toBe(true);
+  });
+  it('are skipped when counting and moving by working days', () => {
+    expect(addWorkingDays('2026-12-23', 1, off)).toBe('2026-12-28');
+    expect(subtractWorkingDays('2026-12-28', 1, off)).toBe('2026-12-23');
+    expect(workingDaysBetween('2026-12-21', '2026-12-28', off)).toBe(3);
+    expect(startDay('2026-12-24T15:00:00Z', off)).toBe('2026-12-28');
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planScopeCut, SUNNY } from '../../src/engine/cut';
-import { data, issue, release, steadyHistory } from '../fixtures';
+import { data, issue, otherTeam, release, steadyHistory } from '../fixtures';
 
 // Two tickets a day, every day: Mon Dec 14 to Fri Dec 18 finishes exactly 10.
 const friday = release({ releaseDate: '2026-12-18' });
@@ -50,5 +50,26 @@ describe('planScopeCut', () => {
     expect(plan.keys).not.toContain('D-1');
     expect(plan.keys).not.toContain('R-1');
     expect(plan.keys).toHaveLength(1);
+  });
+});
+
+describe('planScopeCut with work waiting on another team', () => {
+  it('leaves out the ticket waiting on the other team first: one ticket clears the front', () => {
+    // Our team: 2 a day, 4 open, due Tue 12-15 (2 working days): enough on our own.
+    // A-1 waits on Platform's P-7, which is 10th in their line at 1 a day.
+    const d = data({
+      issues: [
+        issue('A-1', { blockedBy: [{ key: 'P-7', done: false }] }),
+        issue('A-2', { reopenCount: 2, assigneeName: null }),
+        issue('A-3'),
+        issue('A-4'),
+      ],
+      historyResolved: steadyHistory(2),
+      release: release({ releaseDate: '2026-12-15' }),
+      otherTeams: [otherTeam({ blockers: [{ key: 'P-7', summary: 'Raise API limits', statusCategory: 'new', ahead: 9 }] })],
+    });
+    const plan = planScopeCut(d);
+    expect(plan.status).toBe('found');
+    expect(plan.keys).toEqual(['A-1']);
   });
 });

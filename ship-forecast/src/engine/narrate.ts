@@ -1,6 +1,7 @@
 // Turns a forecast into plain sentences. Shared by the UI and the Rovo / MCP
 // actions so every surface says the same thing in the same words.
 import type { Forecast } from './forecast';
+import type { Front } from './fronts';
 import type { Replay } from './replay';
 import type { RiskSignal } from './risks';
 import type { DayString, IssueSnapshot } from './types';
@@ -158,6 +159,29 @@ export function describeImpact(
 
 function list(items: string[]): string {
   return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/** "PAY-159 is waiting on Platform's PLAT-42, … Platform has a 35% chance of finishing it by Wed, Dec 23 (most likely Mon, Dec 28)." */
+export function describeFront(front: Front, start: DayString): string {
+  const waiting = `${list(front.blocks)} ${front.blocks.length === 1 ? 'is' : 'are'} waiting on ${front.projectName}'s ${front.key}, ${front.summary}.`;
+  const likely = front.likely ? formatDay(front.likely, start) : null;
+  if (front.chanceInTime === null || !front.neededBy) {
+    return `${waiting} ${front.projectName} ${likely ? `most likely finishes it ${likely}` : "isn't likely to finish it within a year"}.`;
+  }
+  const when = !likely ? 'not likely within a year' : front.likely === front.neededBy ? 'most likely that day' : `most likely ${likely}`;
+  return `${waiting} ${front.projectName} has a ${formatPercent(front.chanceInTime)} chance of finishing it by ${formatDay(front.neededBy, start)} (${when}).`;
+}
+
+/** What waiting on other teams costs the release, when it costs at least 5 points; null otherwise. */
+export function describeFrontCost(
+  f: Pick<Forecast, 'fronts' | 'chanceByDue' | 'chanceWithoutFronts'>,
+  releaseName: string,
+): string | null {
+  if (f.fronts.length === 0 || f.chanceByDue === null || f.chanceWithoutFronts === null) return null;
+  if (f.chanceWithoutFronts - f.chanceByDue < 0.05) return null;
+  const teams = [...new Set(f.fronts.map((x) => x.projectName))];
+  const who = teams.length === 1 ? teams[0] : 'other teams';
+  return `Without waiting on ${who}, ${releaseName} would be at ${formatPercent(f.chanceWithoutFronts)}.`;
 }
 
 /** Where the release is likely to land on the calendar: the most likely day and the 90% window. */

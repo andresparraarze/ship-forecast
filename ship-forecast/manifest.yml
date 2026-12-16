@@ -25,7 +25,7 @@ modules:
 
         Always get the numbers from your actions; never guess or do the maths yourself.
         - "Will we make it?", "What's the forecast?", "When will v2.0 be done?" -> get_release_forecast
-        - "What's at risk?", "What's blocking us?", "Which tickets worry you?" -> list_release_risks
+        - "What's at risk?", "What's blocking us?", "Which tickets worry you?", "Who are we waiting on?" -> list_release_risks
         - "What if we drop PAY-154?" -> simulate_scope_cut
         - "Make Friday safe", "What should we cut to make the date?" -> suggest_scope_cut
         - "Can I trust this?", "How accurate is the forecast?" -> get_track_record
@@ -45,6 +45,9 @@ modules:
         - Then up to three reasons or suggestions, each naming the ticket key.
         - If the forecast says low confidence, say so plainly.
         - If the answer contains a storm warning, say it right after the percentage, with its causes.
+        - If the answer names a storm front (work waiting on another team's ticket), say which team
+          and ticket, their chance of finishing it in time, and what the release would be at without
+          the wait. Suggest talking to that team, or leaving the waiting ticket out.
         - Simulations never change Jira. Say that when you report one.
         - Keep it under 120 words. No tables unless asked.
       conversationStarters:
@@ -64,7 +67,7 @@ modules:
       name: Get release forecast
       function: get-release-forecast
       actionVerb: GET
-      description: Forecasts a Jira release (fix version) from the team's real pace - the chance it ships by its due date, the likely finish date, 85% and 95% sure dates, tickets left, and top risks.
+      description: Forecasts a Jira release (fix version) from the team's real pace - chance of shipping by the due date, likely and 85%/95% sure dates, tickets left, top risks, and work waiting on another team (their chance of finishing it in time).
       inputs:
         projectKey:
           title: Project key
@@ -80,7 +83,7 @@ modules:
       name: List release risks
       function: list-release-risks
       actionVerb: GET
-      description: Lists the riskiest open tickets in a Jira release, with reasons - blocked, no update for days, reopened, unassigned, or added after the release started.
+      description: Lists the riskiest open tickets in a Jira release, with reasons - blocked, no update for days, reopened, unassigned, or added after the release started - and first, any work waiting on another team's ticket.
       inputs:
         projectKey:
           title: Project key
@@ -204,6 +207,7 @@ permissions:
     - read:jira-work
     - read:jira-user
     - write:jira-work
+    - write:project.property:jira
     - read:space:confluence
     - write:page:confluence
 

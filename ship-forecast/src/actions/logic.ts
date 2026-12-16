@@ -2,7 +2,7 @@
 // ticket keys, and phrasing answers. No Forge imports, so it is unit-tested.
 import type { CutPlan } from '../engine/cut';
 import type { Forecast } from '../engine/forecast';
-import { describeChange, describeForecast, describeSignals, formatDay, formatPercent } from '../engine/narrate';
+import { describeChange, describeForecast, describeFront, describeFrontCost, describeSignals, formatDay, formatPercent } from '../engine/narrate';
 import type { Change } from '../engine/warning';
 import type { IssueSnapshot, ReleaseInfo } from '../engine/types';
 
@@ -40,11 +40,19 @@ function joinKeys(keys: string[]): string {
   return `${keys.slice(0, -1).join(', ')} and ${keys[keys.length - 1]}`;
 }
 
+/** "Storm front: …" sentences for work waiting on other teams, then what the wait costs. */
+function frontsText(f: Forecast, release: ReleaseInfo): string[] {
+  const parts = f.fronts.map((x) => `Storm front: ${describeFront(x, f.start)}`);
+  const cost = describeFrontCost(f, release.name);
+  return cost ? [...parts, cost] : parts;
+}
+
 export function forecastAnswer(f: Forecast, release: ReleaseInfo, change: Change | null = null) {
   const text = describeForecast(f, release.name);
   const moved = change ? describeChange(change, release.name) : null;
   // A storm warning is news: it goes right after the headline. A quiet change goes last.
   const parts = change?.warning ? [text.headline, moved!, text.likely] : [text.headline, text.likely];
+  parts.push(...frontsText(f, release));
   if (text.reasons.length > 0) parts.push(`Biggest risks: ${text.reasons.join(' | ')}.`);
   if (text.confidence) parts.push(text.confidence);
   if (moved && !change?.warning) parts.push(moved);
@@ -63,16 +71,27 @@ export function forecastAnswer(f: Forecast, release: ReleaseInfo, change: Change
     ticketsDone: f.done,
     finishedPerWeek: Number(f.throughputPerWeek.toFixed(1)),
     lowConfidence: f.lowConfidence,
+    chanceWithoutWaitingOnOtherTeams: pct(f.chanceWithoutFronts),
+    waitingOnOtherTeams: f.fronts.map((x) => ({
+      ticket: x.key,
+      summary: x.summary,
+      team: x.projectName,
+      blocks: x.blocks,
+      chanceInTime: pct(x.chanceInTime),
+      neededBy: x.neededBy,
+      likelyDone: x.likely,
+    })),
   };
 }
 
 export function risksAnswer(f: Forecast, release: ReleaseInfo) {
   const risks = f.risks.slice(0, 5);
+  const list =
+    risks.length === 0
+      ? `No risky tickets in ${release.name} right now.`
+      : `Riskiest tickets in ${release.name}: ${risks.map((r) => `${r.key} ${r.summary}: ${describeSignals(r.signals)}`).join(' | ')}.`;
   return {
-    answer:
-      risks.length === 0
-        ? `No risky tickets in ${release.name} right now.`
-        : `Riskiest tickets in ${release.name}: ${risks.map((r) => `${r.key} ${r.summary}: ${describeSignals(r.signals)}`).join(' | ')}.`,
+    answer: [...frontsText(f, release), list].join(' '),
     release: release.name,
     risks: risks.map((r) => ({ key: r.key, summary: r.summary, reasons: r.signals.map((s) => s.text) })),
   };

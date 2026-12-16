@@ -1,4 +1,5 @@
-// Calendar helpers. Days are "YYYY-MM-DD" strings in UTC; working days are Mon–Fri.
+// Calendar helpers. Days are "YYYY-MM-DD" strings in UTC; working days are Mon–Fri,
+// minus the team's days off (holidays) when a set of them is given.
 import type { DayString } from './types';
 
 const DAY_MS = 86_400_000;
@@ -15,42 +16,46 @@ export function addDays(day: DayString, n: number): DayString {
   return format(parse(day) + n * DAY_MS);
 }
 
-export function isWorkingDay(day: DayString): boolean {
+/** The team's days off, as a set for quick lookups. */
+export type DaysOff = ReadonlySet<DayString>;
+const NO_DAYS_OFF: DaysOff = new Set();
+
+export function isWorkingDay(day: DayString, off: DaysOff = NO_DAYS_OFF): boolean {
   const dow = new Date(parse(day)).getUTCDay();
-  return dow !== 0 && dow !== 6;
+  return dow !== 0 && dow !== 6 && !off.has(day);
 }
 
 /** Moves forward n working days (n = 0 returns the same day). */
-export function addWorkingDays(day: DayString, n: number): DayString {
+export function addWorkingDays(day: DayString, n: number, off?: DaysOff): DayString {
   let d = day;
   let left = n;
   while (left > 0) {
     d = addDays(d, 1);
-    if (isWorkingDay(d)) left--;
+    if (isWorkingDay(d, off)) left--;
   }
   return d;
 }
 
 /** First working day the team can still work: today if it is one, else the next. */
-export function startDay(nowIso: string): DayString {
+export function startDay(nowIso: string, off?: DaysOff): DayString {
   let d = toDay(nowIso);
-  while (!isWorkingDay(d)) d = addDays(d, 1);
+  while (!isWorkingDay(d, off)) d = addDays(d, 1);
   return d;
 }
 
 /** Number of working days in [from, to). */
-export function workingDaysBetween(from: DayString, to: DayString): number {
+export function workingDaysBetween(from: DayString, to: DayString, off?: DaysOff): number {
   let n = 0;
-  for (let d = from; d < to; d = addDays(d, 1)) if (isWorkingDay(d)) n++;
+  for (let d = from; d < to; d = addDays(d, 1)) if (isWorkingDay(d, off)) n++;
   return n;
 }
 
 /** Moves back n working days (n = 0 returns the same day). */
-export function subtractWorkingDays(day: DayString, n: number): DayString {
+export function subtractWorkingDays(day: DayString, n: number, off?: DaysOff): DayString {
   let d = day;
   for (let left = n; left > 0; ) {
     d = addDays(d, -1);
-    if (isWorkingDay(d)) left--;
+    if (isWorkingDay(d, off)) left--;
   }
   return d;
 }

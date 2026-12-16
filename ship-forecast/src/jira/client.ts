@@ -6,8 +6,8 @@
 
 import api, { route } from '@forge/api';
 import { callDayFor, type TrackRecordData } from '../engine/replay';
-import type { ForecastData, IssueSnapshot, RecentDone, ReleaseInfo, StatusCategory } from '../engine/types';
-import { toCategory, toSnapshot, type Changelog, type ReleaseIssueFields } from './parse';
+import type { DayString, ForecastData, IssueSnapshot, OtherTeam, OutsideBlocker, RecentDone, ReleaseInfo, StatusCategory } from '../engine/types';
+import { outsideBlockers, parseDaysOff, toCategory, toSnapshot, type Changelog, type ReleaseIssueFields } from './parse';
 
 /** The one method we use; both api.asUser() and api.asApp() provide it. */
 export type JiraRequester = Pick<ReturnType<typeof api.asApp>, 'requestJira'>;
@@ -297,6 +297,96 @@ export async function getTrackRecordData(jira: JiraRequester, projectKey: string
   };
 }
 
+// ---------- Days off ----------
+
+/** Days off live in a Jira project property, so they stay with the project and the app stores nothing. */
+const DAYS_OFF_PROPERTY = 'shipcast-days-off';
+
+export async function getDaysOff(jira: JiraRequester, projectKey: string): Promise<DayString[]> {
+  const res = await jira.requestJira(route`/rest/api/3/project/${projectKey}/properties/${DAYS_OFF_PROPERTY}`, {
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) return []; // 404: none set yet. Anything else: forecast without them rather than fail.
+  return parseDaysOff(((await res.json()) as { value?: unknown }).value);
+}
+
+/** Thrown when the person may not change the project's days off (they need to administer the project). */
+export class DaysOffForbidden extends Error {}
+
+export async function setDaysOff(jira: JiraRequester, projectKey: string, days: DayString[]): Promise<DayString[]> {
+  const clean = parseDaysOff({ days });
+  const res = await jira.requestJira(route`/rest/api/3/project/${projectKey}/properties/${DAYS_OFF_PROPERTY}`, {
+    method: 'PUT',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ days: clean }),
+  });
+  if (res.status === 401 || res.status === 403) throw new DaysOffForbidden('Only people who administer this project can change its days off.');
+  if (!res.ok) throw new Error(`Couldn't save the days off (${res.status}).`);
+  return clean;
+}
+
+// ---------- Other teams (storm fronts) ----------
+
+/** At most this many other projects, and blockers per project, are forecast: enough for any real release. */
+const MAX_OTHER_TEAMS = 3;
+const MAX_BLOCKERS_PER_TEAM = 20;
+
+/** Ids of every ticket matching `jql`, in order (ids only, so a long backlog is cheap). */
+async function idsOf(jira: JiraRequester, jql: string): Promise<string[]> {
+  const ids: string[] = [];
+  let nextPageToken: string | undefined;
+  for (let page = 0; page < MAX_ID_PAGES; page++) {
+    const res = await search<unknown>(jira, { jql, fields: ['id'], maxResults: ID_PAGE_SIZE, ...(nextPageToken && { nextPageToken }) });
+    ids.push(...res.issues.map((i) => i.id));
+    if (res.isLast || !res.nextPageToken) break;
+    nextPageToken = res.nextPageToken;
+  }
+  return ids;
+}
+
+/**
+ * For each other project whose tickets block open work in the release: its pace, its work
+ * in progress and where each blocker sits in its backlog. Tickets the person can't see
+ * are left out (the release then shows them as plainly "blocked", without a forecast).
+ */
+export async function getOtherTeams(jira: JiraRequester, issues: IssueSnapshot[], projectKey: string): Promise<OtherTeam[]> {
+  const groups = [...outsideBlockers(issues, projectKey)].slice(0, MAX_OTHER_TEAMS);
+  const teams = await Promise.all(
+    groups.map(async ([otherKey, keys]): Promise<OtherTeam | null> => {
+      type Fields = { summary: string; status: { statusCategory: { key: string } }; project: { key: string; name: string } };
+      const find = (list: string[]) =>
+        search<Fields>(jira, { jql: `key in (${list.join(',')})`, fields: ['summary', 'status', 'project'], maxResults: MAX_BLOCKERS_PER_TEAM }).then(
+          (r) => r.issues,
+        );
+      // Jira rejects the whole query if one key can't be seen; then look them up one by one.
+      const wanted = keys.slice(0, MAX_BLOCKERS_PER_TEAM);
+      const found = await find(wanted).catch(async () =>
+        (await Promise.all(wanted.map((k) => find([k]).catch(() => [])))).flat(),
+      );
+      const visible = found.filter((i) => i.fields.project.key === otherKey);
+      if (visible.length === 0) return null;
+
+      const project = `project = "${otherKey}"`;
+      const [historyResolved, firstResolved, inProgress, todo] = await Promise.all([
+        getResolvedHistory(jira, otherKey),
+        getFirstResolved(jira, otherKey),
+        approximateCount(jira, `${project} AND statusCategory = "In Progress"`),
+        idsOf(jira, `${project} AND statusCategory = "To Do" ORDER BY Rank ASC`),
+      ]);
+      const place = new Map(todo.map((id, i) => [id, i]));
+      const blockers: OutsideBlocker[] = visible.map((i) => ({
+        key: i.key,
+        summary: i.fields.summary,
+        statusCategory: toCategory(i.fields.status.statusCategory.key),
+        // A To Do blocker missing from the list (paged past the cap) goes to the back of the line.
+        ahead: place.get(i.id) ?? todo.length,
+      }));
+      return { projectKey: otherKey, projectName: visible[0].fields.project.name, historyResolved, firstResolved, inProgress, blockers };
+    }),
+  );
+  return teams.filter((t): t is OtherTeam => t !== null);
+}
+
 // ---------- All together ----------
 
 export async function getForecastData(
@@ -305,11 +395,25 @@ export async function getForecastData(
   versionId: string,
   now: Date = new Date(),
 ): Promise<ForecastData> {
-  const [release, { issues, doneCount, recentlyDone }, historyResolved, firstResolved] = await Promise.all([
+  const [release, { issues, doneCount, recentlyDone }, historyResolved, firstResolved, daysOff] = await Promise.all([
     getRelease(jira, versionId),
     getReleaseIssues(jira, versionId),
     getResolvedHistory(jira, projectKey),
     getFirstResolved(jira, projectKey),
+    getDaysOff(jira, projectKey),
   ]);
-  return { release, issues, doneCount, recentlyDone, historyResolved, firstResolved, historyDays: HISTORY_DAYS, now: now.toISOString() };
+  // Needs the release's tickets first: only other teams that something here waits on.
+  const otherTeams = await getOtherTeams(jira, issues, projectKey);
+  return {
+    release,
+    issues,
+    doneCount,
+    recentlyDone,
+    historyResolved,
+    firstResolved,
+    historyDays: HISTORY_DAYS,
+    now: now.toISOString(),
+    daysOff,
+    otherTeams,
+  };
 }

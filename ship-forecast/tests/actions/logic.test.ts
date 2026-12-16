@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { forecastAnswer, localNoon, parseTicketKeys, pickRelease, risksAnswer, scopeCutAnswer } from '../../src/actions/logic';
 import { forecastRelease } from '../../src/engine/forecast';
-import { data, issue, release, steadyHistory } from '../fixtures';
+import { data, issue, otherTeam, release, steadyHistory } from '../fixtures';
 
 const releases = [
   release({ id: '1', name: 'v2.0 Launch', releaseDate: '2026-12-24' }),
@@ -97,5 +97,31 @@ describe('localNoon', () => {
   it('falls back to the UTC day for a missing or unknown time zone', () => {
     expect(localNoon(undefined, instant)).toBe('2026-12-15T12:00:00.000Z');
     expect(localNoon('Not/AZone', instant)).toBe('2026-12-15T12:00:00.000Z');
+  });
+});
+
+describe('answers when work waits on another team', () => {
+  const d = data({
+    issues: [issue('A-1', { blockedBy: [{ key: 'P-7', done: false }] }), issue('A-2')],
+    historyResolved: steadyHistory(2),
+    release: release({ releaseDate: '2026-12-18' }),
+    otherTeams: [otherTeam({ blockers: [{ key: 'P-7', summary: 'Raise API limits', statusCategory: 'new', ahead: 4 }] })],
+  });
+  const f = forecastRelease(d);
+
+  it('the forecast names the storm front and what it costs', () => {
+    const a = forecastAnswer(f, d.release);
+    expect(a.answer).toContain(
+      "Storm front: A-1 is waiting on Platform's P-7, Raise API limits. Platform has a 0% chance of finishing it by Thu, Dec 17 (most likely Fri, Dec 18).",
+    );
+    expect(a.answer).toContain('Without waiting on Platform, v2.0 Launch would be at 100%.');
+    expect(a.chanceWithoutWaitingOnOtherTeams).toBe(100);
+    expect(a.waitingOnOtherTeams).toEqual([
+      { ticket: 'P-7', summary: 'Raise API limits', team: 'Platform', blocks: ['A-1'], chanceInTime: 0, neededBy: '2026-12-17', likelyDone: '2026-12-18' },
+    ]);
+  });
+
+  it('the risks list it first', () => {
+    expect(risksAnswer(f, d.release).answer).toMatch(/^Storm front: A-1 is waiting on Platform's P-7/);
   });
 });

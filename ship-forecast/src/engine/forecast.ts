@@ -2,12 +2,13 @@
 // finish dates, the chance-by-date curve and the ranked risks.
 // Pure function of its inputs, so the browser can re-run it instantly for what-ifs.
 
-import { addDays, addWorkingDays, startDay, toDay, workingDaysBetween } from './dates';
+import { addDays, addWorkingDays, startDay, toDay, workingDaysBetween, type DaysOff } from './dates';
+import { activeBlockers, simulateBlockers, UNBLOCK_DAYS, type Front } from './fronts';
 import { estimateSampler, historySampler, simulateFinish, type SamplerFactory } from './montecarlo';
 import { mulberry32 } from './rng';
 import { assessRisks, type IssueRisk } from './risks';
 import { dailyThroughput, historyStart } from './throughput';
-import type { DayString, ForecastData } from './types';
+import type { DayString, ForecastData, OtherTeam } from './types';
 import { weatherFor, type Weather } from './weather';
 
 /** Fewer finished tickets than this in the history window means "low confidence". */
@@ -44,6 +45,10 @@ export interface Forecast {
   historyDaysUsed: number;
   dueDate: DayString | null;
   chanceByDue: number | null;
+  /** The chance if nothing had to wait on other teams; equals chanceByDue when nothing does. */
+  chanceWithoutFronts: number | null;
+  /** Other teams' tickets that release work waits on, least likely in time first. */
+  fronts: Front[];
   weather: Weather | null;
   /** Dates by which the release is done with 5/50/85/95% chance; null = not within a year. */
   p5: DayString | null;
@@ -54,6 +59,8 @@ export interface Forecast {
   p85Chance: number | null;
   p95Chance: number | null;
   curve: CurvePoint[];
+  /** The team's days off the forecast skipped (sorted). */
+  daysOff: DayString[];
   /** Chance (0–1) of being done by the end of each working day from `start`, unthinned, through the curve's end. */
   chances: number[];
   risks: IssueRisk[];
@@ -75,8 +82,8 @@ interface Pace {
   perDay: number;
 }
 
-function choosePace(data: ForecastData, done: number, today: DayString): Pace {
-  const samples = dailyThroughput(data.historyResolved, data.now, data.historyDays, data.firstResolved);
+function choosePace(data: ForecastData, done: number, today: DayString, off: DaysOff): Pace {
+  const samples = dailyThroughput(data.historyResolved, data.now, data.historyDays, data.firstResolved, off);
   const total = samples.reduce((s, x) => s + x, 0);
   if (total >= MIN_HISTORY) {
     return { makeSampler: historySampler(samples), method: 'history', assumedPace: false, perDay: total / samples.length };
@@ -85,7 +92,7 @@ function choosePace(data: ForecastData, done: number, today: DayString): Pace {
   // Thin history: prefer the release's own pace, then whatever project history exists.
   const releaseStart =
     data.release.startDate ?? data.issues.map((i) => toDay(i.created)).sort()[0] ?? today;
-  const releaseDays = workingDaysBetween(releaseStart, today);
+  const releaseDays = workingDaysBetween(releaseStart, today, off);
   let perDay: number;
   let assumedPace = false;
   if (done > 0 && releaseDays > 0) perDay = done / releaseDays;
@@ -97,9 +104,32 @@ function choosePace(data: ForecastData, done: number, today: DayString): Pace {
   return { makeSampler: estimateSampler(perDay), method: 'estimate', assumedPace, perDay };
 }
 
+/** Pace of another team, from its own history; an estimate when that history is thin. */
+function otherTeamSampler(team: OtherTeam, data: ForecastData, off: DaysOff): SamplerFactory {
+  const samples = dailyThroughput(team.historyResolved, data.now, data.historyDays, team.firstResolved, off);
+  const total = samples.reduce((s, x) => s + x, 0);
+  if (total >= MIN_HISTORY) return historySampler(samples);
+  return estimateSampler(total > 0 ? total / samples.length : ASSUMED_RATE);
+}
+
+/** Share of a sorted list of finish days that are on or before `index`. */
+function shareBy(sorted: number[], index: number): number {
+  if (index < 0 || sorted.length === 0) return 0;
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] <= index) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo / sorted.length;
+}
+
+const atShare = (sorted: number[], q: number) => sorted[Math.max(0, Math.ceil(q * sorted.length) - 1)];
+
 /** Working-day index of the due date (last working day on or before it), or -1 if before start. */
-function dueIndex(start: DayString, due: DayString): number {
-  return workingDaysBetween(start, addDays(due, 1)) - 1;
+function dueIndex(start: DayString, due: DayString, off: DaysOff): number {
+  return workingDaysBetween(start, addDays(due, 1), off) - 1;
 }
 
 export function forecastRelease(data: ForecastData, options: ForecastOptions = {}): Forecast {
@@ -111,46 +141,65 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
   const done = listedDone + data.doneCount;
   const remaining = issues.length - listedDone;
 
+  const daysOff = [...new Set(data.daysOff ?? [])].sort();
+  const off: DaysOff = new Set(daysOff);
   const today = toDay(data.now);
-  const start = startDay(data.now);
-  const pace = choosePace({ ...data, issues }, done, today);
+  const start = startDay(data.now, off);
+  const pace = choosePace({ ...data, issues }, done, today, off);
 
-  const finishes = simulateFinish({
-    maxDays: HORIZON_DAYS,
-    remaining,
-    runs,
-    rng: mulberry32(options.seed ?? DEFAULT_SEED),
-    makeSampler: pace.makeSampler,
-  }).sort((a, b) => a - b);
+  const rng = mulberry32(options.seed ?? DEFAULT_SEED);
+  const ownFinishes = simulateFinish({ maxDays: HORIZON_DAYS, remaining, runs, rng, makeSampler: pace.makeSampler });
 
-  const chanceBy = (index: number) => {
-    if (remaining === 0) return 1;
-    if (index < 0) return 0;
-    // finishes is sorted: count of runs finishing on or before `index`.
-    let lo = 0;
-    let hi = finishes.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (finishes[mid] <= index) lo = mid + 1;
-      else hi = mid;
-    }
-    return lo / finishes.length;
-  };
+  // Storm fronts: in each run, work waiting on another team can't finish before that team's ticket, plus a day.
+  const active = activeBlockers(
+    issues.filter((i) => i.statusCategory !== 'done'),
+    data.otherTeams ?? [],
+  );
+  const blockerDays = active.length > 0 ? simulateBlockers(active, runs, rng, (t) => otherTeamSampler(t, data, off), HORIZON_DAYS) : [];
+  const byDay = (a: number, b: number) => a - b;
+  const finishes = ownFinishes
+    .map((own, r) => {
+      const last = blockerDays.reduce((m, days) => Math.max(m, days[r] + UNBLOCK_DAYS), own);
+      return last < HORIZON_DAYS ? last : Infinity;
+    })
+    .sort(byDay);
+  const unblocked = [...ownFinishes].sort(byDay);
+
+  const chanceBy = (index: number) => (remaining === 0 ? 1 : shareBy(finishes, index));
 
   const percentile = (q: number): DayString | null => {
-    const idx = finishes[Math.max(0, Math.ceil(q * finishes.length) - 1)];
-    return Number.isFinite(idx) ? addWorkingDays(start, idx) : null;
+    const idx = atShare(finishes, q);
+    return Number.isFinite(idx) ? addWorkingDays(start, idx, off) : null;
   };
   const percentileChance = (q: number): number | null => {
-    const idx = finishes[Math.max(0, Math.ceil(q * finishes.length) - 1)];
+    const idx = atShare(finishes, q);
     return Number.isFinite(idx) ? chanceBy(idx) : null;
   };
 
   const dueDate = data.release.releaseDate;
-  const dueIdx = dueDate ? dueIndex(start, dueDate) : null;
+  const dueIdx = dueDate ? dueIndex(start, dueDate, off) : null;
   const chanceByDue = dueIdx === null ? null : chanceBy(dueIdx);
+  const chanceWithoutFronts = dueIdx === null ? null : remaining === 0 ? 1 : shareBy(unblocked, dueIdx);
 
-  const p95Idx = finishes[Math.max(0, Math.ceil(0.95 * finishes.length) - 1)];
+  const neededIdx = dueIdx === null ? null : dueIdx - UNBLOCK_DAYS;
+  const fronts: Front[] = active
+    .map(({ team, blocker, blocks }, i) => {
+      const days = blockerDays[i].sort(byDay);
+      const likely = atShare(days, 0.5);
+      return {
+        key: blocker.key,
+        summary: blocker.summary,
+        projectKey: team.projectKey,
+        projectName: team.projectName,
+        blocks,
+        likely: Number.isFinite(likely) ? addWorkingDays(start, likely, off) : null,
+        neededBy: neededIdx === null || neededIdx < 0 ? null : addWorkingDays(start, neededIdx, off),
+        chanceInTime: neededIdx === null ? null : shareBy(days, neededIdx),
+      };
+    })
+    .sort((a, b) => (a.chanceInTime ?? 2) - (b.chanceInTime ?? 2));
+
+  const p95Idx = atShare(finishes, 0.95);
   // Run the curve a little past the later of the 95% date and the due date. Long
   // curves are thinned to at most MAX_CURVE_POINTS, keeping both of those days exact.
   const lastIdx = Math.min(HORIZON_DAYS, Math.max(Number.isFinite(p95Idx) ? p95Idx : HORIZON_DAYS, dueIdx ?? 0) + 2);
@@ -162,7 +211,7 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
   if (dueIdx !== null && dueIdx >= 0) indices.add(dueIdx);
   const curve: CurvePoint[] = [...indices]
     .sort((a, b) => a - b)
-    .map((i) => ({ day: addWorkingDays(start, i), index: i, chance: chanceBy(i) }));
+    .map((i) => ({ day: addWorkingDays(start, i, off), index: i, chance: chanceBy(i) }));
 
   return {
     start,
@@ -178,6 +227,8 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     ),
     dueDate,
     chanceByDue,
+    chanceWithoutFronts,
+    fronts,
     weather: chanceByDue === null ? null : weatherFor(chanceByDue),
     p5: percentile(0.05),
     p50: percentile(0.5),
@@ -186,6 +237,7 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     p85Chance: percentileChance(0.85),
     p95Chance: percentileChance(0.95),
     curve,
+    daysOff,
     chances: Array.from({ length: lastIdx + 1 }, (_, i) => chanceBy(i)),
     risks: assessRisks(issues, data.release, data.now),
     excluded,

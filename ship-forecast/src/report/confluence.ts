@@ -1,7 +1,18 @@
 // The weekly forecast report as a Confluence page, in Confluence's storage format
 // (XHTML with ac: macros). Pure: the resolver supplies the forecast and posts the page.
 import type { Forecast } from '../engine/forecast';
-import { describeChange, describeForecast, describeLanding, describeReplay, describeSignals, describeTrackRecord, formatDay, formatPercent } from '../engine/narrate';
+import {
+  describeChange,
+  describeForecast,
+  describeFront,
+  describeFrontCost,
+  describeLanding,
+  describeReplay,
+  describeSignals,
+  describeTrackRecord,
+  formatDay,
+  formatPercent,
+} from '../engine/narrate';
 import type { Replay } from '../engine/replay';
 import type { DayString, ReleaseInfo } from '../engine/types';
 import type { Change } from '../engine/warning';
@@ -57,6 +68,13 @@ export function buildReport({ projectKey, release, forecast: f, change, replays,
   }
   if (text.confidence) parts.push(p(text.confidence));
   if (change) parts.push(`<p><strong>Since last week:</strong> ${esc(describeChange(change, release.name))}</p>`);
+
+  if (f.fronts.length > 0) {
+    parts.push('<h2>Waiting on other teams</h2>');
+    for (const front of f.fronts) parts.push(p(describeFront(front, madeOn)));
+    const cost = describeFrontCost(f, release.name);
+    if (cost) parts.push(p(cost));
+  }
 
   parts.push('<h2>When it lands</h2>');
   parts.push(p(describeLanding(f)));

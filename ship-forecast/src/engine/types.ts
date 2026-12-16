@@ -57,6 +57,31 @@ export interface ForecastData {
   now: string;
   /** Tickets in the release finished in the last couple of weeks, so the forecast can be rebuilt as it stood a week ago. */
   recentlyDone?: RecentDone[];
+  /** The team's days off (holidays): not working days, in the future or in the pace history. */
+  daysOff?: DayString[];
+  /** Other teams (projects) whose tickets block work in this release, with what's needed to forecast them. */
+  otherTeams?: OtherTeam[];
+}
+
+/** Another team's unfinished ticket that blocks work in the release. */
+export interface OutsideBlocker {
+  key: string;
+  summary: string;
+  statusCategory: StatusCategory;
+  /** The team's To Do tickets ranked above this one; ignored once it's in progress. */
+  ahead: number;
+}
+
+/** Another project, seen from a release that waits on it: its pace and its queue. */
+export interface OtherTeam {
+  projectKey: string;
+  projectName: string;
+  /** Resolution timestamps of the project's tickets finished in the history window. */
+  historyResolved: string[];
+  firstResolved: string | null;
+  /** The project's tickets in progress right now: worked on before anything still to do. */
+  inProgress: number;
+  blockers: OutsideBlocker[];
 }
 
 /** A finished ticket, with just what's needed to know whether it was in the release, and open, on an earlier day. */

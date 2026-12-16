@@ -1,6 +1,6 @@
 // Pure helpers that flatten Jira REST JSON into the engine's shapes.
 // No Forge imports here, so these are unit-tested directly.
-import type { BlockerRef, IssueSnapshot, StatusCategory } from '../engine/types';
+import type { BlockerRef, DayString, IssueSnapshot, StatusCategory } from '../engine/types';
 
 export interface StatusField {
   name: string;
@@ -91,4 +91,26 @@ export function toSnapshot(
     reopenCount: countReopens(changelog, categories),
     addedToReleaseAt: addedToReleaseAt(changelog, versionId),
   };
+}
+
+/** The team's days off, from the project property Shipcast keeps them in: valid days, once each, in order. */
+export function parseDaysOff(value: unknown): DayString[] {
+  const days = (value as { days?: unknown } | null)?.days;
+  if (!Array.isArray(days)) return [];
+  return [...new Set(days.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
+}
+
+/** Open blockers of unfinished tickets that belong to other projects, by project key. */
+export function outsideBlockers(issues: IssueSnapshot[], projectKey: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const issue of issues) {
+    if (issue.statusCategory === 'done') continue;
+    for (const b of issue.blockedBy) {
+      const project = b.key.slice(0, b.key.lastIndexOf('-'));
+      if (b.done || project === projectKey) continue;
+      const keys = out.get(project) ?? [];
+      if (!keys.includes(b.key)) out.set(project, [...keys, b.key]);
+    }
+  }
+  return out;
 }

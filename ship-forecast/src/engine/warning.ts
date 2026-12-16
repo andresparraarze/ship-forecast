@@ -38,7 +38,8 @@ export function changeSince(data: ForecastData, current: Forecast, runs?: number
   const { release } = data;
   const today = toDay(data.now);
   if (!release.releaseDate || release.releaseDate < today || current.chanceByDue === null) return null;
-  const since = subtractWorkingDays(startDay(data.now), LOOKBACK_DAYS);
+  const off = new Set(data.daysOff ?? []);
+  const since = subtractWorkingDays(startDay(data.now, off), LOOKBACK_DAYS, off);
   if (release.startDate && release.startDate > since) return null;
 
   const openNow = data.issues.filter((i) => i.statusCategory !== 'done');
@@ -72,6 +73,17 @@ export function changeSince(data: ForecastData, current: Forecast, runs?: number
       historyResolved: data.historyResolved.filter((iso) => toDay(iso) < since),
       historyDays: data.historyDays - daysBetween(since, today),
       firstResolved: data.firstResolved,
+      daysOff: data.daysOff,
+      // Other teams as they were then: their pace then, and each ticket still to do further back in
+      // line by what the team has finished since (the best rebuild of their queue Jira's history allows).
+      otherTeams: data.otherTeams?.map((t) => {
+        const finishedSince = t.historyResolved.filter((iso) => toDay(iso) >= since).length;
+        return {
+          ...t,
+          historyResolved: t.historyResolved.filter((iso) => toDay(iso) < since),
+          blockers: t.blockers.map((b) => (b.statusCategory === 'new' ? { ...b, ahead: b.ahead + finishedSince } : b)),
+        };
+      }),
       now: `${since}T12:00:00.000Z`,
     },
     { runs },

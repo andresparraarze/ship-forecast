@@ -1,6 +1,6 @@
 # Shipcast privacy policy
 
-Last updated: December 15, 2026
+Last updated: December 16, 2026
 
 Shipcast is an Atlassian Forge app for Jira Cloud, published by CasaYa.
 
@@ -11,10 +11,14 @@ assignee name, dates, links, change history) and when the project's tickets were
 asking, so it only sees what they can see.
 
 ## What it stores
-Nothing. Every forecast is computed when it is requested and then discarded. The app has no database and no storage,
-and writes no logs containing your data beyond Atlassian's standard Forge function logs.
+Nothing of its own. Every forecast is computed when it is requested and then discarded. The app has no database and
+no storage, and writes no logs containing your data beyond Atlassian's standard Forge function logs. The one setting,
+the days a project won't work (like holidays), is saved in your Jira site as a property of that project, where Jira's
+own permissions apply: only project admins can change it.
 
 ## What it changes
+When a project admin adds or removes days off on the Shipcast page, the app saves that list on the project (see above).
+
 Only when a person explicitly confirms it, the `move_tickets_to_release` tool moves the named tickets from one release
 to another (their Fix versions field). Nothing else in Jira is ever changed.
 

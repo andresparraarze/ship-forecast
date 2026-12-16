@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addedToReleaseAt, blockersOf, countReopens, toSnapshot, type IssueLink } from '../../src/jira/parse';
+import { addedToReleaseAt, blockersOf, countReopens, outsideBlockers, parseDaysOff, toSnapshot, type IssueLink } from '../../src/jira/parse';
+import { issue } from '../fixtures';
 
 const status = (key: string) => ({ name: key, statusCategory: { key } });
 const blocks = { inward: 'is blocked by', outward: 'blocks' };
@@ -77,5 +78,31 @@ describe('toSnapshot', () => {
       new Map(),
     );
     expect(snap).toMatchObject({ key: 'A-1', statusName: 'In Review', statusCategory: 'indeterminate', assigneeName: null, blockedBy: [] });
+  });
+});
+
+describe('parseDaysOff', () => {
+  it('keeps valid days, once each, in order', () => {
+    expect(parseDaysOff({ days: ['2026-12-25', '2026-12-24', '2026-12-25', 'soon', 7] })).toEqual(['2026-12-24', '2026-12-25']);
+  });
+  it('is empty for anything else', () => {
+    expect(parseDaysOff(null)).toEqual([]);
+    expect(parseDaysOff({ days: 'x' })).toEqual([]);
+  });
+});
+
+describe('outsideBlockers', () => {
+  it("groups the open blockers from other projects by project, for unfinished tickets only", () => {
+    const issues = [
+      issue('PAY-1', { blockedBy: [{ key: 'PLAT-4', done: false }, { key: 'PAY-9', done: false }, { key: 'DATA-2', done: false }] }),
+      issue('PAY-2', { blockedBy: [{ key: 'PLAT-4', done: false }, { key: 'PLAT-5', done: true }] }),
+      issue('PAY-3', { statusCategory: 'done', blockedBy: [{ key: 'PLAT-6', done: false }] }),
+    ];
+    expect(outsideBlockers(issues, 'PAY')).toEqual(
+      new Map([
+        ['PLAT', ['PLAT-4']],
+        ['DATA', ['DATA-2']],
+      ]),
+    );
   });
 });

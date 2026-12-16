@@ -2,7 +2,7 @@
 // the release would look like without it.
 import { useEffect, useMemo, useState } from 'react';
 import { forecastRelease } from '@engine/forecast';
-import { describeImpact, formatDay, formatPercent } from '@engine/narrate';
+import { describeFront, describeFrontCost, describeImpact, formatDay, formatPercent } from '@engine/narrate';
 import { fetchIssueImpact, type IssueImpactResponse } from './api';
 import { localNoon } from './time';
 
@@ -26,14 +26,16 @@ export function IssuePanel() {
       .filter((i) => i.statusCategory !== 'done' && i.blockedBy.some((b) => b.key === res.issueKey && !b.done))
       .map((i) => i.key);
     const risk = before.risks.find((r) => r.key === res.issueKey);
-    return { data, before, after, waiting, risk };
+    // This ticket is another team's work that the release waits on: say how likely it is in time.
+    const front = before.fronts.find((f) => f.key === res.issueKey) ?? null;
+    return { data, before, after, waiting, risk, front };
   }, [res]);
 
   if (error) return <p className="panel-message message--error">Couldn't load the forecast: {error}</p>;
   if (!res) return <p className="loading panel-message">Reading the release…</p>;
   if (!view) return <p className="panel-message">This ticket isn't in an open release, so there's nothing to forecast.</p>;
 
-  const { data, before, after, waiting, risk } = view;
+  const { data, before, after, waiting, risk, front } = view;
   const release = data.release;
   return (
     <section className={`impact impact--${before.weather ?? 'none'}`}>
@@ -47,6 +49,11 @@ export function IssuePanel() {
         </span>
       </div>
       <p className="impact__text">{describeImpact(res.issueKey, data.issues, before, after, release.name, waiting)}</p>
+      {front && (
+        <p className="impact__text">
+          {describeFront(front, before.start)} {describeFrontCost(before, release.name) ?? ''}
+        </p>
+      )}
       {risk && (
         <ul className="impact__reasons">
           {risk.signals.map((s) => (

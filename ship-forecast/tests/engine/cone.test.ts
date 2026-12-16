@@ -136,3 +136,27 @@ describe('buildCone gap labels', () => {
     expect(gaps).toContain('2027-06-28');
   });
 });
+
+describe('buildCone with days off', () => {
+  it('marks days off and gives them no chance of finishing', () => {
+    const f = forecastRelease(
+      data({ issues: open(10), historyResolved: steadyHistory(2), daysOff: ['2026-12-16'], release: release({ releaseDate: '2026-12-25' }) }),
+    );
+    const cone = buildCone(f)!;
+    const wed = cone.rows[0].cells[2]!;
+    expect(wed.off).toBe(true);
+    expect(wed.chance).toBe(0);
+    expect(cellsOf(cone.rows[1])[0]).toBe('12-21:100'); // done Mon 12-21, one day later
+    expect(cone.rows[0].cells[1]!.off).toBe(false);
+  });
+});
+
+describe('buildCone with the due date on a day off', () => {
+  it('still draws the due date on its own day', () => {
+    const f = forecastRelease(
+      data({ issues: open(10), historyResolved: steadyHistory(2), daysOff: ['2026-12-24', '2026-12-25'], release: release({ releaseDate: '2026-12-24' }) }),
+    );
+    const week = buildCone(f)!.rows[1];
+    expect(week.cells.filter((c) => c?.due).map((c) => c!.from)).toEqual(['2026-12-24']);
+  });
+});

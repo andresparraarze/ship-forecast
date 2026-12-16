@@ -6,15 +6,17 @@ import { describeReplay, describeTrackRecord, formatDay } from '@engine/narrate'
 import { replayAll, type Replay, type TrackRecordData } from '@engine/replay';
 import { fetchTrackRecord } from './api';
 
-export function TrackRecord() {
-  const [data, setData] = useState<TrackRecordData | null>(null);
+/** `sample`: the sample team's made-up history, shown instead of this project's. */
+export function TrackRecord({ sample }: { sample?: TrackRecordData }) {
+  const [data, setData] = useState<TrackRecordData | null>(sample ?? null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (sample) return setData(sample);
     fetchTrackRecord()
       .then(setData)
       .catch(() => setFailed(true));
-  }, []);
+  }, [sample]);
 
   const replays = useMemo(() => (data ? replayAll(data) : null), [data]);
 

@@ -16,6 +16,8 @@ async function call<T>(key: string, payload?: Record<string, unknown>): Promise<
 export const fetchReleases = () => call<ReleasesResponse>('getReleases');
 export const fetchForecastData = (versionId: string) => call<ForecastData>('getForecastData', { versionId });
 export const fetchTrackRecord = () => call<TrackRecordData>('getTrackRecord');
+export const saveDaysOff = (days: string[]) =>
+  call<{ ok: true; days: string[] } | { ok: false; message: string }>('setDaysOff', { days });
 
 export interface IssueImpactResponse {
   issueKey: string;

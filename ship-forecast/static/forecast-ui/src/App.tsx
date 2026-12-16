@@ -8,9 +8,12 @@ import { changeSince } from '@engine/warning';
 import { fetchForecastData, fetchReleases, type ReleasesResponse } from './api';
 import { ChanceCurve } from './ChanceCurve';
 import { Cone } from './Cone';
+import { DaysOff } from './DaysOff';
+import { Fronts } from './Fronts';
 import { Scope } from './Scope';
 import { Sky } from './Sky';
 import { Report } from './Report';
+import { sampleTeam, type SampleTeam } from './sample';
 import { localNoon } from './time';
 import { TrackRecord } from './TrackRecord';
 
@@ -23,6 +26,16 @@ export default function App() {
   const [data, setData] = useState<ForecastData | null>(null);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // The sample team: made-up history for trying Shipcast on a site that has none yet.
+  const [sample, setSample] = useState<SampleTeam | null>(null);
+  const trySample = useCallback(() => {
+    setExcluded([]);
+    setSample(sampleTeam(localNoon()));
+  }, []);
+  const leaveSample = useCallback(() => {
+    setExcluded([]);
+    setSample(null);
+  }, []);
 
   useEffect(() => {
     fetchReleases()
@@ -35,20 +48,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!versionId) return;
+    if (!versionId || sample) return;
     setData(null);
     setExcluded([]);
     fetchForecastData(versionId)
       .then(setData)
       .catch((e: unknown) => setError(messageOf(e)));
-  }, [versionId]);
+  }, [versionId, sample]);
 
   // Keep the forecast live: when someone (or Rovo, or Claude over MCP) changes the
   // release in Jira, the sky updates on its own. Quiet: no loading state, and a
   // failed refresh just waits for the next one.
   const refreshing = useRef(false);
   useEffect(() => {
-    if (!versionId) return;
+    if (!versionId || sample) return;
     const refresh = () => {
       if (refreshing.current || document.visibilityState !== 'visible') return;
       refreshing.current = true;
@@ -73,11 +86,12 @@ export default function App() {
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [versionId]);
+  }, [versionId, sample]);
 
   // Forecast from the viewer's own calendar day (the server runs in UTC, which is
   // already "tomorrow" on a North American evening).
-  const local = useMemo(() => (data ? { ...data, now: localNoon() } : null), [data]);
+  const shown = sample ? sample.data : data;
+  const local = useMemo(() => (shown ? { ...shown, now: localNoon() } : null), [shown]);
   const baseline = useMemo(() => (local ? forecastRelease(local) : null), [local]);
   const forecast = useMemo(
     () => (local && excluded.length > 0 ? forecastRelease(local, { excludeKeys: excluded }) : baseline),
@@ -106,7 +120,7 @@ export default function App() {
     );
   }
   if (!releases) return <Loading text="Finding this project's releases…" />;
-  if (releases.releases.length === 0) {
+  if (releases.releases.length === 0 && !sample) {
     return (
       <main className="page">
         <h1 className="page-title">Shipcast</h1>
@@ -121,22 +135,41 @@ export default function App() {
             <li>Set that release as the <strong>Fix versions</strong> of the tickets it should ship.</li>
           </ol>
           <p>Come back to this tab and the forecast will be here.</p>
+          <p>
+            Or{' '}
+            <button type="button" className="link-button link-button--inline" onClick={trySample}>
+              try Shipcast with a sample team
+            </button>{' '}
+            to see what it does with a few months of history.
+          </p>
         </div>
       </main>
     );
   }
 
-  const release = data?.release ?? releases.releases.find((r) => r.id === versionId)!;
-  const text = forecast && data ? describeForecast(forecast, release.name) : null;
+  const release = shown?.release ?? releases.releases.find((r) => r.id === versionId)!;
+  const text = forecast && shown ? describeForecast(forecast, release.name) : null;
+  const pickable = sample ? [sample.data.release] : releases.releases;
 
   return (
     <main className="page">
+      {sample && (
+        <p className="sample-banner" role="status">
+          <span>
+            <strong>Sample team.</strong> Made-up tickets with months of history, so you can see what Shipcast does once a
+            team has finished some work. Nothing here is from your Jira, and nothing is saved.
+          </span>
+          <button type="button" className="button" onClick={leaveSample}>
+            Back to {releases.projectKey}
+          </button>
+        </p>
+      )}
       <header className="page-head">
         <h1 className="page-title">Shipcast</h1>
         <label className="picker">
           <span>Release</span>
-          <select value={versionId ?? ''} onChange={(e) => setVersionId(e.target.value)}>
-            {releases.releases.map((r) => (
+          <select value={sample ? sample.data.release.id : (versionId ?? '')} onChange={(e) => setVersionId(e.target.value)}>
+            {pickable.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
                 {r.releaseDate ? `, due ${formatDay(r.releaseDate, localNoon().slice(0, 10))}` : ', no due date'}
@@ -144,19 +177,26 @@ export default function App() {
             ))}
           </select>
         </label>
-        {versionId && (
+        {versionId && !sample && (
           <div className="page-head__actions">
             <Report versionId={versionId} releaseName={release.name} />
           </div>
         )}
       </header>
 
-      {!data || !forecast || !baseline || !text ? (
+      {!shown || !forecast || !baseline || !text ? (
         <Loading text={`Reading ${release.name} and 12 weeks of finished work…`} inline />
       ) : (
         <>
-          {text.confidence && <p className="message message--warning">{text.confidence}</p>}
-          <Sky forecast={forecast} releaseName={release.name} issues={data.issues} />
+          {text.confidence && (
+            <p className="message message--warning">
+              {text.confidence}{' '}
+              <button type="button" className="link-button link-button--inline" onClick={trySample}>
+                See it with a sample team
+              </button>
+            </p>
+          )}
+          <Sky forecast={forecast} releaseName={release.name} issues={shown.issues} />
           {change?.warning ? (
             <p className="change change--warning" role="status">
               <svg className="change__bolt" viewBox="0 0 16 24" aria-hidden="true">
@@ -167,6 +207,7 @@ export default function App() {
           ) : (
             change && <p className="change">{describeChange(change, release.name)}</p>
           )}
+          <Fronts forecast={forecast} releaseName={release.name} />
           {excluded.length > 0 ? (
             <p className="whatif">
               {describeWhatIf(baseline, forecast, excluded.length)} This is a what-if: nothing has changed in Jira.
@@ -187,14 +228,18 @@ export default function App() {
               <ChanceCurve forecast={forecast} baseline={excluded.length > 0 ? baseline : null} />
               <p className="method">
                 {forecast.method === 'history'
-                  ? `Based on ${data.historyResolved.length} tickets this project finished in the last ${weeksOf(forecast.historyDaysUsed)} (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
+                  ? `Based on ${shown.historyResolved.length} tickets this project finished in the last ${weeksOf(forecast.historyDaysUsed)} (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
                   : `Estimated from a pace of about ${forecast.throughputPerWeek.toFixed(1)} tickets a week, replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`}
               </p>
+              {!sample && (
+                <DaysOff days={forecast.daysOff} start={forecast.start} onSaved={(daysOff) => setData((d) => d && { ...d, daysOff })} />
+              )}
               <Cone forecast={forecast} />
-              <TrackRecord />
+              <TrackRecord sample={sample?.trackRecord} />
             </div>
             <Scope
-              issues={data.issues}
+              linked={!sample}
+              issues={shown.issues}
               risks={forecast.risks}
               excluded={excluded}
               doneCount={forecast.done}

@@ -1,7 +1,7 @@
 // The "hurricane cone": where the release is likely to land, laid out on a calendar.
 // Each cell carries the chance the work finishes in it; the cone is the span where
 // 90% of simulated futures finish (5% to 95%), and the most likely day is the eye.
-import { addDays, addWorkingDays, isWorkingDay } from './dates';
+import { addDays, addWorkingDays, isWorkingDay, type DaysOff } from './dates';
 import type { Forecast } from './forecast';
 import type { DayString } from './types';
 
@@ -26,6 +26,8 @@ export interface ConeCell {
   due: boolean;
   /** Holds the forecast's first day. */
   start: boolean;
+  /** A team day off (day calendar only). */
+  off: boolean;
 }
 
 export interface ConeRow {
@@ -46,35 +48,37 @@ export interface Cone {
   peak: number;
 }
 
-type ConeInput = Pick<Forecast, 'start' | 'remaining' | 'chances' | 'p5' | 'p50' | 'p95' | 'dueDate'>;
+type ConeInput = Pick<Forecast, 'start' | 'remaining' | 'chances' | 'p5' | 'p50' | 'p95' | 'dueDate'> & Partial<Pick<Forecast, 'daysOff'>>;
 
 const dayOfWeek = (day: DayString) => new Date(`${day}T00:00:00Z`).getUTCDay();
 const mondayOf = (day: DayString) => addDays(day, -((dayOfWeek(day) + 6) % 7));
 /** The working day on or before `day`. */
-const workingOnOrBefore = (day: DayString) => {
+const workingOnOrBefore = (day: DayString, off: DaysOff) => {
   let d = day;
-  while (!isWorkingDay(d)) d = addDays(d, -1);
+  while (!isWorkingDay(d, off)) d = addDays(d, -1);
   return d;
 };
 
 export function buildCone(f: ConeInput): Cone | null {
   if (f.remaining === 0 || f.chances.length === 0) return null;
+  const off: DaysOff = new Set(f.daysOff ?? []);
 
   const index = new Map<DayString, number>();
   let lastDay = f.start;
   for (let i = 0; i < f.chances.length; i++) {
-    lastDay = addWorkingDays(f.start, i);
+    lastDay = addWorkingDays(f.start, i, off);
     index.set(lastDay, i);
   }
   /** Chance of being done by the end of a calendar day. */
   const by = (day: DayString): number => {
     if (day < f.start) return 0;
     if (day >= lastDay) return f.chances[f.chances.length - 1];
-    return f.chances[index.get(workingOnOrBefore(day))!];
+    return f.chances[index.get(workingOnOrBefore(day, off))!];
   };
   const within = (day: DayString) => by(day) - by(addDays(day, -1));
 
-  const due = f.dueDate && f.dueDate >= f.start ? workingOnOrBefore(f.dueDate) : null;
+  // The due date is drawn on its own day even when that day is off; at the weekend, on the Friday.
+  const due = f.dueDate && f.dueDate >= f.start ? workingOnOrBefore(f.dueDate, new Set()) : null;
   const end = [f.p95 ?? lastDay, due ?? f.start].sort()[1];
   const coneFrom = f.p5;
   const coneTo = f.p95 ?? '9999-12-31';
@@ -102,6 +106,7 @@ export function buildCone(f: ConeInput): Cone | null {
           likely: d === f.p50,
           due: d === due,
           start: d === f.start,
+          off: off.has(d),
         };
         row.push(cell);
         cells.push(cell);
@@ -122,6 +127,7 @@ export function buildCone(f: ConeInput): Cone | null {
         likely: contains(f.p50),
         due: contains(due),
         start: contains(f.start),
+        off: false,
       };
       cells.push(cell);
       const row = rows[rows.length - 1];

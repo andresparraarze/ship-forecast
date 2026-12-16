@@ -17,6 +17,8 @@ interface Props {
   onExclude: (key: string) => void;
   onRestore: (key: string) => void;
   onRestoreAll: () => void;
+  /** False for the sample team: its tickets aren't in Jira, so their keys don't open anything. */
+  linked?: boolean;
 }
 
 type Zone = 'out' | 'in';
@@ -35,7 +37,7 @@ interface Drag {
 /** Pixels the pointer must travel before a press becomes a drag (so clicks still work). */
 const DRAG_THRESHOLD = 5;
 
-export function Scope({ issues, risks, excluded, doneCount, onExclude, onRestore, onRestoreAll }: Props) {
+export function Scope({ issues, risks, excluded, doneCount, onExclude, onRestore, onRestoreAll, linked = true }: Props) {
   const riskByKey = new Map(risks.map((r) => [r.key, r]));
   const excludedSet = new Set(excluded);
   const inRelease = issues
@@ -103,7 +105,7 @@ export function Scope({ issues, risks, excluded, doneCount, onExclude, onRestore
         ) : (
           <ul>
             {leftOut.map((i) => (
-              <Ticket key={i.key} issue={i} action="Put back" onAction={() => onRestore(i.key)} {...rowProps(i, 'out')} />
+              <Ticket key={i.key} issue={i} linked={linked} action="Put back" onAction={() => onRestore(i.key)} {...rowProps(i, 'out')} />
             ))}
           </ul>
         )}
@@ -122,6 +124,7 @@ export function Scope({ issues, risks, excluded, doneCount, onExclude, onRestore
               <Ticket
                 key={i.key}
                 issue={i}
+                linked={linked}
                 risk={riskByKey.get(i.key)}
                 action="Leave out"
                 onAction={() => onExclude(i.key)}
@@ -143,6 +146,7 @@ export function Scope({ issues, risks, excluded, doneCount, onExclude, onRestore
 
 interface TicketProps {
   issue: IssueSnapshot;
+  linked: boolean;
   risk?: IssueRisk;
   action: string;
   onAction: () => void;
@@ -153,13 +157,17 @@ interface TicketProps {
   onPointerCancel: () => void;
 }
 
-function Ticket({ issue, risk, action, onAction, dragging, ...pointer }: TicketProps) {
+function Ticket({ issue, linked, risk, action, onAction, dragging, ...pointer }: TicketProps) {
   return (
     <li className={`ticket${risk ? ' ticket--risky' : ''}${dragging ? ' is-lifted' : ''}`} {...pointer}>
       <div className="ticket__main">
-        <button type="button" className="ticket__key" onClick={() => void router.open(`/browse/${issue.key}`)}>
-          {issue.key}
-        </button>
+        {linked ? (
+          <button type="button" className="ticket__key" onClick={() => void router.open(`/browse/${issue.key}`)}>
+            {issue.key}
+          </button>
+        ) : (
+          <span className="ticket__key ticket__key--plain">{issue.key}</span>
+        )}
         <span className="ticket__summary">{issue.summary}</span>
         <span className={`status status--${issue.statusCategory}`}>{issue.statusName}</span>
         <button type="button" className="ticket__action" onClick={onAction}>

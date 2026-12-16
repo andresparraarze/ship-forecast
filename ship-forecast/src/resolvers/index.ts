@@ -8,7 +8,7 @@ import { ConfluenceUnavailable, createPage, listSpaces } from '../confluence/cli
 import { forecastRelease } from '../engine/forecast';
 import { replayAll } from '../engine/replay';
 import { changeSince } from '../engine/warning';
-import { asUser, getForecastData, getTrackRecordData, listOpenReleases, releaseForIssue } from '../jira/client';
+import { asUser, DaysOffForbidden, getForecastData, getTrackRecordData, listOpenReleases, releaseForIssue, setDaysOff } from '../jira/client';
 import { buildReport } from '../report/confluence';
 
 const resolver = new Resolver();
@@ -31,6 +31,18 @@ resolver.define('getForecastData', async ({ payload, context }) => {
   const versionId = String((payload as { versionId?: string }).versionId ?? '');
   if (!/^\d+$/.test(versionId)) throw new Error('A release id is required.');
   return getForecastData(asUser(), projectKey, versionId);
+});
+
+/** Saves the project's days off (holidays) for every forecast of it; needs the right to administer the project. */
+resolver.define('setDaysOff', async ({ payload, context }) => {
+  const projectKey = projectKeyFrom(context);
+  const days = (payload as { days?: unknown }).days;
+  try {
+    return { ok: true, days: await setDaysOff(asUser(), projectKey, Array.isArray(days) ? days : []) };
+  } catch (e) {
+    if (e instanceof DaysOffForbidden) return { ok: false, message: e.message };
+    throw e;
+  }
 });
 
 /** Recent finished releases and history, so the browser can replay them (Track record). */

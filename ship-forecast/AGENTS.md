@@ -10,12 +10,16 @@ Codegeist 2026 deadline: **Tue Dec 22, 2026, 12:00 PM Pacific**.
 - `src/jira/parse.ts` holds the pure JSON-flattening helpers (unit-tested); `src/jira/client.ts` does the REST calls.
 - No Forge LLM (it is billed). AI surfaces are Rovo (`rovo:agent`, actions) and `rovo:mcp`.
 - No hardcoded demo values in the engine or shipped logic. Demo data comes from `seed/` via CSV import.
+  One labelled exception: the UI's *sample team* (`static/forecast-ui/src/sample.ts`), offered on empty or thin
+  projects, generated relative to today, never mixed with real data and never sent to Jira.
 
 ## Rules
 - UI resolvers read Jira **asUser** (people only see what they can see). Rovo/MCP actions also use **asUser**; only when that fails (external MCP clients without user consent) they fall back to **asApp**, after a `/permissions/check` for the asking account (BROWSE_PROJECTS to read, EDIT_ISSUES to move tickets).
 - `move_tickets_to_release` is the only action that writes to Jira (fix versions only, at most 10 tickets, after the person confirms).
 - Use `/rest/api/3/search/jql` (the old `/search` is retired) and `/search/approximate-count` for counts.
-- Keep scopes minimal: currently `read:jira-work`, `read:jira-user`, `write:jira-work` (for moving tickets between releases). Adding a scope means redeploy **and** `forge install --upgrade`.
+- Keep scopes minimal: currently `read:jira-work`, `read:jira-user`, `write:jira-work` (moving tickets between releases), `write:project.property:jira` (saving days off), `read:space:confluence` and `write:page:confluence` (the report). Adding a scope is a major version: `forge deploy --approve MAJOR_VERSION_RULE`, **and** `forge install --upgrade` on each site.
+- Days off live in the project property `shipcast-days-off` (`{ "days": ["YYYY-MM-DD", …] }`). The app stores nothing else.
+- Other teams: `getOtherTeams` fetches at most 3 other projects and 20 blockers each (history, in-progress count, To Do in rank order).
 - Tests: Vitest with fixed seeds (`npm test`). Write the failing test first.
 
 ## Commands (run from this directory)

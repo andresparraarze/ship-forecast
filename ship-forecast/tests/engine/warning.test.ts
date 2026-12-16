@@ -3,7 +3,7 @@ import { forecastRelease } from '../../src/engine/forecast';
 import { describeChange } from '../../src/engine/narrate';
 import { changeSince, type RecentDone } from '../../src/engine/warning';
 import type { ForecastData } from '../../src/engine/types';
-import { data, issue, release, steadyHistory } from '../fixtures';
+import { data, issue, otherTeam, release, steadyHistory } from '../fixtures';
 
 // NOW is Mon 2026-12-14; "a week ago" is Mon 2026-12-07 (5 working days back).
 const open = (n: number, prefix: string, over = {}) =>
@@ -98,5 +98,32 @@ describe('describeChange', () => {
     expect(describeChange({ ...base, before: 0.4, now: 0.76, warning: false }, 'v2')).toBe('Up from 40% on Mon, Dec 7.');
     expect(describeChange({ ...base, before: 0.6, now: 0.5, warning: false }, 'v2')).toBe('Down from 60% on Mon, Dec 7.');
     expect(describeChange({ ...base, before: 0.76, now: 0.78, warning: false }, 'v2')).toBe('About the same as on Mon, Dec 7 (76%).');
+  });
+});
+
+describe('changeSince with days off', () => {
+  it('looks back five working days, skipping days off', () => {
+    const d = data({
+      now: '2026-12-21T12:00:00.000Z',
+      daysOff: ['2026-12-17', '2026-12-18'],
+      issues: [issue('A-1', { created: '2026-11-01T09:00:00.000Z' })],
+      historyResolved: steadyHistory(2),
+      release: release({ releaseDate: '2027-01-29', startDate: '2026-11-01' }),
+    });
+    expect(changeSince(d, forecastRelease(d))!.since).toBe('2026-12-10');
+  });
+});
+
+describe('changeSince with work waiting on another team', () => {
+  it('rebuilds last week with the same wait, so the wait alone is no storm warning', () => {
+    const d = data({
+      issues: [issue('A-1', { created: '2026-11-01T09:00:00.000Z', blockedBy: [{ key: 'P-7', done: false }] }), issue('A-2', { created: '2026-11-01T09:00:00.000Z' })],
+      historyResolved: steadyHistory(2),
+      release: release({ releaseDate: '2026-12-18', startDate: '2026-11-01' }),
+      otherTeams: [otherTeam({ blockers: [{ key: 'P-7', summary: 'Raise API limits', statusCategory: 'new', ahead: 4 }] })],
+    });
+    const c = changeSince(d, forecastRelease(d))!;
+    expect(c.before).toBeLessThan(0.5);
+    expect(c.warning).toBe(false);
   });
 });

@@ -95,6 +95,7 @@ function Cell({
     cell.inCone && !prev?.inCone && 'cone__cell--cone-start',
     cell.inCone && !next?.inCone && 'cone__cell--cone-end',
     cell.due && 'cone__cell--due',
+    cell.off && 'cone__cell--off',
   ]
     .filter(Boolean)
     .join(' ');
@@ -103,13 +104,15 @@ function Cell({
     `${when}: ${formatPercent(cell.chance)} chance it finishes ${byDay ? 'that day' : 'that week'}, ` +
     `${formatPercent(cell.by)} by the end of it` +
     (cell.likely ? '. Most likely finish' : '') +
-    (cell.due ? '. Due date' : '');
+    (cell.due ? '. Due date' : '') +
+    (cell.off ? '. Day off' : '');
 
   return (
     <td className={classes} aria-label={label}>
       <span className="cone__date" aria-hidden="true">
         {Number(cell.from.slice(8, 10))}
         {cell.due && <span className="cone__due-tag">Due</span>}
+        {cell.off && !cell.due && <span className="cone__off-tag">off</span>}
       </span>
       <svg className="cone__mark" viewBox="-12 -12 24 24" aria-hidden="true">
         {cell.likely ? (
