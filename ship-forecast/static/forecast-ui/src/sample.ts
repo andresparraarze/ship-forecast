@@ -69,14 +69,15 @@ export function sampleTeam(nowIso: string): SampleTeam {
     addedToReleaseAt: null,
   }));
   // The tickets worth a second look.
-  issues[1] = { ...issues[1], blockedBy: [{ key: 'PLT-48', done: false }] };
+  // Platform's ticket became a dependency six working days ago; that's when the storm started forming.
+  issues[1] = { ...issues[1], blockedBy: [{ key: 'PLT-48', done: false, linkedAt: ago(6) }] };
   issues[3] = { ...issues[3], updated: ago(8) };
-  issues[4] = { ...issues[4], reopenCount: 1, assigneeName: null };
+  issues[4] = { ...issues[4], reopenCount: 1, reopenedAt: [ago(3)], assigneeName: null };
   issues[12] = { ...issues[12], created: ago(4), addedToReleaseAt: ago(4) };
 
-  // Finished in the last two weeks: the release's share of what the team did.
+  // Finished since the release started: the release's share of what the team did.
   const recentlyDone: RecentDone[] = [];
-  for (let k = 1; k <= 10; k++) {
+  for (let k = 1; k <= 20; k++) {
     const day = subtractWorkingDays(start, k);
     for (let j = 0; j < Math.min(1, perDay.get(day) ?? 0); j++) {
       recentlyDone.push({ key: `${SAMPLE_KEY}-${120 - recentlyDone.length}`, created: ago(22), resolved: noonOf(day), addedToReleaseAt: null });

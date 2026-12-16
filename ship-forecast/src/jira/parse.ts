@@ -29,6 +29,15 @@ export interface ChangelogItem {
   to: string | null;
 }
 
+/**
+ * Jira's readable form of `to` (its "toString" field), e.g. "This work item is blocked by PLTF-71".
+ * Not declared on ChangelogItem: a property named toString clashes with every object's own.
+ */
+function readableTo(item: ChangelogItem): string {
+  const v = (item as unknown as Record<string, unknown>).toString;
+  return typeof v === 'string' ? v : '';
+}
+
 export interface Changelog {
   histories: { created: string; items: ChangelogItem[] }[];
 }
@@ -49,16 +58,34 @@ export function blockersOf(links: IssueLink[] | undefined): BlockerRef[] {
     }));
 }
 
-/** Number of moves from a done status back to a not-done status. */
-export function countReopens(changelog: Changelog | undefined, categories: Map<string, StatusCategory>): number {
-  let n = 0;
+/** When the ticket moved from a done status back to a not-done status, oldest first. */
+export function reopenTimes(changelog: Changelog | undefined, categories: Map<string, StatusCategory>): string[] {
+  const out: string[] = [];
   for (const h of changelog?.histories ?? []) {
     for (const item of h.items) {
       if (item.field !== 'status' || !item.from || !item.to) continue;
-      if (categories.get(item.from) === 'done' && categories.get(item.to) !== 'done') n++;
+      if (categories.get(item.from) === 'done' && categories.get(item.to) !== 'done') out.push(h.created);
     }
   }
-  return n;
+  return out.sort();
+}
+
+/** Number of moves from a done status back to a not-done status. */
+export function countReopens(changelog: Changelog | undefined, categories: Map<string, StatusCategory>): number {
+  return reopenTimes(changelog, categories).length;
+}
+
+/** Blocker key -> latest time an "is blocked by" link to it was made. */
+export function linkTimes(changelog: Changelog | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const h of changelog?.histories ?? []) {
+    for (const item of h.items) {
+      if (item.field !== 'Link' || !item.to || !/blocked by/i.test(readableTo(item))) continue;
+      const prev = out.get(item.to);
+      if (!prev || Date.parse(h.created) > Date.parse(prev)) out.set(item.to, h.created);
+    }
+  }
+  return out;
 }
 
 /** Latest time this release was added to the ticket's Fix Version. */
@@ -78,6 +105,8 @@ export function toSnapshot(
   categories: Map<string, StatusCategory>,
 ): IssueSnapshot {
   const { key, fields, changelog } = raw;
+  const linked = linkTimes(changelog);
+  const reopened = reopenTimes(changelog, categories);
   return {
     key,
     summary: fields.summary,
@@ -87,9 +116,10 @@ export function toSnapshot(
     created: fields.created,
     updated: fields.updated,
     resolved: fields.resolutiondate,
-    blockedBy: blockersOf(fields.issuelinks),
-    reopenCount: countReopens(changelog, categories),
+    blockedBy: blockersOf(fields.issuelinks).map((b) => (linked.has(b.key) ? { ...b, linkedAt: linked.get(b.key)! } : b)),
+    reopenCount: reopened.length,
     addedToReleaseAt: addedToReleaseAt(changelog, versionId),
+    ...(reopened.length > 0 && { reopenedAt: reopened }),
   };
 }
 

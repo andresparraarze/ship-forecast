@@ -8,7 +8,7 @@ import { ConfluenceUnavailable, createPage, listSpaces } from '../confluence/cli
 import { forecastRelease } from '../engine/forecast';
 import { replayAll } from '../engine/replay';
 import { changeSince } from '../engine/warning';
-import { asUser, DaysOffForbidden, getForecastData, getTrackRecordData, listOpenReleases, releaseForIssue, setDaysOff } from '../jira/client';
+import { asUser, DaysOffForbidden, getForecastData, getTimelineData, getTrackRecordData, listOpenReleases, releaseForIssue, setDaysOff } from '../jira/client';
 import { buildReport } from '../report/confluence';
 
 const resolver = new Resolver();
@@ -31,6 +31,14 @@ resolver.define('getForecastData', async ({ payload, context }) => {
   const versionId = String((payload as { versionId?: string }).versionId ?? '');
   if (!/^\d+$/.test(versionId)) throw new Error('A release id is required.');
   return getForecastData(asUser(), projectKey, versionId);
+});
+
+/** For "How we got here": finished tickets and longer pace history, fetched only when someone presses play. */
+resolver.define('getTimeline', async ({ payload, context }) => {
+  const projectKey = projectKeyFrom(context);
+  const versionId = String((payload as { versionId?: string }).versionId ?? '');
+  if (!/^\d+$/.test(versionId)) throw new Error('A release id is required.');
+  return getTimelineData(asUser(), projectKey, versionId);
 });
 
 /** Saves the project's days off (holidays) for every forecast of it; needs the right to administer the project. */

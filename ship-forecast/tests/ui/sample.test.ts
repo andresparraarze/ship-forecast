@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
 import { planScopeCut } from '../../src/engine/cut';
 import { replayAll } from '../../src/engine/replay';
+import { replayStart, timelapse, timelineEvents } from '../../src/engine/timelapse';
 import { sampleTeam } from '../../static/forecast-ui/src/sample';
 
 describe('the sample team', () => {
@@ -18,6 +19,16 @@ describe('the sample team', () => {
       const replays = replayAll(trackRecord);
       expect(replays).toHaveLength(2);
       for (const r of replays) expect(Math.abs(r.errorDays!)).toBeLessThanOrEqual(3);
+    });
+
+    it(`sample replay forms a storm (${now.slice(0, 10)})`, () => {
+      const { data } = sampleTeam(now);
+      const frames = timelapse(data);
+      expect(frames[0].chance).toBeGreaterThanOrEqual(0.75);
+      expect(frames.at(-1)!.chance).toBeLessThan(0.5);
+      const events = timelineEvents(data, replayStart(data));
+      expect(events).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'waiting', keys: ['PLT-48'] })]));
+      expect(events.map((e) => e.kind)).toEqual(expect.arrayContaining(['finished', 'added', 'reopened']));
     });
   }
 });

@@ -1,5 +1,6 @@
 // Turns a forecast into plain sentences. Shared by the UI and the Rovo / MCP
 // actions so every surface says the same thing in the same words.
+import type { TimelineEvent } from './timelapse';
 import type { Forecast } from './forecast';
 import type { Front } from './fronts';
 import type { Replay } from './replay';
@@ -215,4 +216,20 @@ export function describeChange(
   }
   if (causes.length > 0) return `${head} Since then, ${causes.join(' and ')}.`;
   return `${head} Nothing was added and the pace held, but ${c.remaining} ticket${c.remaining === 1 ? ' is' : 's are'} still open as the due date gets closer.`;
+}
+
+const joinKeys = (keys: string[]) => (keys.length <= 1 ? keys.join('') : `${keys.slice(0, -1).join(', ')} and ${keys[keys.length - 1]}`);
+
+/** One replayed day's event, for the "How we got here" strip. */
+export function describeEvent(e: TimelineEvent): string {
+  switch (e.kind) {
+    case 'finished':
+      return e.keys.length === 1 ? `${e.keys[0]} finished` : `${e.keys.length} tickets finished`;
+    case 'added':
+      return `${joinKeys(e.keys)} added to the release`;
+    case 'reopened':
+      return `${joinKeys(e.keys)} reopened`;
+    case 'waiting':
+      return `Now waiting on ${joinKeys(e.keys)}`;
+  }
 }

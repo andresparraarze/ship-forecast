@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
-import { rebuildAt, timelapse, timelineEvents, whatMoved } from '../../src/engine/timelapse';
+import { breakdownStart, rebuildAt, timelapse, timelineEvents, whatMoved, type Frame } from '../../src/engine/timelapse';
 import { changeSince } from '../../src/engine/warning';
 import type { ForecastData, RecentDone } from '../../src/engine/types';
 import { data, issue, NOW, otherTeam, release, steadyHistory } from '../fixtures';
@@ -38,7 +38,14 @@ describe('timelapse', () => {
     expect(frames).toHaveLength(11);
     expect(frames[0].day).toBe('2026-11-30');
     expect(frames.at(-1)!.day).toBe('2026-12-14');
-    expect(frames.at(-1)!.chance).toBe(forecastRelease(d, { runs: 2000 }).chanceByDue);
+    expect(frames.at(-1)!.chance).toBe(forecastRelease(d).chanceByDue);
+  });
+
+  it('measures today with at most 84 days of pace even when given more history', () => {
+    const d = base();
+    const longer = { ...d, historyDays: 140 };
+    expect(timelapse(longer).at(-1)!.chance).toBe(forecastRelease(d).chanceByDue);
+    expect(whatMoved(longer, '2026-11-30').to).toBe(forecastRelease(d).chanceByDue);
   });
 
   it('caps the replay at 40 working days', () => {
@@ -101,5 +108,26 @@ describe('whatMoved', () => {
     expect(Math.abs(m.from * 100 + sum - m.to * 100)).toBeLessThanOrEqual(2);
     expect(m.moves.map((x) => x.label)).toContain('Work added');
     expect(m.moves.find((x) => x.label === 'Work added')!.points).toBeLessThan(0);
+  });
+
+  it('counts work finished before time passing, so time only weighs the work left', () => {
+    // 30 open at the start, 25 finished since: today 5 left with plenty of time.
+    const recentlyDone = Array.from({ length: 25 }, (_, i) => done(`D-${i + 1}`, '2026-12-0' + (1 + (i % 4)) + 'T15:00:00.000Z'));
+    const d = base({ issues: open(5, 'A', { created: '2026-11-20T09:00:00.000Z' }), recentlyDone });
+    const m = whatMoved(d, '2026-11-30');
+    expect(m.moves.map((x) => x.label)[0]).not.toBe('Time passing');
+    const passing = m.moves.find((x) => x.label === 'Time passing');
+    expect(Math.abs(passing?.points ?? 0)).toBeLessThan(20);
+  });
+});
+
+describe('breakdownStart', () => {
+  const fr = (day: string, chance: number): Frame => ({ day, chance, weather: chance >= 0.75 ? 'sunny' : chance >= 0.5 ? 'cloudy' : 'storm', p50: null });
+  it('explains the drop since the release was last sunny', () => {
+    expect(breakdownStart([fr('2026-12-01', 1), fr('2026-12-02', 0.9), fr('2026-12-03', 0.6), fr('2026-12-04', 0.2)])).toBe('2026-12-02');
+  });
+  it('starts at the first day when it is sunny now or never was', () => {
+    expect(breakdownStart([fr('2026-12-01', 0.6), fr('2026-12-02', 0.9)])).toBe('2026-12-01');
+    expect(breakdownStart([fr('2026-12-01', 0.4), fr('2026-12-02', 0.3)])).toBe('2026-12-01');
   });
 });

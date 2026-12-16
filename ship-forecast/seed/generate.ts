@@ -15,6 +15,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { planScopeCut } from '../src/engine/cut';
+import { breakdownStart, timelapse, whatMoved } from '../src/engine/timelapse';
 import { forecastRelease } from '../src/engine/forecast';
 import { addDays, isWorkingDay } from '../src/engine/dates';
 import { describeReplay } from '../src/engine/narrate';
@@ -400,6 +401,28 @@ if (args.has('platform')) {
   console.log(`${platform.length} Platform tickets (${platform.filter((t) => t.resolved).length} finished in 12 weeks); blocker is ${front?.key}`);
   console.log(`v2.0: ${pct(f.chanceByDue)} (${f.weather}); without the wait ${pct(f.chanceWithoutFronts)}; Platform in time ${pct(front?.chanceInTime ?? null)} by ${front?.neededBy}, most likely ${front?.likely}`);
   const cut = planScopeCut(data);
+  // The "How we got here" replay as it will look on --now: every finished v2.0 ticket, and the hand edits of import day.
+  const payTickets = buildTeam(paySeed);
+  const importDay = `${TODAY}T20:00:00.000Z`;
+  const replayData: ForecastData = {
+    ...data,
+    issues: data.issues.map((i) =>
+      i.summary === 'Apple Pay button on checkout'
+        ? { ...i, blockedBy: i.blockedBy.map((b) => ({ ...b, linkedAt: importDay })) }
+        : i.summary === 'Split payments between two cards'
+          ? { ...i, reopenedAt: [importDay] }
+          : i,
+    ),
+    recentlyDone: payTickets
+      .filter((t) => t.fixVersion === 'v2.0 Launch' && t.resolved)
+      .map((t) => ({ key: `PAY-${t.id}`, created: t.created, resolved: t.resolved!, addedToReleaseAt: null })),
+  };
+  const frames = timelapse(replayData);
+  const lastSunny = breakdownStart(frames);
+  const moved = whatMoved(replayData, lastSunny);
+  console.log(`since ${lastSunny}`);
+  console.log(`replay: ${frames.map((fr) => `${fr.day.slice(5)} ${Math.round(fr.chance * 100)}`).join(' | ')}`);
+  console.log(`what moved it: ${pct(moved.from)} -> ${pct(moved.to)}: ${moved.moves.map((m) => `${m.label} ${m.points}`).join(', ')}`);
   console.log(`make it safe: ${cut.status} ${cut.keys.join(', ')} -> ${pct(cut.after?.chanceByDue ?? null)}`);
   console.log(`wrote ${file.pathname}`);
   process.exit(0);

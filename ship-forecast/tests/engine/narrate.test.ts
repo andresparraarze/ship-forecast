@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
 import { describeForecast, describeFront, describeFrontCost, describeLikely, describeSignals, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
+import { describeEvent } from '../../src/engine/narrate';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`A-${i + 1}`));
@@ -154,5 +155,15 @@ describe('describeFront when the likely day is the day it is needed by', () => {
     expect(describeFront(front, '2026-12-21')).toBe(
       "A-1 is waiting on Platform's P-1, Limits. Platform has a 54% chance of finishing it by Wed, Dec 23 (most likely that day).",
     );
+  });
+});
+
+describe('describeEvent', () => {
+  it('says what happened on a replayed day in plain words', () => {
+    expect(describeEvent({ day: '2026-12-08', kind: 'finished', keys: ['A-1'] })).toBe('A-1 finished');
+    expect(describeEvent({ day: '2026-12-08', kind: 'finished', keys: ['A-1', 'A-2', 'A-3'] })).toBe('3 tickets finished');
+    expect(describeEvent({ day: '2026-12-08', kind: 'added', keys: ['A-4', 'A-5'] })).toBe('A-4 and A-5 added to the release');
+    expect(describeEvent({ day: '2026-12-08', kind: 'reopened', keys: ['A-6'] })).toBe('A-6 reopened');
+    expect(describeEvent({ day: '2026-12-08', kind: 'waiting', keys: ['P-1'] })).toBe('Now waiting on P-1');
   });
 });

@@ -187,13 +187,41 @@ export async function getReleaseIssues(
   return { issues: raw.map((r) => toSnapshot(r, versionId, categories)), doneCount, recentlyDone };
 }
 
+/** The replay ("How we got here") looks back at most 8 weeks; finished tickets from this far back cover it. */
+const TIMELINE_DONE_DAYS = 60;
+/** Pace history for the replay: today's 12 weeks plus the 8 weeks it can look back. */
+export const TIMELINE_HISTORY_DAYS = HISTORY_DAYS + 56;
+
+/** What the replay needs beyond the page's data: every ticket finished in the release lately, and longer pace history. */
+export async function getTimelineData(
+  jira: JiraRequester,
+  projectKey: string,
+  versionId: string,
+): Promise<{ done: RecentDone[]; historyResolved: string[]; historyDays: number }> {
+  const [raw, categories, historyResolved] = await Promise.all([
+    searchAll<ReleaseIssueFields>(
+      jira,
+      `fixVersion = ${versionId} AND statusCategory = Done AND resolved >= -${TIMELINE_DONE_DAYS}d ORDER BY key ASC`,
+      ['summary', 'status', 'assignee', 'created', 'updated', 'resolutiondate', 'issuelinks'],
+      'changelog',
+    ),
+    statusCategories(jira),
+    getResolvedHistory(jira, projectKey, TIMELINE_HISTORY_DAYS),
+  ]);
+  const done = raw
+    .map((r) => toSnapshot(r, versionId, categories))
+    .filter((t): t is IssueSnapshot & { resolved: string } => t.resolved !== null)
+    .map((t) => ({ key: t.key, created: t.created, resolved: t.resolved, addedToReleaseAt: t.addedToReleaseAt }));
+  return { done, historyResolved, historyDays: TIMELINE_HISTORY_DAYS };
+}
+
 // ---------- Throughput history ----------
 
-/** Resolution timestamps of every project ticket finished in the last HISTORY_DAYS days. */
-export async function getResolvedHistory(jira: JiraRequester, projectKey: string): Promise<string[]> {
+/** Resolution timestamps of every project ticket finished in the last `days` days (default HISTORY_DAYS). */
+export async function getResolvedHistory(jira: JiraRequester, projectKey: string, days = HISTORY_DAYS): Promise<string[]> {
   const raw = await searchAll<{ resolutiondate: string | null }>(
     jira,
-    `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${HISTORY_DAYS}d ORDER BY resolved ASC`,
+    `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${days}d ORDER BY resolved ASC`,
     ['resolutiondate'],
   );
   return raw.map((i) => i.fields.resolutiondate).filter((d): d is string => !!d);

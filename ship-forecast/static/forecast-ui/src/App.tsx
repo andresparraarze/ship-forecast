@@ -15,6 +15,7 @@ import { Sky } from './Sky';
 import { Report } from './Report';
 import { sampleTeam, type SampleTeam } from './sample';
 import { localNoon } from './time';
+import { useTimelapse } from './Timelapse';
 import { TrackRecord } from './TrackRecord';
 
 /** How often the page quietly re-reads Jira while it is on screen. */
@@ -107,6 +108,9 @@ export default function App() {
     [local, baseline],
   );
 
+  // "How we got here": the forecast replayed from the release's start.
+  const timelapse = useTimelapse({ data: local, versionId, sample: !!sample, enabled: excluded.length === 0 });
+
   const exclude = useCallback((key: string) => setExcluded((x) => (x.includes(key) ? x : [...x, key])), []);
   const restore = useCallback((key: string) => setExcluded((x) => x.filter((k) => k !== key)), []);
 
@@ -196,7 +200,8 @@ export default function App() {
               </button>
             </p>
           )}
-          <Sky forecast={forecast} releaseName={release.name} issues={shown.issues} />
+          <Sky forecast={forecast} releaseName={release.name} issues={shown.issues} replay={timelapse.frame} actions={timelapse.button} />
+          {timelapse.panel}
           {change?.warning ? (
             <p className="change change--warning" role="status">
               <svg className="change__bolt" viewBox="0 0 16 24" aria-hidden="true">

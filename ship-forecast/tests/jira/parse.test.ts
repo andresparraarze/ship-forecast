@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addedToReleaseAt, blockersOf, countReopens, outsideBlockers, parseDaysOff, toSnapshot, type IssueLink } from '../../src/jira/parse';
+import { addedToReleaseAt, blockersOf, countReopens, linkTimes, outsideBlockers, parseDaysOff, reopenTimes, toSnapshot, type IssueLink } from '../../src/jira/parse';
 import { issue } from '../fixtures';
 
 const status = (key: string) => ({ name: key, statusCategory: { key } });
@@ -42,6 +42,34 @@ describe('countReopens', () => {
       ],
     };
     expect(countReopens(changelog, new Map(categories))).toBe(2);
+  });
+});
+
+describe('reopenTimes', () => {
+  it('reopenTimes returns each done→open transition time', () => {
+    const categories = new Map<string, 'new' | 'indeterminate' | 'done'>([['1', 'new'], ['3', 'indeterminate'], ['10', 'done']]);
+    const changelog = {
+      histories: [
+        { created: '2026-12-01T00:00:00Z', items: [{ field: 'status', from: '3', to: '10' }] },
+        { created: '2026-12-02T00:00:00Z', items: [{ field: 'status', from: '10', to: '3' }] },
+        { created: '2026-12-04T00:00:00Z', items: [{ field: 'status', from: '10', to: '1' }] },
+      ],
+    };
+    expect(reopenTimes(changelog, categories)).toEqual(['2026-12-02T00:00:00Z', '2026-12-04T00:00:00Z']);
+    expect(reopenTimes(undefined, categories)).toEqual([]);
+  });
+});
+
+describe('linkTimes', () => {
+  it('linkTimes finds when a blocker was linked', () => {
+    const changelog = {
+      histories: [
+        { created: '2026-12-15T00:51:37.524-0500', items: [{ field: 'Link', from: null, to: 'PAY-158', toString: 'This work item is blocked by PAY-158' }] },
+        { created: '2026-12-15T21:31:35.715-0500', items: [{ field: 'Link', from: null, to: 'PLTF-71', toString: 'This work item blocks PLTF-71' }] },
+        { created: '2026-12-15T21:32:31.910-0500', items: [{ field: 'Link', from: null, to: 'PLTF-71', toString: 'This work item is blocked by PLTF-71' }] },
+      ],
+    };
+    expect(linkTimes(changelog)).toEqual(new Map([['PAY-158', '2026-12-15T00:51:37.524-0500'], ['PLTF-71', '2026-12-15T21:32:31.910-0500']]));
   });
 });
 

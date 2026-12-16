@@ -314,8 +314,9 @@ button { font: inherit; color: inherit; }
 .report__text--error { color: var(--danger); }
 
 /* ---------- 3D storm ---------- */
+.sky__actions { position: absolute; z-index: 3; top: 12px; right: 12px; display: flex; gap: 8px; }
 .sky__toggle {
-  position: absolute; z-index: 3; top: 12px; right: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
   font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
   padding: 4px 10px; border-radius: 12px; border: 1px solid currentColor;
   background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--ink);
@@ -368,3 +369,42 @@ button { font: inherit; color: inherit; }
 .sample-banner span { flex: 1 1 40ch; }
 .ticket__key--plain { cursor: default; color: var(--ink); }
 .ticket__key--plain:hover { text-decoration: none; }
+
+/* "How we got here": the replay strip under the sky. */
+.sky__toggle-icon { width: 9px; height: 9px; fill: currentColor; }
+.timelapse { margin: 12px 0 0; padding: 12px 16px 14px; border-radius: 4px; background: var(--surface-sunken); }
+.timelapse__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.timelapse__title { margin: 0; font-weight: 653; }
+.timelapse__controls { display: flex; gap: 8px; }
+.timelapse__track { position: relative; height: 84px; margin: 12px 0 6px; cursor: ew-resize; touch-action: none; border-radius: 3px; }
+.timelapse__chart { display: block; width: 100%; height: 100%; }
+.timelapse__zone--sunny { fill: color-mix(in srgb, var(--sun) 16%, transparent); }
+.timelapse__zone--cloudy { fill: color-mix(in srgb, var(--sky-cloudy-top) 18%, transparent); }
+.timelapse__zone--storm { fill: color-mix(in srgb, var(--sky-storm-top) 12%, transparent); }
+.timelapse__line { fill: none; stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.timelapse__line--ahead { stroke: var(--line); }
+.timelapse__head-line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: 0.5; pointer-events: none; }
+.timelapse__dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface); pointer-events: none; }
+.timelapse__event { position: absolute; top: -4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; opacity: 0.45; border: 2px solid var(--surface); }
+.timelapse__event--seen { opacity: 1; }
+.timelapse__event--finished { width: 6px; height: 6px; margin-left: -3px; top: -2px; border-width: 1px; background: var(--ds-icon-success, #22a06b); }
+.timelapse__event--added { background: var(--ds-icon-warning, #e2b203); }
+.timelapse__event--reopened { background: var(--ds-icon-danger, #c9372c); }
+.timelapse__event--waiting { background: var(--front, #2f6fae); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; }
+.timelapse__caption { margin: 0; min-height: 20px; }
+.timelapse__what { margin-left: 8px; color: var(--ink-subtle); }
+.timelapse__error { margin: 8px 0 0; color: var(--ink-subtle); }
+
+.moved { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.moved__title { margin: 0 0 8px; font-weight: 653; }
+.moved__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 560px; }
+.moved__row { display: grid; grid-template-columns: 120px 1fr 84px; align-items: center; gap: 12px; }
+.moved__bar-track { height: 10px; }
+.moved__bar { display: block; height: 100%; border-radius: 2px; }
+.moved__bar--down { background: var(--ds-background-danger-bold, #c9372c); }
+.moved__bar--up { background: var(--ds-background-success-bold, #1f845a); }
+.moved__points { text-align: right; font-variant-numeric: tabular-nums; }
+.moved__points--down { color: var(--danger); }
+.moved__points--up { color: var(--ds-text-success, #216e4e); }
+.moved__none { margin: 0; color: var(--ink-subtle); }
+.moved__note { margin: 10px 0 0; font-size: 12px; color: var(--ink-faint); }

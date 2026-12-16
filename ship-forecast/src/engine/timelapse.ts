@@ -37,6 +37,8 @@ export interface Move {
 const joined = (t: { created: string; addedToReleaseAt: string | null }) => toDay(t.addedToReleaseAt ?? t.created);
 const linkedBy = (day: DayString) => (b: { linkedAt?: string | null }) => !b.linkedAt || toDay(b.linkedAt) <= day;
 const offOf = (data: ForecastData): DaysOff => new Set(data.daysOff ?? []);
+/** Today's inputs as the page uses them: the replay may carry more history than today's 84-day window. */
+const asToday = (data: ForecastData): ForecastData => ({ ...data, historyDays: Math.min(MAX_HISTORY_DAYS, data.historyDays) });
 
 /** A finished ticket as it was while still open. */
 function reopenDone(t: RecentDone): IssueSnapshot {
@@ -116,7 +118,8 @@ export function timelapse(data: ForecastData, runs = FRAME_RUNS): Frame[] {
     const f = forecastRelease(then, { runs });
     if (f.chanceByDue !== null) frames.push({ day, chance: f.chanceByDue, weather: weatherFor(f.chanceByDue), p50: f.p50 });
   }
-  const now = forecastRelease(data, { runs });
+  // Today's frame is the page's own forecast (full runs), so the replay lands exactly on it.
+  const now = forecastRelease(asToday(data));
   if (now.chanceByDue !== null) frames.push({ day: today, chance: now.chanceByDue, weather: weatherFor(now.chanceByDue), p50: now.p50 });
   return frames;
 }
@@ -152,14 +155,14 @@ function shiftHistory(resolved: string[], n: number, off: DaysOff): string[] {
 
 /**
  * Why the chance moved from `from` to now, one cause at a time, each applied on top of the last:
- * time passing (the same work and pace, fewer days left), the pace, work finished, work added,
+ * work finished, time passing (the work left and the old pace, fewer days left), the pace, work added,
  * and other teams (whatever is left: their queues and new waits). The moves add up to the change.
  */
 export function whatMoved(data: ForecastData, from: DayString, runs = FRAME_RUNS): { from: number; to: number; moves: Move[] } {
   const off = offOf(data);
   const chance = (d: ForecastData) => forecastRelease(d, { runs }).chanceByDue ?? 0;
   const then = rebuildAt(data, from);
-  const now = chance(data);
+  const now = forecastRelease(asToday(data)).chanceByDue ?? 0;
   if (!then) return { from: now, to: now, moves: [] };
 
   const gap = workingDaysBetween(from, startDay(data.now, off), off);
@@ -171,8 +174,10 @@ export function whatMoved(data: ForecastData, from: DayString, runs = FRAME_RUNS
   }));
 
   const s0 = chance(then);
+  const finishedKeys = new Set((data.recentlyDone ?? []).filter((t) => toDay(t.resolved) >= from).map((t) => t.key));
+  const finished: ForecastData = { ...then, issues: then.issues.filter((i) => !finishedKeys.has(i.key)) };
   const passing: ForecastData = {
-    ...then,
+    ...finished,
     now: data.now,
     historyResolved: shiftHistory(then.historyResolved, gap, off),
     otherTeams: shiftedTeams,
@@ -180,16 +185,14 @@ export function whatMoved(data: ForecastData, from: DayString, runs = FRAME_RUNS
   const pace: ForecastData = {
     ...passing,
     historyResolved: data.historyResolved,
-    historyDays: data.historyDays,
+    historyDays: Math.min(MAX_HISTORY_DAYS, data.historyDays),
     otherTeams: realPaceTeams,
   };
-  const finishedKeys = new Set((data.recentlyDone ?? []).filter((t) => toDay(t.resolved) >= from).map((t) => t.key));
-  const finished: ForecastData = { ...pace, issues: pace.issues.filter((i) => !finishedKeys.has(i.key)) };
   const thenKeys = new Set(then.issues.map((i) => i.key));
   const added: ForecastData = {
-    ...finished,
+    ...pace,
     issues: [
-      ...finished.issues,
+      ...pace.issues,
       ...data.issues
         .filter((i) => i.statusCategory !== 'done' && !thenKeys.has(i.key))
         .map((i) => ({ ...i, blockedBy: i.blockedBy.filter(linkedBy(from)) })),
@@ -197,9 +200,9 @@ export function whatMoved(data: ForecastData, from: DayString, runs = FRAME_RUNS
   };
 
   const steps: [string, number][] = [
+    ['Work finished', chance(finished)],
     ['Time passing', chance(passing)],
     ['Pace', chance(pace)],
-    ['Work finished', chance(finished)],
     ['Work added', chance(added)],
     ['Other teams', now],
   ];
@@ -213,3 +216,15 @@ export function whatMoved(data: ForecastData, from: DayString, runs = FRAME_RUNS
   return { from: s0, to: now, moves };
 }
 
+
+/**
+ * Where the "what moved it" breakdown starts: the last sunny day when it isn't sunny now (the story
+ * people want is how the storm formed), otherwise the first replayed day.
+ */
+export function breakdownStart(frames: Frame[]): DayString {
+  const last = frames[frames.length - 1];
+  if (last && last.weather !== 'sunny') {
+    for (let i = frames.length - 2; i >= 0; i--) if (frames[i].weather === 'sunny') return frames[i].day;
+  }
+  return frames[0].day;
+}

@@ -2,7 +2,7 @@
 // resolver's return value comes back as the plain body.
 import { invoke } from '@forge/bridge';
 import type { TrackRecordData } from '@engine/replay';
-import type { ForecastData, ReleaseInfo } from '@engine/types';
+import type { ForecastData, RecentDone, ReleaseInfo } from '@engine/types';
 
 export interface ReleasesResponse {
   projectKey: string;
@@ -15,6 +15,12 @@ async function call<T>(key: string, payload?: Record<string, unknown>): Promise<
 
 export const fetchReleases = () => call<ReleasesResponse>('getReleases');
 export const fetchForecastData = (versionId: string) => call<ForecastData>('getForecastData', { versionId });
+export interface TimelineResponse {
+  done: RecentDone[];
+  historyResolved: string[];
+  historyDays: number;
+}
+export const fetchTimeline = (versionId: string) => call<TimelineResponse>('getTimeline', { versionId });
 export const fetchTrackRecord = () => call<TrackRecordData>('getTrackRecord');
 export const saveDaysOff = (days: string[]) =>
   call<{ ok: true; days: string[] } | { ok: false; message: string }>('setDaysOff', { days });
