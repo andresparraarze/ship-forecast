@@ -5,6 +5,7 @@
 // with mouse, trackpad and touch, and draws a ticket card that follows the pointer.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { router } from '@forge/bridge';
+import { describeSignals } from '@engine/narrate';
 import type { IssueRisk } from '@engine/risks';
 import type { IssueSnapshot } from '@engine/types';
 
@@ -166,11 +167,7 @@ function Ticket({ issue, risk, action, onAction, dragging, ...pointer }: TicketP
         </button>
       </div>
       {risk && (
-        <ul className="ticket__reasons">
-          {risk.signals.map((s) => (
-            <li key={s.code}>{s.text}</li>
-          ))}
-        </ul>
+        <p className="ticket__reasons">{describeSignals(risk.signals)}</p>
       )}
     </li>
   );

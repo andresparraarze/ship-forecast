@@ -1,7 +1,7 @@
 // The weekly forecast report as a Confluence page, in Confluence's storage format
 // (XHTML with ac: macros). Pure: the resolver supplies the forecast and posts the page.
 import type { Forecast } from '../engine/forecast';
-import { describeChange, describeForecast, describeLanding, describeReplay, describeTrackRecord, formatDay, formatPercent } from '../engine/narrate';
+import { describeChange, describeForecast, describeLanding, describeReplay, describeSignals, describeTrackRecord, formatDay, formatPercent } from '../engine/narrate';
 import type { Replay } from '../engine/replay';
 import type { DayString, ReleaseInfo } from '../engine/types';
 import type { Change } from '../engine/warning';
@@ -80,7 +80,7 @@ export function buildReport({ projectKey, release, forecast: f, change, replays,
         risks
           .map(
             (r) =>
-              `<tr><td>${macro('jira', { key: r.key })}</td><td>${esc(r.signals.map((s) => s.text).join('; '))}</td></tr>`,
+              `<tr><td>${macro('jira', { key: r.key })}</td><td>${esc(describeSignals(r.signals))}</td></tr>`,
           )
           .join('') +
         '</tbody></table>',

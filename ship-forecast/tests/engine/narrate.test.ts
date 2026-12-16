@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
-import { describeForecast, describeLikely, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
+import { describeForecast, describeLikely, describeSignals, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`A-${i + 1}`));
@@ -96,5 +96,20 @@ describe('describeWhatIf', () => {
     expect(describeWhatIf(forecastRelease(d), forecastRelease(d, { excludeKeys: ['A-1', 'A-2', 'A-3', 'A-4'] }), 4)).toMatch(
       /^Leaving out 4 tickets moves the likely finish from .+ to .+\.$/,
     );
+  });
+});
+
+describe('describeSignals', () => {
+  it('reads as one sentence: only the first reason starts with a capital', () => {
+    expect(
+      describeSignals([
+        { code: 'blocked', weight: 3, text: "Blocked by PAY-158, which isn't done" },
+        { code: 'reopened', weight: 2, text: 'Reopened once' },
+        { code: 'unassigned', weight: 1, text: 'Nobody is assigned' },
+      ]),
+    ).toBe("Blocked by PAY-158, which isn't done; reopened once; nobody is assigned");
+  });
+  it('leaves a single reason as it is', () => {
+    expect(describeSignals([{ code: 'unassigned', weight: 1, text: 'Nobody is assigned' }])).toBe('Nobody is assigned');
   });
 });

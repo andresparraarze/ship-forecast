@@ -2,7 +2,7 @@
 // ticket keys, and phrasing answers. No Forge imports, so it is unit-tested.
 import type { CutPlan } from '../engine/cut';
 import type { Forecast } from '../engine/forecast';
-import { describeChange, describeForecast, formatDay, formatPercent } from '../engine/narrate';
+import { describeChange, describeForecast, describeSignals, formatDay, formatPercent } from '../engine/narrate';
 import type { Change } from '../engine/warning';
 import type { IssueSnapshot, ReleaseInfo } from '../engine/types';
 
@@ -72,7 +72,7 @@ export function risksAnswer(f: Forecast, release: ReleaseInfo) {
     answer:
       risks.length === 0
         ? `No risky tickets in ${release.name} right now.`
-        : `Riskiest tickets in ${release.name}: ${risks.map((r) => `${r.key} ${r.summary}: ${r.signals.map((s) => s.text).join('; ')}`).join(' | ')}.`,
+        : `Riskiest tickets in ${release.name}: ${risks.map((r) => `${r.key} ${r.summary}: ${describeSignals(r.signals)}`).join(' | ')}.`,
     release: release.name,
     risks: risks.map((r) => ({ key: r.key, summary: r.summary, reasons: r.signals.map((s) => s.text) })),
   };
@@ -156,7 +156,7 @@ export function suggestAnswer(plan: CutPlan, release: ReleaseInfo, next: Release
   const { before, after } = plan;
   const due = before.dueDate ? formatDay(before.dueDate, before.start) : '';
   const now = before.chanceByDue === null ? '' : formatPercent(before.chanceByDue);
-  const risks = new Map(before.risks.map((r) => [r.key, r.signals.map((s) => s.text).join('; ')]));
+  const risks = new Map(before.risks.map((r) => [r.key, describeSignals(r.signals)]));
   const summaries = new Map(before.risks.map((r) => [r.key, r.summary]));
   const describe = (key: string) => {
     const reason = risks.get(key);

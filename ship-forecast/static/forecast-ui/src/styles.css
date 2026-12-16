@@ -173,8 +173,6 @@ button { font: inherit; color: inherit; }
 }
 .ticket__action:hover { background: var(--surface-sunken); }
 .ticket__reasons { margin: 4px 0 0 0 !important; padding-left: 0; color: var(--danger); font-size: 12px; line-height: 16px; }
-.ticket__reasons li { display: inline; }
-.ticket__reasons li + li::before { content: ', '; color: var(--danger); }
 
 .status { font-size: 11px; line-height: 16px; padding: 0 4px; border-radius: 3px; font-weight: 653; white-space: nowrap; }
 .status--new { background: var(--ds-background-neutral, #091e420f); color: var(--ink-subtle); }

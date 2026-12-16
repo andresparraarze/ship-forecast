@@ -2,6 +2,7 @@
 // actions so every surface says the same thing in the same words.
 import type { Forecast } from './forecast';
 import type { Replay } from './replay';
+import type { RiskSignal } from './risks';
 import type { DayString, IssueSnapshot } from './types';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -12,6 +13,11 @@ export function formatDay(day: DayString, ref?: DayString): string {
   const d = new Date(`${day}T00:00:00Z`);
   const text = `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
   return ref && ref.slice(0, 4) !== day.slice(0, 4) ? `${text}, ${day.slice(0, 4)}` : text;
+}
+
+/** A ticket's reasons as one sentence: "Reopened once; nobody is assigned". */
+export function describeSignals(signals: RiskSignal[]): string {
+  return signals.map((s, i) => (i === 0 ? s.text : s.text.charAt(0).toLowerCase() + s.text.slice(1))).join('; ');
 }
 
 /** Whole percent, but 0% and 100% only when the simulation really says so. */
@@ -54,7 +60,7 @@ export function describeForecast(f: Forecast, releaseName: string): ForecastText
   else if (f.chanceByDue === null || !f.dueDate) headline = `${releaseName} has no due date. Most likely done ${when(f.p50)}.`;
   else headline = `There's a ${formatPercent(f.chanceByDue)} chance ${releaseName} ships by ${formatDay(f.dueDate, f.start)}.`;
 
-  const reasons = f.risks.slice(0, 3).map((r) => `${r.key} ${r.summary}: ${r.signals.map((s) => s.text).join('; ')}`);
+  const reasons = f.risks.slice(0, 3).map((r) => `${r.key} ${r.summary}: ${describeSignals(r.signals)}`);
 
   const confidence = !f.lowConfidence
     ? null
