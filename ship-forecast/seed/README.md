@@ -17,7 +17,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
    Resolution→Resolution, Resolved→Date Resolved, Status→Status, Summary→Summary, Updated→Date Modified.
 5. Values: map each assignee name to that user's **account ID** (look up with
    `/rest/api/3/user/search?query=<name>`), so the importer never creates users.
-   Statuses map 1:1. Then Begin Import (~2 minutes for 167 tickets).
+   Statuses map 1:1. Then Begin Import (~2 minutes for 172 tickets).
 6. Set release dates (Releases page, or `PUT /rest/api/3/version/{id}`):
    v1.8 2026-09-21 → 2026-10-30 released · v1.9 2026-11-02 → 2026-11-27 released ·
    v2.0 Launch 2026-11-30 → 2026-12-24 · v2.1 2026-12-28 → 2027-01-22.
@@ -29,7 +29,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
 
 ## What the importer keeps and what it doesn't
 - Kept: **Created**, **Resolved**, status, resolution, fix versions, assignees (via account IDs) and **Blocks links in the right
-  direction** ("PAY-154 is blocked by PAY-153"). Keys follow row order (Issue Id 1 → KEY-1) in a fresh project.
+  direction** ("PAY-159 is blocked by PAY-158"). Keys follow row order (Issue Id 1 → KEY-1) in a fresh project.
 - **Not kept: Updated.** Every ticket gets the import time. So "no update for N days" comes from real
   time passing after the import. To show it in the video, import **about a week before recording**, then shortly before
   recording touch the normal open tickets (for example, a bulk edit), leaving Apple Pay and Split payments untouched.
