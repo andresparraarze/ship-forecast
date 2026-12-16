@@ -118,7 +118,7 @@ Every tool takes a project key and a release name (both optional on a Jira page)
 - **Runs as you.** The page, the ticket panel and the tools read Jira as the signed-in person, so they only see what
   that person can see. If an MCP client hasn't been granted per-user consent, the tools fall back to the app's access
   only after Jira confirms the asking person may browse the project (and edit tickets, to move them, or comment, to
-  tell another team).
+  tell another team). In that case Jira shows the change as made by the Shipcast app rather than by the person.
 - **Nothing is stored outside Jira.** Every forecast is computed from Jira when you open it. The one setting, a
   project's days off, is saved in Jira itself as a project property, and only project admins can change it.
   Nothing is sent outside Atlassian's platform. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).

@@ -23,7 +23,9 @@ Only when a person explicitly confirms it, the `move_tickets_to_release` tool mo
 to another (their Fix versions field).
 
 Only when a person confirms it, *Tell {team}* on the page (or the `tell_blocking_team` tool) posts one comment on
-another team's ticket that the release is waiting on, as that person. Shown to them word for word before it is posted,
+another team's ticket that the release is waiting on. From the page it is posted as that person. From an MCP client
+that hasn't been given per-user consent it is posted by the Shipcast app, and only after Jira confirms that person
+may comment on that ticket. Shown word for word before it is posted,
 it says which release is waiting, that team's chance of finishing in time, and what the wait costs. Nothing else in
 Jira is ever changed.
 

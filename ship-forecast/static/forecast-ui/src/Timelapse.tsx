@@ -3,7 +3,7 @@
 // that moved it and a playhead; when it stops, a breakdown says what moved it.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { describeEvent, formatDay, formatPercent } from '@engine/narrate';
-import { breakdownStart, timelapse, timelineEvents, whatMoved, type Frame, type Move, type TimelineEvent } from '@engine/timelapse';
+import { breakdownStart, replayKey, timelapse, timelineEvents, whatMoved, type Frame, type Move, type TimelineEvent } from '@engine/timelapse';
 import type { DayString, ForecastData, RecentDone } from '@engine/types';
 import { fetchTimeline } from './api';
 
@@ -18,6 +18,8 @@ interface Replay {
   moved: { from: number; to: number; moves: Move[] };
   /** The day the breakdown starts: the last sunny day, or the first replayed one. */
   movedSince: DayString;
+  /** replayKey of the data it was built from; a different key means rebuild. */
+  key: string;
 }
 
 interface Options {
@@ -70,7 +72,7 @@ export function useTimelapse({ data, versionId, sample, enabled }: Options): Tim
   const start = useCallback(async () => {
     if (!data) return;
     setError(null);
-    if (replay) {
+    if (replay && replay.key === replayKey(data)) {
       setIdx(reducedMotion() ? replay.frames.length - 1 : 0);
       setPhase(reducedMotion() ? 'done' : 'playing');
       return;
@@ -91,7 +93,7 @@ export function useTimelapse({ data, versionId, sample, enabled }: Options): Tim
         return;
       }
       const since = breakdownStart(frames);
-      setReplay({ frames, events: timelineEvents(full, frames[0].day), moved: whatMoved(full, since), movedSince: since });
+      setReplay({ frames, events: timelineEvents(full, frames[0].day), moved: whatMoved(full, since), movedSince: since, key: replayKey(data) });
       const still = reducedMotion();
       setIdx(still ? frames.length - 1 : 0);
       setPhase(still ? 'done' : 'playing');

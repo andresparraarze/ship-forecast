@@ -228,3 +228,15 @@ export function breakdownStart(frames: Frame[]): DayString {
   }
   return frames[0].day;
 }
+
+/**
+ * What a replay depends on, as a string: the day, the due date, and each ticket's status and waits.
+ * A saved replay is reused only while this stays the same (the page refreshes its data every minute).
+ */
+export function replayKey(data: ForecastData): string {
+  const tickets = data.issues
+    .map((i) => `${i.key}:${i.statusCategory}:${i.reopenCount}:${i.blockedBy.map((b) => `${b.key}${b.done ? '+' : '-'}`).join(',')}`)
+    .sort()
+    .join('|');
+  return [toDay(data.now), data.release.id, data.release.releaseDate ?? '', data.doneCount, tickets].join('#');
+}

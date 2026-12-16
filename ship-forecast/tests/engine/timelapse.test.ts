@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
-import { breakdownStart, rebuildAt, timelapse, timelineEvents, whatMoved, type Frame } from '../../src/engine/timelapse';
+import { breakdownStart, rebuildAt, replayKey, timelapse, timelineEvents, whatMoved, type Frame } from '../../src/engine/timelapse';
 import { changeSince } from '../../src/engine/warning';
 import type { ForecastData, RecentDone } from '../../src/engine/types';
 import { data, issue, NOW, otherTeam, release, steadyHistory } from '../fixtures';
@@ -129,5 +129,19 @@ describe('breakdownStart', () => {
   it('starts at the first day when it is sunny now or never was', () => {
     expect(breakdownStart([fr('2026-12-01', 0.6), fr('2026-12-02', 0.9)])).toBe('2026-12-01');
     expect(breakdownStart([fr('2026-12-01', 0.4), fr('2026-12-02', 0.3)])).toBe('2026-12-01');
+  });
+});
+
+describe('replayKey', () => {
+  const d = data({ issues: [issue('A-1'), issue('A-2', { blockedBy: [{ key: 'P-1', done: false }] })] });
+  it('stays the same for a fresh copy of the same data', () => {
+    expect(replayKey(structuredClone(d))).toBe(replayKey(d));
+  });
+  it('changes when a ticket leaves the release, finishes, a wait ends, or the day turns', () => {
+    const k = replayKey(d);
+    expect(replayKey({ ...d, issues: [d.issues[1]] })).not.toBe(k);
+    expect(replayKey({ ...d, issues: [{ ...d.issues[0], statusCategory: 'done' }, d.issues[1]] })).not.toBe(k);
+    expect(replayKey({ ...d, issues: [d.issues[0], { ...d.issues[1], blockedBy: [{ key: 'P-1', done: true }] }] })).not.toBe(k);
+    expect(replayKey({ ...d, now: '2026-12-15T12:00:00.000Z' })).not.toBe(k);
   });
 });
