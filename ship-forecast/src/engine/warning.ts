@@ -3,9 +3,10 @@
 // ticket joined the release and when it was finished), so nothing needs storing.
 // Tickets moved out of the release since then can't be seen, so a scope cut never
 // looks like a drop: this can miss an improvement but never invent a warning.
-import { daysBetween, startDay, subtractWorkingDays, toDay } from './dates';
+import { startDay, subtractWorkingDays, toDay } from './dates';
 import { forecastRelease, type Forecast } from './forecast';
-import type { DayString, ForecastData, IssueSnapshot } from './types';
+import { rebuildAt } from './timelapse';
+import type { DayString, ForecastData } from './types';
 
 export type { RecentDone } from './types';
 
@@ -44,50 +45,9 @@ export function changeSince(data: ForecastData, current: Forecast, runs?: number
 
   const openNow = data.issues.filter((i) => i.statusCategory !== 'done');
   const recentlyDone = (data.recentlyDone ?? []).filter((t) => toDay(t.resolved) >= since);
-  const openThen: IssueSnapshot[] = [
-    ...openNow.filter((i) => joined(i) <= since),
-    ...recentlyDone
-      .filter((t) => joined(t) <= since)
-      .map((t) => ({
-        key: t.key,
-        summary: t.key,
-        statusName: 'Open',
-        statusCategory: 'indeterminate' as const,
-        assigneeName: null,
-        created: t.created,
-        updated: t.created,
-        resolved: null,
-        blockedBy: [],
-        reopenCount: 0,
-        addedToReleaseAt: t.addedToReleaseAt,
-      })),
-  ];
-  if (openThen.length === 0) return null;
-
-  const then = forecastRelease(
-    {
-      release,
-      issues: openThen,
-      doneCount: 0,
-      // The same window start as today's forecast, ending a week earlier.
-      historyResolved: data.historyResolved.filter((iso) => toDay(iso) < since),
-      historyDays: data.historyDays - daysBetween(since, today),
-      firstResolved: data.firstResolved,
-      daysOff: data.daysOff,
-      // Other teams as they were then: their pace then, and each ticket still to do further back in
-      // line by what the team has finished since (the best rebuild of their queue Jira's history allows).
-      otherTeams: data.otherTeams?.map((t) => {
-        const finishedSince = t.historyResolved.filter((iso) => toDay(iso) >= since).length;
-        return {
-          ...t,
-          historyResolved: t.historyResolved.filter((iso) => toDay(iso) < since),
-          blockers: t.blockers.map((b) => (b.statusCategory === 'new' ? { ...b, ahead: b.ahead + finishedSince } : b)),
-        };
-      }),
-      now: `${since}T12:00:00.000Z`,
-    },
-    { runs },
-  );
+  const rebuilt = rebuildAt(data, since);
+  if (!rebuilt) return null;
+  const then = forecastRelease(rebuilt, { runs });
   if (then.chanceByDue === null) return null;
 
   const before = then.chanceByDue;

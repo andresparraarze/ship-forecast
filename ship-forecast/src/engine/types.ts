@@ -20,6 +20,8 @@ export interface ReleaseInfo {
 export interface BlockerRef {
   key: string;
   done: boolean;
+  /** When the "is blocked by" link was made, from the changelog; null or absent if unknown. */
+  linkedAt?: string | null;
 }
 
 /** One ticket in the release, already flattened from Jira's JSON. */
@@ -38,6 +40,8 @@ export interface IssueSnapshot {
   reopenCount: number;
   /** When this release was last added to the ticket's Fix Version, from the changelog. */
   addedToReleaseAt: string | null;
+  /** When it was reopened (done back to not done), from the changelog. */
+  reopenedAt?: string[];
 }
 
 /** Everything the engine needs to forecast one release. */
