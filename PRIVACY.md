@@ -5,7 +5,7 @@ Last updated: December 16, 2026
 Shipcast is an Atlassian Forge app for Jira Cloud, published by CasaYa.
 
 ## What it reads
-When you open the Shipcast page or ticket panel, or ask the Release Forecaster agent or an MCP client to use one of
+When you open the Shipcast page, ticket panel, portfolio page, dashboard gadget or Confluence macro, or ask the Release Forecaster agent or an MCP client to use one of
 its tools, the app reads from your Jira site: releases (fix versions), tickets in those releases (summary, status,
 assignee name, dates, links, change history) and when the project's tickets were finished. It reads as the person
 asking, so it only sees what they can see.
@@ -20,7 +20,12 @@ own permissions apply: only project admins can change it.
 When a project admin adds or removes days off on the Shipcast page, the app saves that list on the project (see above).
 
 Only when a person explicitly confirms it, the `move_tickets_to_release` tool moves the named tickets from one release
-to another (their Fix versions field). Nothing else in Jira is ever changed.
+to another (their Fix versions field).
+
+Only when a person confirms it, *Tell {team}* on the page (or the `tell_blocking_team` tool) posts one comment on
+another team's ticket that the release is waiting on, as that person. Shown to them word for word before it is posted,
+it says which release is waiting, that team's chance of finishing in time, and what the wait costs. Nothing else in
+Jira is ever changed.
 
 When a person clicks *Share to Confluence* and picks a space, the app creates one new Confluence page there, as that
 person, holding a snapshot of the forecast. It never edits or deletes existing pages.

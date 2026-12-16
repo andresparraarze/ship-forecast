@@ -16,6 +16,8 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 |---|---|
 | **Project page** (Jira) | The release's chance of shipping by its due date as an animated sky, a chance-by-date curve, and the open tickets ranked by risk with plain reasons ("Blocked by PAY-153, which isn't done", "No update for 9 days"). |
 | **Storm fronts** | When a ticket is blocked by work in another project, Shipcast forecasts that team too: its own pace, what it's already working on and how far down its backlog the blocker sits. The release can't finish until the blocker is done, so the main forecast includes the wait, and the page names it: "PAY-159 is waiting on Platform's PLTF-71. Platform has a 40% chance of finishing it by Wed, Dec 23." It also says what the release would look like without the wait. |
+| **Tell the other team** | Each storm front has a *Tell Platform* button. It shows the exact comment first (which release is waiting, the other team's chance of finishing in time, what the wait costs, and a link to the forecast) and posts it on their ticket, as you, only when you confirm. |
+| **How we got here** | Replays the release's forecast day by day, rebuilt from Jira's history: the sky changes as tickets were added, finished, reopened or started waiting on another team, with markers on a strip you can scrub. When it stops, *What moved it* splits the change since the release was last sunny into time passing, pace, work finished, work added and other teams. |
 | **Days off** | Project admins add holidays and other days the team won't work, right under the forecast. Every forecast for that project skips them, and the calendar shows them hatched. |
 | **Storm warning** | Rebuilds the forecast as it stood a week ago from Jira's own history and, when the chance has fallen 15 points or more, says so under the sky and names the cause: tickets added (by key) or the pace slipping. Nothing is stored. |
 | **3D storm** | A switch on the sky turns the forecast into a storm you can watch: every open ticket swirls around the eye, risky ones glow amber, blocked ones flash with lightning, and the sky darkens as the chance falls. Hover a ticket to see its key. It follows the what-if, loads only when switched on, and falls back to the flat sky without WebGL; with reduced motion it stays still. |
@@ -24,8 +26,10 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 | **Track record** | Replays the project's last finished releases from two weeks before each due date, using only what was known then, and shows how close the forecast came. |
 | **Ticket panel** | Inside any ticket: its release's chance, what the chance would be without this ticket, its risks, and which tickets are waiting on it. |
 | **Rovo agent** | *Release Forecaster*: "Will we ship on time?", "What's at risk?", "Make Friday safe". It proposes which tickets to move to the next release and moves them only after you confirm. |
+| **Portfolio weather map** | *Apps* → *Shipcast portfolio*: the next release of up to 8 projects on one calendar, each a weather symbol at its due date, with storm-front lines between teams that wait on each other. Click a release to open its forecast. |
+| **Dashboard gadget and Confluence macro** | A compact live forecast card for one release on a Jira dashboard (*Shipcast forecast* gadget) or a Confluence page (type `/Shipcast`). |
 | **Confluence report** | *Share to Confluence* on the page writes this week's forecast as a new Confluence page in a space you pick: the weather, what changed, the likely dates, the riskiest tickets as live Jira cards, and the track record. |
-| **MCP tools** | The same six tools for Claude or any MCP client, through Atlassian's MCP endpoint. |
+| **MCP tools** | The same seven tools for Claude or any MCP client, through Atlassian's MCP endpoint. |
 
 ## Install (about 5 minutes)
 
@@ -55,9 +59,13 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
       For Claude Code: `claude mcp add --transport http shipcast https://mcp.atlassian.com/forge/f9c99c3f-2b4f-4b2f-8685-6a1cf4e97d09`
    3. Known Atlassian issue: turning on the tools can fail if the app is also installed on Confluence.
       Install on Jira only, turn the tools on, then add Confluence if you want it.
-7. **Confluence report (optional).** Do this after step 6. Open the installation link again, choose your site and
+7. **Confluence report and macro (optional).** Do this after step 6. Open the installation link again, choose your site and
    **Confluence**, and approve. Then on the Shipcast page, click **Share to Confluence**, pick a space, and
-   click **Create report**. Without this step, the button explains that Confluence isn't connected.
+   click **Create report**. Without this step, the button explains that Confluence isn't connected. To put a live
+   forecast card on any Confluence page, type `/Shipcast` in the editor and pick a project and release.
+8. **Portfolio and dashboard (optional).** The portfolio weather map is in Jira's left-hand **Apps** menu as
+   **Shipcast portfolio**. On any Jira dashboard, **Add gadget** → **Shipcast forecast** shows one release's forecast.
+   Both offer the sample when your site has nothing to show yet.
 
 ### No history on your site?
 
@@ -96,6 +104,7 @@ run instantly on the page. A fixed random seed keeps the numbers stable between 
 | `simulate_scope_cut` | No | How the chance changes if the given tickets were left out |
 | `suggest_scope_cut` | No | The fewest tickets to move to the next release to make the forecast sunny |
 | `move_tickets_to_release` | **Yes**: fix versions only | Moves the confirmed tickets (at most 10) to a later release and returns the new chance |
+| `tell_blocking_team` | **Yes**: one comment | Posts one comment on another team's ticket the release is waiting on (only a current storm front), after you confirm the ticket |
 | `get_track_record` | No | How the forecast would have called the last finished releases |
 
 Every tool takes a project key and a release name (both optional on a Jira page).
@@ -103,12 +112,13 @@ Every tool takes a project key and a release name (both optional on a Jira page)
 ## Permissions and privacy
 
 - **Scopes:** `read:jira-work` and `read:jira-user` to read releases, tickets and their history;
-  `write:jira-work` only for `move_tickets_to_release`; `write:project.property:jira` only to save a project's days off;
+  `write:jira-work` only to move tickets (`move_tickets_to_release`) and to post a confirmed storm-front comment; `write:project.property:jira` only to save a project's days off;
   `read:space:confluence` and `write:page:confluence` only to
   list spaces and create the report page when you click *Share to Confluence*.
 - **Runs as you.** The page, the ticket panel and the tools read Jira as the signed-in person, so they only see what
   that person can see. If an MCP client hasn't been granted per-user consent, the tools fall back to the app's access
-  only after Jira confirms the asking person may browse the project (and edit tickets, to move them).
+  only after Jira confirms the asking person may browse the project (and edit tickets, to move them, or comment, to
+  tell another team).
 - **Nothing is stored outside Jira.** Every forecast is computed from Jira when you open it. The one setting, a
   project's days off, is saved in Jira itself as a project property, and only project admins can change it.
   Nothing is sent outside Atlassian's platform. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).

@@ -14,8 +14,10 @@ Codegeist 2026 deadline: **Tue Dec 22, 2026, 12:00 PM Pacific**.
   projects, generated relative to today, never mixed with real data and never sent to Jira.
 
 ## Rules
-- UI resolvers read Jira **asUser** (people only see what they can see). Rovo/MCP actions also use **asUser**; only when that fails (external MCP clients without user consent) they fall back to **asApp**, after a `/permissions/check` for the asking account (BROWSE_PROJECTS to read, EDIT_ISSUES to move tickets).
-- `move_tickets_to_release` is the only action that writes to Jira (fix versions only, at most 10 tickets, after the person confirms).
+- UI resolvers read Jira **asUser** (people only see what they can see). Rovo/MCP actions also use **asUser**; only when that fails (external MCP clients without user consent) they fall back to **asApp**, after a `/permissions/check` for the asking account (BROWSE_PROJECTS to read, EDIT_ISSUES to move tickets, ADD_COMMENTS to tell another team).
+- Jira writes, all after the person confirms: `move_tickets_to_release` (fix versions only, at most 10 tickets) and storm-front comments (`notifyBlocker` resolver / `tell_blocking_team` action, one comment, only on a current front; checked server-side by `noticeFor`). Days off are the only other write.
+- One Custom UI bundle serves every module; `main.tsx` routes on `extension.type`: project page, `jira:issuePanel`, `jira:globalPage` (portfolio), `jira:dashboardGadget` (card; `entryPoint === 'edit'` is the settings view) and Confluence `macro` (card; `macro.isConfiguring` is the settings view).
+- Sample mode (sample team, sample portfolio) never calls Jira writes. Every surface offers it when it would otherwise be empty.
 - Use `/rest/api/3/search/jql` (the old `/search` is retired) and `/search/approximate-count` for counts.
 - Keep scopes minimal: currently `read:jira-work`, `read:jira-user`, `write:jira-work` (moving tickets between releases), `write:project.property:jira` (saving days off), `read:space:confluence` and `write:page:confluence` (the report). Adding a scope is a major version: `forge deploy --approve MAJOR_VERSION_RULE`, **and** `forge install --upgrade` on each site.
 - Days off live in the project property `shipcast-days-off` (`{ "days": ["YYYY-MM-DD", …] }`). The app stores nothing else.
