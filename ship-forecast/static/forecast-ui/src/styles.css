@@ -347,6 +347,14 @@ button { font: inherit; color: inherit; }
 .fronts__title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 653; }
 .fronts__text { margin: 4px 0 0; }
 .fronts__cost { margin: 4px 0 0; font-weight: 653; }
+.fronts__body { min-width: 0; }
+.fronts__tell { margin-top: 8px; }
+.fronts__posted { margin: 8px 0 0; }
+.notice { margin-top: 8px; padding: 10px 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+.notice__label { margin: 0; font-size: 12px; color: var(--ink-subtle); }
+.notice__text { margin: 6px 0 10px; padding: 0 0 0 10px; border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+.notice__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.notice__note { color: var(--ink-subtle); font-size: 12px; }
 
 /* ---------- days off ---------- */
 .days-off { margin: 4px 0 0; color: var(--ink-faint); font-size: 12px; line-height: 16px; }

@@ -185,6 +185,38 @@ export function describeFrontCost(
   return `Without waiting on ${who}, ${releaseName} would be at ${formatPercent(f.chanceWithoutFronts)}.`;
 }
 
+/**
+ * The comment Shipcast posts on another team's ticket: who is waiting on it, the chance they finish it
+ * in time, and what the wait costs the release. Plain text; the forecast link is spelled out.
+ */
+export function describeFrontNotice(
+  f: Pick<Forecast, 'start' | 'dueDate' | 'chanceByDue' | 'chanceWithoutFronts' | 'fronts'>,
+  front: Front,
+  ctx: { projectName: string; releaseName: string; pageUrl: string | null },
+): string {
+  const day = (d: DayString) => formatDay(d, f.start);
+  const who = `${ctx.projectName} ${ctx.releaseName}${f.dueDate ? ` (due ${day(f.dueDate)})` : ''}`;
+  const parts = [`${who} is waiting on this ticket: ${front.blocks.join(', ')}.`];
+  if (front.neededBy && front.chanceInTime !== null) {
+    parts.push(
+      `Shipcast gives ${front.projectName} a ${formatPercent(front.chanceInTime)} chance of finishing it by ${day(front.neededBy)}, the last day that still works for the release.`,
+    );
+    if (f.chanceByDue !== null && f.chanceWithoutFronts !== null && f.chanceWithoutFronts - f.chanceByDue >= 0.05) {
+      const teams = new Set(f.fronts.map((x) => x.projectName));
+      const wait = f.fronts.length === 1 ? 'this wait' : teams.size === 1 ? `waiting on ${front.projectName}` : 'waiting on other teams';
+      parts.push(`Without ${wait}, ${ctx.releaseName} would be at ${formatPercent(f.chanceWithoutFronts)}.`);
+    }
+  } else {
+    parts.push(
+      front.likely
+        ? `Shipcast expects ${front.projectName} to finish it around ${day(front.likely)}.`
+        : `Shipcast doesn't expect ${front.projectName} to finish it within a year.`,
+    );
+  }
+  if (ctx.pageUrl) parts.push(`Forecast: ${ctx.pageUrl}`);
+  return parts.join(' ');
+}
+
 /** Where the release is likely to land on the calendar: the most likely day and the 90% window. */
 export function describeLanding(f: { start: DayString; p5: DayString | null; p50: DayString | null; p95: DayString | null }): string {
   const day = (d: DayString) => formatDay(d, f.start);

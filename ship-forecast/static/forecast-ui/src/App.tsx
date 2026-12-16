@@ -212,7 +212,12 @@ export default function App() {
           ) : (
             change && <p className="change">{describeChange(change, release.name)}</p>
           )}
-          <Fronts forecast={forecast} releaseName={release.name} />
+          <Fronts
+            forecast={forecast}
+            releaseName={release.name}
+            versionId={versionId}
+            sample={sample ? { projectName: 'Checkout' } : null}
+          />
           {excluded.length > 0 ? (
             <p className="whatif">
               {describeWhatIf(baseline, forecast, excluded.length)} This is a what-if: nothing has changed in Jira.

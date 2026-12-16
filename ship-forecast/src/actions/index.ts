@@ -11,11 +11,12 @@ import { describeReplay, describeTrackRecord } from '../engine/narrate';
 import { replayAll } from '../engine/replay';
 import type { ReleaseInfo } from '../engine/types';
 import { changeSince } from '../engine/warning';
-import { getForecastData, getTrackRecordData, listOpenReleases, type JiraRequester } from '../jira/client';
+import { addComment, CommentRefused, getForecastData, getProjectName, getTrackRecordData, listOpenReleases, type JiraRequester } from '../jira/client';
 import {
   forecastAnswer,
   localNoon,
   moveAnswer,
+  noticeFor,
   parseTicketKeys,
   pickNextRelease,
   pickRelease,
@@ -30,6 +31,7 @@ interface ActionPayload {
   release?: string;
   ticketKeys?: string;
   toRelease?: string;
+  ticket?: string;
   context?: { jira?: { projectKey?: string }; accountId?: string };
 }
 
@@ -40,7 +42,7 @@ interface ActionContext {
 
 class Refusal extends Error {}
 
-type Permission = 'BROWSE_PROJECTS' | 'EDIT_ISSUES';
+type Permission = 'BROWSE_PROJECTS' | 'EDIT_ISSUES' | 'ADD_COMMENTS';
 
 interface Access {
   jira: JiraRequester;
@@ -91,7 +93,13 @@ async function accessFor(payload: ActionPayload, context: ActionContext | undefi
     assertCan: async (permission, ids) => {
       const ok = await allowed(permission, ids);
       if (!ids.every((id) => ok.has(id)))
-        throw new Refusal(permission === 'EDIT_ISSUES' ? "You don't have permission to edit tickets in that project." : "You don't have access to that project.");
+        throw new Refusal(
+          permission === 'EDIT_ISSUES'
+            ? "You don't have permission to edit tickets in that project."
+            : permission === 'ADD_COMMENTS'
+              ? "You don't have permission to comment in that team's project."
+              : "You don't have access to that project.",
+        );
     },
   };
 }
@@ -245,6 +253,28 @@ export const moveTicketsToRelease = (payload: ActionPayload, context?: ActionCon
       notMoved: skipped,
       chanceNow: after.chanceByDue === null ? null : Math.round(after.chanceByDue * 100),
     };
+  });
+
+/**
+ * Posts one comment on another team's ticket the release is waiting on. Only a current storm front
+ * qualifies. Rovo asks the person to confirm before it runs.
+ */
+export const tellBlockingTeam = (payload: ActionPayload, context?: ActionContext) =>
+  run(async () => {
+    const [asked] = parseTicketKeys(payload.ticket);
+    if (!asked) throw new Refusal('Which ticket is the release waiting on? For example: PLTF-71.');
+    const { access, target, data } = await load(payload, context);
+    const notice = noticeFor(data, asked, { projectName: await getProjectName(access.jira, target.projectKey), pageUrl: null });
+    if (typeof notice === 'string') throw new Refusal(notice);
+    const blocker = await getJson<{ fields: { project: { id: string } } }>(access.jira, route`/rest/api/3/issue/${notice.ticket}?fields=project`);
+    await access.assertCan('ADD_COMMENTS', [blocker.fields.project.id]);
+    try {
+      const { id } = await addComment(access.jira, notice.ticket, notice.text);
+      return { answer: `Posted on ${notice.ticket}: "${notice.text}"`, ticket: notice.ticket, commentId: id };
+    } catch (e) {
+      if (e instanceof CommentRefused) throw new Refusal(`Jira didn't let you comment on ${notice.ticket}.`);
+      throw e;
+    }
   });
 
 /** How well the forecast would have called the project's last few releases. */

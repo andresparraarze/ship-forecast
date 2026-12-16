@@ -42,3 +42,8 @@ export interface ReportSpacesResponse {
 export const fetchReportSpaces = () => call<ReportSpacesResponse>('getReportSpaces');
 export const createReport = (versionId: string, spaceId: string) =>
   call<{ id: string; title: string; url: string }>('createReport', { versionId, spaceId });
+
+export type NoticePreview = { ok: true; key: string; text: string } | { ok: false; message: string };
+export const previewNotice = (versionId: string, blockerKey: string) => call<NoticePreview>('previewNotice', { versionId, blockerKey });
+export const notifyBlocker = (versionId: string, blockerKey: string) =>
+  call<{ ok: true; key: string; url: string | null } | { ok: false; message: string }>('notifyBlocker', { versionId, blockerKey });

@@ -2,9 +2,10 @@
 // ticket keys, and phrasing answers. No Forge imports, so it is unit-tested.
 import type { CutPlan } from '../engine/cut';
 import type { Forecast } from '../engine/forecast';
-import { describeChange, describeForecast, describeFront, describeFrontCost, describeSignals, formatDay, formatPercent } from '../engine/narrate';
+import { describeChange, describeForecast, describeFront, describeFrontCost, describeFrontNotice, describeSignals, formatDay, formatPercent } from '../engine/narrate';
 import type { Change } from '../engine/warning';
-import type { IssueSnapshot, ReleaseInfo } from '../engine/types';
+import { forecastRelease } from '../engine/forecast';
+import type { ForecastData, IssueSnapshot, ReleaseInfo } from '../engine/types';
 
 export type Picked = ReleaseInfo | { error: string };
 
@@ -216,4 +217,27 @@ export function moveAnswer(moved: string[], skipped: string[], from: ReleaseInfo
     parts.push(`There's now a ${formatPercent(after.chanceByDue)} chance ${from.name} ships by ${formatDay(after.dueDate, after.start)}.`);
   else parts.push(describeForecast(after, from.name).headline);
   return parts.join(' ');
+}
+
+/**
+ * The comment for another team's ticket the release is waiting on, or why there is none. Only a
+ * current storm front qualifies, so a tampered or stale key never gets a comment.
+ */
+export function noticeFor(
+  data: ForecastData,
+  blockerKey: string,
+  ctx: { projectName: string; pageUrl: string | null },
+): { ticket: string; text: string } | string {
+  const key = blockerKey.trim().toUpperCase();
+  const f = forecastRelease(data);
+  const front = f.fronts.find((x) => x.key === key);
+  if (!front) return `${key} isn't a ticket from another team that ${data.release.name} is waiting on, so Shipcast won't comment on it.`;
+  return { ticket: front.key, text: describeFrontNotice(f, front, { ...ctx, releaseName: data.release.name }) };
+}
+
+/** The Shipcast page for a project, from the module's local id; null when it can't be worked out. */
+export function appPageUrl(siteUrl: string | undefined, localId: string | undefined, projectKey: string): string | null {
+  const m = /extension\/([0-9a-z-]+)\/([0-9a-z-]+)\//i.exec(localId ?? '');
+  if (!siteUrl || !m) return null;
+  return `${siteUrl.replace(/\/$/, '')}/jira/software/projects/${encodeURIComponent(projectKey)}/apps/${m[1]}/${m[2]}`;
 }

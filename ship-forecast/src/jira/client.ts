@@ -445,3 +445,30 @@ export async function getForecastData(
     otherTeams,
   };
 }
+
+/** Posts a plain-text comment on a ticket, as whoever `jira` acts for. */
+export async function addComment(jira: JiraRequester, issueKey: string, text: string): Promise<{ id: string }> {
+  const res = await jira.requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] },
+    }),
+  });
+  if (!res.ok) throw new CommentRefused(res.status);
+  return { id: String(((await res.json()) as { id?: string }).id ?? '') };
+}
+
+/** Jira said no to a comment (usually: no permission to comment in that project). */
+export class CommentRefused extends Error {
+  constructor(public status: number) {
+    super(`Jira refused the comment (${status}).`);
+  }
+}
+
+/** A project's display name, e.g. "Payments". */
+export async function getProjectName(jira: JiraRequester, projectKey: string): Promise<string> {
+  const res = await jira.requestJira(route`/rest/api/3/project/${projectKey}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) return projectKey;
+  return ((await res.json()) as { name?: string }).name ?? projectKey;
+}

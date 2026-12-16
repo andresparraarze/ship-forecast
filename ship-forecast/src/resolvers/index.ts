@@ -3,12 +3,12 @@
 
 import api, { route } from '@forge/api';
 import Resolver from '@forge/resolver';
-import { localNoon } from '../actions/logic';
+import { appPageUrl, localNoon, noticeFor } from '../actions/logic';
 import { ConfluenceUnavailable, createPage, listSpaces } from '../confluence/client';
 import { forecastRelease } from '../engine/forecast';
 import { replayAll } from '../engine/replay';
 import { changeSince } from '../engine/warning';
-import { asUser, DaysOffForbidden, getForecastData, getTimelineData, getTrackRecordData, listOpenReleases, releaseForIssue, setDaysOff } from '../jira/client';
+import { addComment, asUser, CommentRefused, DaysOffForbidden, getForecastData, getProjectName, getTimelineData, getTrackRecordData, listOpenReleases, releaseForIssue, setDaysOff } from '../jira/client';
 import { buildReport } from '../report/confluence';
 
 const resolver = new Resolver();
@@ -100,6 +100,50 @@ resolver.define('createReport', async ({ payload, context }) => {
   });
   const siteUrl = (context as { siteUrl?: string }).siteUrl;
   return createPage(api.asUser(), String(spaceId), report.title, report.body, siteUrl);
+});
+
+interface NoticeContext {
+  extension?: { project?: { key?: string } };
+  siteUrl?: string;
+  localId?: string;
+  timezone?: string;
+}
+
+/** The comment for one of the release's storm fronts, built from today's data on the server. */
+async function buildNotice(payload: unknown, context: NoticeContext) {
+  const projectKey = projectKeyFrom(context);
+  const { versionId, blockerKey } = (payload ?? {}) as { versionId?: string; blockerKey?: string };
+  if (!/^\d+$/.test(String(versionId ?? '')) || !/^[A-Z][A-Z0-9_]*-\d+$/i.test(String(blockerKey ?? ''))) {
+    throw new Error('A release and a ticket key are required.');
+  }
+  const jira = asUser();
+  const me = await jira.requestJira(route`/rest/api/3/myself`, { headers: { Accept: 'application/json' } });
+  const timeZone = me.ok ? ((await me.json()) as { timeZone?: string }).timeZone : undefined;
+  const [raw, projectName] = await Promise.all([getForecastData(jira, projectKey, String(versionId)), getProjectName(jira, projectKey)]);
+  const pageUrl = appPageUrl(context.siteUrl, context.localId, projectKey);
+  return { notice: noticeFor({ ...raw, now: localNoon(timeZone) }, String(blockerKey), { projectName, pageUrl }), jira, siteUrl: context.siteUrl };
+}
+
+/** What "Tell {team}" would post, shown before anything is posted. */
+resolver.define('previewNotice', async ({ payload, context }) => {
+  const { notice } = await buildNotice(payload, context);
+  return typeof notice === 'string' ? { ok: false, message: notice } : { ok: true, key: notice.ticket, text: notice.text };
+});
+
+/** Posts the notice as a comment on the other team's ticket, as the signed-in person, after they confirmed it. */
+resolver.define('notifyBlocker', async ({ payload, context }) => {
+  const { notice, jira, siteUrl } = await buildNotice(payload, context);
+  if (typeof notice === 'string') return { ok: false, message: notice };
+  try {
+    const { id } = await addComment(jira, notice.ticket, notice.text);
+    const url = siteUrl ? `${siteUrl.replace(/\/$/, '')}/browse/${notice.ticket}?focusedCommentId=${id}` : null;
+    return { ok: true, key: notice.ticket, url };
+  } catch (e) {
+    if (e instanceof CommentRefused) {
+      return { ok: false, message: `Jira didn't let you comment on ${notice.ticket}. You may not have permission to comment in that project.` };
+    }
+    throw e;
+  }
 });
 
 export const handler = resolver.getDefinitions();

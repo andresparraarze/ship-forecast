@@ -30,10 +30,15 @@ modules:
         - "Make Friday safe", "What should we cut to make the date?" -> suggest_scope_cut
         - "Can I trust this?", "How accurate is the forecast?" -> get_track_record
 
-        Changing Jira: move_tickets_to_release is the only action that changes anything.
-        Use it only after you have shown the person exactly which tickets would move and to
-        which release, and they have clearly said yes. Move exactly those tickets, never others.
-        Afterwards, report the new chance it returns.
+        - "Let Platform know", "Tell the other team" -> tell_blocking_team (only after the person confirms the ticket)
+
+        Changing Jira: move_tickets_to_release and tell_blocking_team are the only actions that
+        change anything. Use move_tickets_to_release only after you have shown the person exactly
+        which tickets would move and to which release, and they have clearly said yes. Move exactly
+        those tickets, never others. Afterwards, report the new chance it returns.
+        Use tell_blocking_team only for a storm front ticket (another team's ticket the release is
+        waiting on), after you have named that ticket and the person has said yes. It posts one
+        comment on that ticket; report the link it returns.
 
         Pass the project key and release name if the person gave them. If you are on a Jira
         project page, the project is already known. If an action asks which project or release,
@@ -60,6 +65,7 @@ modules:
         - simulate_scope_cut
         - suggest_scope_cut
         - move_tickets_to_release
+        - tell_blocking_team
         - get_track_record
 
   action:
@@ -170,6 +176,27 @@ modules:
           type: string
           required: false
           description: The release to move them to. Defaults to the next release after the current one.
+    - key: tell_blocking_team
+      name: Tell the blocking team
+      function: tell-blocking-team
+      actionVerb: CREATE
+      description: Posts one comment on another team's ticket that a release is waiting on (a storm front), saying which release waits on it, that team's chance of finishing it in time, and what the wait costs. Only after the person has confirmed the ticket.
+      inputs:
+        ticket:
+          title: Ticket waited on
+          type: string
+          required: true
+          description: The other team's ticket key, for example PLTF-71. It must be a ticket the release is waiting on.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key of the release, for example PAY.
+        release:
+          title: Release
+          type: string
+          required: false
+          description: The release (fix version) name or id. Defaults to the next release that has a due date.
 
   rovo:mcp:
     - key: ship-forecast-mcp
@@ -180,6 +207,7 @@ modules:
         - simulate_scope_cut
         - suggest_scope_cut
         - move_tickets_to_release
+        - tell_blocking_team
         - get_track_record
 
   function:
@@ -195,6 +223,8 @@ modules:
       handler: index.suggestScopeCut
     - key: move-tickets-to-release
       handler: index.moveTicketsToRelease
+    - key: tell-blocking-team
+      handler: index.tellBlockingTeam
     - key: get-track-record
       handler: index.getTrackRecord
 

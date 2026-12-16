@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forecastAnswer, localNoon, parseTicketKeys, pickRelease, risksAnswer, scopeCutAnswer } from '../../src/actions/logic';
+import { appPageUrl, forecastAnswer, localNoon, noticeFor, parseTicketKeys, pickRelease, risksAnswer, scopeCutAnswer } from '../../src/actions/logic';
 import { forecastRelease } from '../../src/engine/forecast';
 import { data, issue, otherTeam, release, steadyHistory } from '../fixtures';
 
@@ -121,7 +121,33 @@ describe('answers when work waits on another team', () => {
     ]);
   });
 
+  it('notice for a front', () => {
+    const n = noticeFor(d, 'p-7', { projectName: 'Payments', pageUrl: null });
+    expect(n).toEqual({
+      ticket: 'P-7',
+      text: 'Payments v2.0 Launch (due Fri, Dec 18) is waiting on this ticket: A-1. Shipcast gives Platform a 0% chance of finishing it by Thu, Dec 17, the last day that still works for the release. Without this wait, v2.0 Launch would be at 100%.',
+    });
+  });
+
+  it('refuses a key that is not a front', () => {
+    expect(noticeFor(d, 'A-2', { projectName: 'Payments', pageUrl: null })).toBe(
+      "A-2 isn't a ticket from another team that v2.0 Launch is waiting on, so Shipcast won't comment on it.",
+    );
+  });
+
   it('the risks list it first', () => {
     expect(risksAnswer(f, d.release).answer).toMatch(/^Storm front: A-1 is waiting on Platform's P-7/);
+  });
+});
+
+describe('appPageUrl', () => {
+  it("builds the project page link from the module's local id", () => {
+    expect(appPageUrl('https://x.atlassian.net', 'ari:cloud:ecosystem::extension/app-1/env-2/static/shipcast-page', 'PAY')).toBe(
+      'https://x.atlassian.net/jira/software/projects/PAY/apps/app-1/env-2',
+    );
+  });
+  it('gives no link when it cannot tell', () => {
+    expect(appPageUrl(undefined, 'ari:cloud:ecosystem::extension/app-1/env-2/static/p', 'PAY')).toBeNull();
+    expect(appPageUrl('https://x.atlassian.net', 'something-else', 'PAY')).toBeNull();
   });
 });

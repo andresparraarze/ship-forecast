@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { forecastRelease } from '../../src/engine/forecast';
 import { describeForecast, describeFront, describeFrontCost, describeLikely, describeSignals, describeWhatIf, formatDay, formatPercent } from '../../src/engine/narrate';
-import { describeEvent } from '../../src/engine/narrate';
+import { describeEvent, describeFrontNotice } from '../../src/engine/narrate';
 import { data, issue, release, steadyHistory } from '../fixtures';
 
 const open = (n: number) => Array.from({ length: n }, (_, i) => issue(`A-${i + 1}`));
@@ -165,5 +165,29 @@ describe('describeEvent', () => {
     expect(describeEvent({ day: '2026-12-08', kind: 'added', keys: ['A-4', 'A-5'] })).toBe('A-4 and A-5 added to the release');
     expect(describeEvent({ day: '2026-12-08', kind: 'reopened', keys: ['A-6'] })).toBe('A-6 reopened');
     expect(describeEvent({ day: '2026-12-08', kind: 'waiting', keys: ['P-1'] })).toBe('Now waiting on P-1');
+  });
+});
+
+describe('describeFrontNotice', () => {
+  const front = { key: 'PLTF-71', summary: 'Raise payment API rate limits', projectKey: 'PLTF', projectName: 'Platform', blocks: ['PAY-159'], likely: '2026-12-28', neededBy: '2026-12-23', chanceInTime: 0.4 };
+  const f = { start: '2026-12-21', dueDate: '2026-12-24', chanceByDue: 0.17, chanceWithoutFronts: 0.4, fronts: [front] };
+  const ctx = { projectName: 'Payments', releaseName: 'v2.0 Launch', pageUrl: 'https://x.atlassian.net/jira/software/projects/PAY/apps/a/b' };
+
+  it('front notice names the release, the chance and the cost', () => {
+    expect(describeFrontNotice(f, front, ctx)).toBe(
+      'Payments v2.0 Launch (due Thu, Dec 24) is waiting on this ticket: PAY-159. Shipcast gives Platform a 40% chance of finishing it by Wed, Dec 23, the last day that still works for the release. Without this wait, v2.0 Launch would be at 40%. Forecast: https://x.atlassian.net/jira/software/projects/PAY/apps/a/b',
+    );
+  });
+
+  it('leaves out the cost when the wait costs under 5 points, and the link when there is none', () => {
+    expect(describeFrontNotice({ ...f, chanceWithoutFronts: 0.2 }, { ...front, blocks: ['PAY-159', 'PAY-160'] }, { ...ctx, pageUrl: null })).toBe(
+      'Payments v2.0 Launch (due Thu, Dec 24) is waiting on this ticket: PAY-159, PAY-160. Shipcast gives Platform a 40% chance of finishing it by Wed, Dec 23, the last day that still works for the release.',
+    );
+  });
+
+  it('without a due date, says when the other team most likely finishes it', () => {
+    expect(describeFrontNotice({ ...f, dueDate: null, chanceByDue: null, chanceWithoutFronts: null }, { ...front, neededBy: null, chanceInTime: null }, { ...ctx, pageUrl: null })).toBe(
+      'Payments v2.0 Launch is waiting on this ticket: PAY-159. Shipcast expects Platform to finish it around Mon, Dec 28.',
+    );
   });
 });
