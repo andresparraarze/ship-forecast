@@ -35,6 +35,13 @@ resolver.define('getPortfolio', async ({ context }) => {
   return { releases: await listPortfolio(jira, localNoon(timeZone).slice(0, 10)) };
 });
 
+/** Open releases of a named project, for the gadget and macro settings. */
+resolver.define('getReleasesFor', async ({ payload }) => {
+  const projectKey = String((payload as { projectKey?: string } | undefined)?.projectKey ?? '');
+  if (!/^[A-Z][A-Z0-9_]*$/.test(projectKey)) throw new Error('A project key is required.');
+  return { projectKey, releases: await listOpenReleases(asUser(), projectKey) };
+});
+
 /** Open releases for the project the page is opened in. */
 resolver.define('getReleases', async ({ context }) => {
   const projectKey = projectKeyFrom(context);

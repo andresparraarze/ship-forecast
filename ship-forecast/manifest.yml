@@ -24,6 +24,30 @@ modules:
       icon: resource:main;icon.svg
       layout: basic
 
+  jira:dashboardGadget:
+    - key: ship-forecast-gadget
+      title: Shipcast forecast
+      description: The chance a release ships by its due date, its most likely day, and what puts it at risk.
+      thumbnail: https://cdn.jsdelivr.net/gh/andresparraarze/ship-forecast@main/ship-forecast/static/forecast-ui/public/icon.svg
+      resource: main
+      resolver:
+        function: resolver
+      edit:
+        resource: main
+
+  macro:
+    - key: ship-forecast-macro
+      title: Shipcast forecast
+      description: A live forecast card for a Jira release - the chance it ships by its due date and what puts it at risk.
+      icon: resource:main;icon.svg
+      resource: main
+      resolver:
+        function: resolver
+      config:
+        resource: main
+        title: Shipcast forecast
+        viewportSize: medium
+
   rovo:agent:
     - key: release-forecaster
       name: Release Forecaster

@@ -247,7 +247,7 @@ function Release({ item, cx, cy, onOpen }: { item: PortfolioRelease; cx: number;
 }
 
 /** Weather symbols, centered on 0,0. */
-function Symbol({ weather }: { weather: string }) {
+export function Symbol({ weather }: { weather: string }) {
   if (weather === 'sunny') {
     return (
       <g className="wx wx--sunny">

@@ -458,3 +458,21 @@ button { font: inherit; color: inherit; }
 .weather-map__key-band { display: inline-block; width: 28px; height: 8px; border-radius: 4px; background: var(--sky-cloudy-top); opacity: 0.6; }
 @keyframes map-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .weather-map__release { animation: none; } }
+
+/* ---------- forecast card (dashboard gadget, Confluence macro) ---------- */
+.card { padding: 14px 16px; border-radius: 6px; color: var(--ink); background: linear-gradient(180deg, var(--sky-sunny-top), var(--sky-sunny-bottom)); max-width: 520px; }
+.card--cloudy { background: linear-gradient(180deg, var(--sky-cloudy-top), var(--sky-cloudy-bottom)); }
+.card--storm { background: linear-gradient(180deg, var(--sky-storm-top), var(--sky-storm-bottom)); color: #fff; }
+.card--none, .card--empty { background: var(--surface-sunken); }
+.card__head { display: flex; align-items: center; gap: 12px; }
+.card__pct { margin: 0; font-family: var(--display); font-size: 44px; line-height: 44px; font-weight: 700; }
+.card__line { margin: 2px 0 0; }
+.card__sub { margin: 8px 0 0; font-size: 13px; opacity: 0.9; }
+.card__top { margin: 6px 0 0; font-size: 13px; }
+.card__foot { margin: 8px 0 0; font-size: 12px; }
+.card--storm .link-button { color: #cfe1ff; }
+.card__empty { margin: 0 0 8px; color: var(--ink-subtle); }
+.card-config { display: grid; gap: 12px; padding: 12px; max-width: 420px; }
+.card-config__field { display: grid; gap: 4px; font-weight: 653; }
+.card-config__field select { font: inherit; font-weight: 400; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.card-config__actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

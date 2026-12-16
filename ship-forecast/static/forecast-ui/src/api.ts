@@ -54,3 +54,4 @@ export interface PortfolioResponse {
 export const fetchPortfolio = () => call<PortfolioResponse>('getPortfolio');
 export const fetchForecastDataFor = (projectKey: string, versionId: string) =>
   call<ForecastData>('getForecastData', { projectKey, versionId });
+export const fetchReleasesFor = (projectKey: string) => call<ReleasesResponse>('getReleasesFor', { projectKey });
