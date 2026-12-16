@@ -95,6 +95,7 @@ export function Card({ data, sample, onOpen }: { data: ForecastData; sample: boo
         </div>
       </div>
       {!done && <p className="card__sub">{describeLikely(f)}</p>}
+      {!done && f.lowConfidence && <p className="card__sub">Low confidence: little finished work to learn the pace from yet.</p>}
       {!done && top && <p className="card__top">{top}</p>}
       <p className="card__foot">
         {sample ? (

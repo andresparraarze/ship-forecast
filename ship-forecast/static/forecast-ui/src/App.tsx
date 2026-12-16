@@ -109,7 +109,7 @@ export default function App() {
   );
 
   // "How we got here": the forecast replayed from the release's start.
-  const timelapse = useTimelapse({ data: local, versionId, sample: !!sample, enabled: excluded.length === 0 });
+  const timelapse = useTimelapse({ data: local, versionId, sample: !!sample, enabled: excluded.length === 0, onSample: trySample });
 
   const exclude = useCallback((key: string) => setExcluded((x) => (x.includes(key) ? x : [...x, key])), []);
   const restore = useCallback((key: string) => setExcluded((x) => x.filter((k) => k !== key)), []);

@@ -460,10 +460,13 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .weather-map__release { animation: none; } }
 
 /* ---------- forecast card (dashboard gadget, Confluence macro) ---------- */
-.card { padding: 14px 16px; border-radius: 6px; color: var(--ink); background: linear-gradient(180deg, var(--sky-sunny-top), var(--sky-sunny-bottom)); max-width: 520px; }
+.card { padding: 14px 16px; border-radius: 6px; color: #172b4d; background: linear-gradient(180deg, var(--sky-sunny-top), var(--sky-sunny-bottom)); max-width: 520px; }
 .card--cloudy { background: linear-gradient(180deg, var(--sky-cloudy-top), var(--sky-cloudy-bottom)); }
 .card--storm { background: linear-gradient(180deg, var(--sky-storm-top), var(--sky-storm-bottom)); color: #fff; }
-.card--none, .card--empty { background: var(--surface-sunken); }
+.card--none, .card--empty { background: var(--surface-sunken); color: var(--ink); }
+/* The card's sky colors don't change with Jira's theme, so its text and links don't either. */
+.card--sunny .link-button, .card--cloudy .link-button { color: #0c66e4; }
+.card--storm .wx--storm path:not(.wx__bolt) { fill: #c3ccda; }
 .card__head { display: flex; align-items: center; gap: 12px; }
 .card__pct { margin: 0; font-family: var(--display); font-size: 44px; line-height: 44px; font-weight: 700; }
 .card__line { margin: 2px 0 0; }

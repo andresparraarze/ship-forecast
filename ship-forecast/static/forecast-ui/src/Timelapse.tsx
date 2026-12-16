@@ -29,6 +29,8 @@ interface Options {
   sample: boolean;
   /** False while a what-if is on (the sky shows the what-if then). */
   enabled: boolean;
+  /** Opens the sample team; offered when this release has too little history to replay. */
+  onSample?: () => void;
 }
 
 export interface TimelapseView {
@@ -48,11 +50,12 @@ function mergeDone(a: RecentDone[] = [], b: RecentDone[]): RecentDone[] {
   return [...byKey.values()];
 }
 
-export function useTimelapse({ data, versionId, sample, enabled }: Options): TimelapseView {
+export function useTimelapse({ data, versionId, sample, enabled, onSample }: Options): TimelapseView {
   const [phase, setPhase] = useState<Phase>('idle');
   const [replay, setReplay] = useState<Replay | null>(null);
   const [idx, setIdx] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [thin, setThin] = useState(false);
   const releaseId = data?.release.id;
 
   // A different release (or the sample) starts over.
@@ -72,6 +75,7 @@ export function useTimelapse({ data, versionId, sample, enabled }: Options): Tim
   const start = useCallback(async () => {
     if (!data) return;
     setError(null);
+    setThin(false);
     if (replay && replay.key === replayKey(data)) {
       setIdx(reducedMotion() ? replay.frames.length - 1 : 0);
       setPhase(reducedMotion() ? 'done' : 'playing');
@@ -89,6 +93,7 @@ export function useTimelapse({ data, versionId, sample, enabled }: Options): Tim
       const frames = timelapse(full);
       if (frames.length < 2) {
         setError('There isn’t enough history in this release to replay yet.');
+        setThin(true);
         setPhase('idle');
         return;
       }
@@ -132,7 +137,14 @@ export function useTimelapse({ data, versionId, sample, enabled }: Options): Tim
 
   const panel =
     error ? (
-      <p className="timelapse__error" role="status">{error}</p>
+      <p className="timelapse__error" role="status">
+        {error}{' '}
+        {thin && onSample && !sample && (
+          <button type="button" className="link-button link-button--quiet" onClick={onSample}>
+            See it with a sample team
+          </button>
+        )}
+      </p>
     ) : phase === 'idle' || phase === 'loading' || !replay ? null : (
       <Strip
         replay={replay}
