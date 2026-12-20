@@ -202,7 +202,8 @@ export default function App() {
           )}
           <Sky forecast={forecast} releaseName={release.name} issues={shown.issues} replay={timelapse.frame} actions={timelapse.button} />
           {timelapse.panel}
-          {change?.warning ? (
+          {/* The warning describes the real forecast, so it steps aside while a what-if is shown. */}
+          {excluded.length > 0 ? null : change?.warning ? (
             <p className="change change--warning" role="status">
               <svg className="change__bolt" viewBox="0 0 16 24" aria-hidden="true">
                 <path d="M10 0 L1 14 H7 L5 24 L15 9 H9 Z" />
