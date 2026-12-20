@@ -9,6 +9,7 @@ import type { DayString } from '@engine/types';
 import { fetchForecastDataFor, fetchPortfolio, type PortfolioResponse } from './api';
 import { samplePortfolio, shouldOfferSample } from './samplePortfolio';
 import { localNoon } from './time';
+import { showsTickLabel } from './portfolioTicks';
 
 type Listed = PortfolioResponse['releases'][number];
 
@@ -179,9 +180,11 @@ function WeatherMap({ items, pending, onOpen }: { items: PortfolioRelease[]; pen
         {ticks.map((t) => (
           <g key={t}>
             <line className="weather-map__tick" x1={x(t)} x2={x(t)} y1={TOP} y2={H - 8} />
-            <text className="weather-map__tick-label" x={x(t)} y={TOP - 12}>
-              {shortDay(t, today)}
-            </text>
+            {showsTickLabel(x(t), x(today)) && (
+              <text className="weather-map__tick-label" x={x(t)} y={TOP - 12}>
+                {shortDay(t, today)}
+              </text>
+            )}
           </g>
         ))}
         <line className="weather-map__today" x1={x(today)} x2={x(today)} y1={TOP - 6} y2={H - 8} />
