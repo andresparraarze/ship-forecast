@@ -57,6 +57,13 @@ Confluence macro and report, a Rovo agent (Release Forecaster) and seven tools o
 - The Claude connector was set up against the development install. After the Dec 20 switch to production it should
   be checked in Claude's settings (still connects, lists 7 tools) and renamed to "Shipcast".
 
+## While recording
+
+- Post the PLTF-71 comment only once, in the take you keep.
+- Run the Rovo "make it safe" step on PAY only once, since it really moves the tickets.
+- Rehearse on Payments Test (PAYT).
+- Don't finish any PAY or PLTF ticket before you're done.
+
 ## Demo data rules (until the video is recorded)
 
 - Don't finish any ticket in PAY or PLTF: the numbers would shift.
