@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchAll, type JiraRequester } from '../../src/jira/client';
+import { getResolvedHistory, searchAll, type JiraRequester } from '../../src/jira/client';
 
 /** A fake Jira holding `total` tickets: ids are 1..total. Records every search body. */
 function fakeJira(total: number) {
@@ -63,5 +63,13 @@ describe('searchAll', () => {
     const f = fakeJira(0);
     expect(await searchAll(f.jira, 'project = PAY', ['summary'])).toEqual([]);
     expect(f.calls).toHaveLength(1);
+  });
+});
+
+describe('getResolvedHistory', () => {
+  it("asks for a day more than the window, so the window's first day is whole", async () => {
+    const f = fakeJira(1);
+    await getResolvedHistory(f.jira, 'PAY', 84);
+    expect(f.calls[0].jql).toContain('resolved >= -85d');
   });
 });

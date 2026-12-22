@@ -228,7 +228,7 @@ export function describeLanding(f: { start: DayString; p5: DayString | null; p50
 
 /** One line on how the chance moved since a week ago; a storm warning names its causes. */
 export function describeChange(
-  c: { since: DayString; before: number; now: number; warning: boolean; added: string[]; paceBefore: number; paceNow: number; remaining: number },
+  c: { since: DayString; before: number; now: number; warning: boolean; added: string[]; waits?: { key: string; on: string }[]; paceBefore: number; paceNow: number; remaining: number },
   releaseName: string,
 ): string {
   const since = formatDay(c.since);
@@ -238,6 +238,11 @@ export function describeChange(
   }
   const head = `Storm warning: the chance ${releaseName} ships on time fell from ${formatPercent(c.before)} to ${formatPercent(c.now)} since ${since}.`;
   const causes: string[] = [];
+  const waits = c.waits ?? [];
+  if (waits.length > 0) {
+    const more = waits.length - 1;
+    causes.push(`${waits[0].key} started waiting on another team's ${waits[0].on}${more > 0 ? ` (and ${more} more like it)` : ''}`);
+  }
   if (c.added.length > 0) {
     const n = c.added.length;
     const names = n <= 4 ? list(c.added) : `${c.added.slice(0, 4).join(', ')} and ${n - 4} more`;
@@ -246,7 +251,7 @@ export function describeChange(
   if (c.paceBefore > 0 && c.paceNow < c.paceBefore * 0.85) {
     causes.push(`the pace slipped from ${c.paceBefore.toFixed(1)} to ${c.paceNow.toFixed(1)} tickets a week`);
   }
-  if (causes.length > 0) return `${head} Since then, ${causes.join(' and ')}.`;
+  if (causes.length > 0) return `${head} Since then, ${causes.length > 2 ? `${causes.slice(0, -1).join(', ')} and ${causes[causes.length - 1]}` : causes.join(' and ')}.`;
   return `${head} Nothing was added and the pace held, but ${c.remaining} ticket${c.remaining === 1 ? ' is' : 's are'} still open as the due date gets closer.`;
 }
 

@@ -219,9 +219,11 @@ export async function getTimelineData(
 
 /** Resolution timestamps of every project ticket finished in the last `days` days (default HISTORY_DAYS). */
 export async function getResolvedHistory(jira: JiraRequester, projectKey: string, days = HISTORY_DAYS): Promise<string[]> {
+  // One day more than asked: "-84d" is a time of day, so it would cut the window's first day short.
+  // The engine leaves out whatever falls before the window.
   const raw = await searchAll<{ resolutiondate: string | null }>(
     jira,
-    `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${days}d ORDER BY resolved ASC`,
+    `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${days + 1}d ORDER BY resolved ASC`,
     ['resolutiondate'],
   );
   return raw.map((i) => i.fields.resolutiondate).filter((d): d is string => !!d);
@@ -398,7 +400,8 @@ export async function getOtherTeams(jira: JiraRequester, issues: IssueSnapshot[]
       const [historyResolved, firstResolved, inProgress, todo] = await Promise.all([
         getResolvedHistory(jira, otherKey),
         getFirstResolved(jira, otherKey),
-        approximateCount(jira, `${project} AND statusCategory = "In Progress"`),
+        // Counted exactly: Jira's approximate count can lag, and one ticket here moves the forecast by several points.
+        idsOf(jira, `${project} AND statusCategory = "In Progress"`).then((ids) => ids.length),
         idsOf(jira, `${project} AND statusCategory = "To Do" ORDER BY Rank ASC`),
       ]);
       const place = new Map(todo.map((id, i) => [id, i]));

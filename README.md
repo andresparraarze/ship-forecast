@@ -31,6 +31,15 @@ Built on Atlassian Forge for Codegeist 2026 (Apps for Software Teams).
 | **Confluence report** | *Share to Confluence* on the page writes this week's forecast as a new Confluence page in a space you pick: the weather, what changed, the likely dates, the riskiest tickets as live Jira cards, and the track record. |
 | **MCP tools** | The same seven tools for Claude or any MCP client, through Atlassian's MCP endpoint. |
 
+## Try it quickly
+
+After [installing](#install-about-5-minutes) (one link, no configuration), there are two ways to see Shipcast at work on a new site:
+
+- **In one click:** open any space's **Shipcast** tab and click **See it with a sample team**. Nothing is written to Jira.
+- **On real tickets, with Rovo and MCP:** import [one file](demo/README.md). It adds two demo teams with 20 weeks of
+  history, a release heading for a storm and a wait on another team. No field mapping, no scripts, and the dates always
+  fit the day you import it.
+
 ## Install (about 5 minutes)
 
 You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP steps need Rovo on the site.
@@ -72,8 +81,10 @@ You need to be a site admin of an Atlassian Cloud site with Jira. Rovo and MCP s
 Shipcast still works: with fewer than 15 tickets finished in the last 12 weeks it estimates from the release's own
 pace and says so ("Low confidence"). Click **See it with a sample team** (or **try Shipcast with a sample team** on a
 space with no releases) to explore the full page with a made-up team: a storm, a storm front, the cut that makes it
-sunny and a track record. The sample is clearly labelled, lives only in your browser, and changes nothing in Jira. To see the full experience, import the demo team: [`ship-forecast/seed/README.md`](ship-forecast/seed/README.md)
-generates a CSV for Jira's importer (12 weeks of a payments team's work, a risky v2.0 release, two finished releases).
+sunny and a track record. The sample is clearly labelled, lives only in your browser, and changes nothing in Jira.
+
+To use the Rovo agent, the portfolio map or the MCP tools on real tickets, import the demo teams:
+[`demo/README.md`](demo/README.md) (one file, about five minutes).
 
 ## How the forecast works
 
@@ -139,13 +150,14 @@ Layout:
 
 ```
 ship-forecast/
-  manifest.yml            project page, ticket panel, Rovo agent, 6 actions, MCP module
+  manifest.yml            project page, ticket panel, Rovo agent, 7 actions, MCP module
   src/engine/             forecast, other teams (fronts), risks, scope-cut planner, calendar cone, track record replay, wording (pure TypeScript)
   src/jira/               REST client (/search/jql) and JSON parsing
   src/resolvers/          functions behind the page and the ticket panel (asUser)
   src/actions/            Rovo / MCP actions
   src/report/, src/confluence/   Confluence weekly report page (storage format) and its REST calls
   static/forecast-ui/     React + Vite Custom UI (page, ticket panel, days-off editor, sample team, 3D storm with three.js)
-  seed/                   demo data generator for Jira's CSV importer
+  seed/                   demo data generators (demo.ts writes ../demo/shipcast-demo.json)
   tests/
+demo/                     the importable demo teams and how to use them
 ```

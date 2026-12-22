@@ -101,6 +101,30 @@ describe('describeChange', () => {
   });
 });
 
+describe('a new wait on another team', () => {
+  const waitingSince = (linkedAt: string) =>
+    data({
+      issues: [issue('A-1', { created: '2026-11-01T09:00:00.000Z', blockedBy: [{ key: 'P-7', done: false, linkedAt }] })],
+      historyResolved: steadyHistory(2),
+      release: release({ releaseDate: '2026-12-18', startDate: '2026-11-01' }),
+      otherTeams: [otherTeam({ blockers: [{ key: 'P-7', summary: 'Raise API limits', statusCategory: 'new', ahead: 9 }] })],
+    });
+
+  it('is reported when the link was made in the last week, and not when it is older', () => {
+    const fresh = waitingSince(data({}).now);
+    expect(change(fresh)).toMatchObject({ warning: true, waits: [{ key: 'A-1', on: 'P-7' }] });
+    expect(change(waitingSince('2026-11-02T09:00:00.000Z'))!.waits).toEqual([]);
+  });
+
+  it('comes first among the causes', () => {
+    const c = { since: '2026-12-07', before: 0.8, now: 0.4, warning: true, paceBefore: 10, paceNow: 6, remaining: 12 };
+    expect(describeChange({ ...c, added: ['A-9'], waits: [{ key: 'A-1', on: 'P-7' }] }, 'v2')).toContain(
+      "Since then, A-1 started waiting on another team's P-7, 1 ticket was added (A-9) and the pace slipped",
+    );
+    expect(describeChange({ ...c, paceNow: 10, added: [], waits: [{ key: 'A-1', on: 'P-7' }] }, 'v2')).toMatch(/Since then, A-1 started waiting on another team's P-7\.$/);
+  });
+});
+
 describe('changeSince with days off', () => {
   it('looks back five working days, skipping days off', () => {
     const d = data({

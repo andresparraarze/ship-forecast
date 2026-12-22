@@ -24,6 +24,8 @@ export interface Change {
   warning: boolean;
   /** Tickets that joined the release after `since`. */
   added: string[];
+  /** Tickets that started waiting on another team's unfinished ticket after `since`. */
+  waits?: { key: string; on: string }[];
   /** Tickets in the release finished since `since`. */
   finished: number;
   /** The team's pace (tickets a week) as measured then, and now. */
@@ -50,6 +52,7 @@ export function changeSince(data: ForecastData, current: Forecast, runs?: number
   const then = forecastRelease(rebuilt, { runs });
   if (then.chanceByDue === null) return null;
 
+  const outside = new Set((data.otherTeams ?? []).flatMap((t) => t.blockers.map((b) => b.key)));
   const before = then.chanceByDue;
   const now = current.chanceByDue;
   return {
@@ -61,6 +64,9 @@ export function changeSince(data: ForecastData, current: Forecast, runs?: number
       .filter((t) => joined(t) > since)
       .map((t) => t.key)
       .sort(compareKeys),
+    waits: openNow
+      .flatMap((i) => i.blockedBy.filter((b) => !b.done && outside.has(b.key) && b.linkedAt && toDay(b.linkedAt) > since).map((b) => ({ key: i.key, on: b.key })))
+      .sort((a, b) => compareKeys(a.key, b.key) || compareKeys(a.on, b.on)),
     finished: recentlyDone.length,
     paceBefore: then.throughputPerWeek,
     paceNow: current.throughputPerWeek,

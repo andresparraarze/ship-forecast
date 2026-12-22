@@ -1,0 +1,3655 @@
+{
+ "projects": [
+  {
+   "key": "SCPAY",
+   "name": "Demo Payments",
+   "type": "software",
+   "versions": [
+    {
+     "name": "v1.8",
+     "released": true,
+     "startDate": "P-98D",
+     "releaseDate": "P-63D"
+    },
+    {
+     "name": "v1.9",
+     "released": true,
+     "startDate": "P-62D",
+     "releaseDate": "P-28D"
+    },
+    {
+     "name": "v2.0 Launch",
+     "released": false,
+     "startDate": "P-27D",
+     "releaseDate": "P14D"
+    },
+    {
+     "name": "v2.1",
+     "released": false,
+     "startDate": "P15D",
+     "releaseDate": "P42D"
+    }
+   ],
+   "issues": [
+    {
+     "externalId": "1",
+     "summary": "Card form validation messages (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-148D",
+     "updated": "P-140D",
+     "resolutionDate": "P-140D"
+    },
+    {
+     "externalId": "2",
+     "summary": "Chargeback alert email for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-143D",
+     "updated": "P-140D",
+     "resolutionDate": "P-140D"
+    },
+    {
+     "externalId": "3",
+     "summary": "Card form validation messages (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-145D",
+     "updated": "P-139D",
+     "resolutionDate": "P-139D"
+    },
+    {
+     "externalId": "4",
+     "summary": "Double submit on the pay button (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-145D",
+     "updated": "P-138D",
+     "resolutionDate": "P-138D"
+    },
+    {
+     "externalId": "5",
+     "summary": "Dark mode for checkout (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-147D",
+     "updated": "P-138D",
+     "resolutionDate": "P-138D"
+    },
+    {
+     "externalId": "6",
+     "summary": "Pagination for the transactions API in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-142D",
+     "updated": "P-137D",
+     "resolutionDate": "P-137D"
+    },
+    {
+     "externalId": "7",
+     "summary": "Dispute evidence upload (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-145D",
+     "updated": "P-134D",
+     "resolutionDate": "P-134D"
+    },
+    {
+     "externalId": "8",
+     "summary": "Audit log for refunds (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-140D",
+     "updated": "P-134D",
+     "resolutionDate": "P-134D"
+    },
+    {
+     "externalId": "9",
+     "summary": "Double submit on the pay button (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-140D",
+     "updated": "P-133D",
+     "resolutionDate": "P-133D"
+    },
+    {
+     "externalId": "10",
+     "summary": "Settlement report CSV export (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-141D",
+     "updated": "P-132D",
+     "resolutionDate": "P-132D"
+    },
+    {
+     "externalId": "11",
+     "summary": "Error codes in the payments SDK (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-136D",
+     "updated": "P-131D",
+     "resolutionDate": "P-131D"
+    },
+    {
+     "externalId": "12",
+     "summary": "3-D Secure challenge screen (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-136D",
+     "updated": "P-131D",
+     "resolutionDate": "P-131D"
+    },
+    {
+     "externalId": "13",
+     "summary": "Pagination for the transactions API for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-133D",
+     "updated": "P-129D",
+     "resolutionDate": "P-129D"
+    },
+    {
+     "externalId": "14",
+     "summary": "Accessibility pass on checkout (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-135D",
+     "updated": "P-129D",
+     "resolutionDate": "P-129D"
+    },
+    {
+     "externalId": "15",
+     "summary": "Transaction search by amount (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-131D",
+     "updated": "P-128D",
+     "resolutionDate": "P-128D"
+    },
+    {
+     "externalId": "16",
+     "summary": "Idempotency keys for charges (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-132D",
+     "updated": "P-128D",
+     "resolutionDate": "P-128D"
+    },
+    {
+     "externalId": "17",
+     "summary": "Currency rounding in invoices (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-139D",
+     "updated": "P-128D",
+     "resolutionDate": "P-128D"
+    },
+    {
+     "externalId": "18",
+     "summary": "Merchant onboarding checklist",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-138D",
+     "updated": "P-127D",
+     "resolutionDate": "P-127D"
+    },
+    {
+     "externalId": "19",
+     "summary": "Merchant onboarding checklist (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-131D",
+     "updated": "P-127D",
+     "resolutionDate": "P-127D"
+    },
+    {
+     "externalId": "20",
+     "summary": "Fraud score logging (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-137D",
+     "updated": "P-127D",
+     "resolutionDate": "P-127D"
+    },
+    {
+     "externalId": "21",
+     "summary": "Fraud score logging (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-137D",
+     "updated": "P-126D",
+     "resolutionDate": "P-126D"
+    },
+    {
+     "externalId": "22",
+     "summary": "Refund status in order history for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-137D",
+     "updated": "P-126D",
+     "resolutionDate": "P-126D"
+    },
+    {
+     "externalId": "23",
+     "summary": "Fraud score logging for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-129D",
+     "updated": "P-125D",
+     "resolutionDate": "P-125D"
+    },
+    {
+     "externalId": "24",
+     "summary": "Chargeback alert email (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-133D",
+     "updated": "P-125D",
+     "resolutionDate": "P-125D"
+    },
+    {
+     "externalId": "25",
+     "summary": "Error codes in the payments SDK (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-134D",
+     "updated": "P-124D",
+     "resolutionDate": "P-124D"
+    },
+    {
+     "externalId": "26",
+     "summary": "Statement descriptor setting",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-131D",
+     "updated": "P-122D",
+     "resolutionDate": "P-122D"
+    },
+    {
+     "externalId": "27",
+     "summary": "Statement descriptor setting in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-133D",
+     "updated": "P-122D",
+     "resolutionDate": "P-122D"
+    },
+    {
+     "externalId": "28",
+     "summary": "Billing address autocomplete for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-133D",
+     "updated": "P-122D",
+     "resolutionDate": "P-122D"
+    },
+    {
+     "externalId": "29",
+     "summary": "Idempotency keys for charges (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-130D",
+     "updated": "P-121D",
+     "resolutionDate": "P-121D"
+    },
+    {
+     "externalId": "30",
+     "summary": "Payment method list sorting in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-130D",
+     "updated": "P-120D",
+     "resolutionDate": "P-120D"
+    },
+    {
+     "externalId": "31",
+     "summary": "Idempotency keys for charges (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-124D",
+     "updated": "P-118D",
+     "resolutionDate": "P-118D"
+    },
+    {
+     "externalId": "32",
+     "summary": "Webhook signature check",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-124D",
+     "updated": "P-117D",
+     "resolutionDate": "P-117D"
+    },
+    {
+     "externalId": "33",
+     "summary": "Tax line items on receipts in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-124D",
+     "updated": "P-117D",
+     "resolutionDate": "P-117D"
+    },
+    {
+     "externalId": "34",
+     "summary": "Accessibility pass on checkout for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-122D",
+     "updated": "P-116D",
+     "resolutionDate": "P-116D"
+    },
+    {
+     "externalId": "35",
+     "summary": "Payment method list sorting (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-119D",
+     "updated": "P-116D",
+     "resolutionDate": "P-116D"
+    },
+    {
+     "externalId": "36",
+     "summary": "Currency rounding in invoices in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-120D",
+     "updated": "P-115D",
+     "resolutionDate": "P-115D"
+    },
+    {
+     "externalId": "37",
+     "summary": "Dark mode for checkout (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-119D",
+     "updated": "P-114D",
+     "resolutionDate": "P-114D"
+    },
+    {
+     "externalId": "38",
+     "summary": "Saved cards: delete flow",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-123D",
+     "updated": "P-113D",
+     "resolutionDate": "P-113D"
+    },
+    {
+     "externalId": "39",
+     "summary": "Tax line items on receipts for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-123D",
+     "updated": "P-112D",
+     "resolutionDate": "P-112D"
+    },
+    {
+     "externalId": "40",
+     "summary": "Payout schedule settings (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-121D",
+     "updated": "P-111D",
+     "resolutionDate": "P-111D"
+    },
+    {
+     "externalId": "41",
+     "summary": "Timezone in daily totals",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-117D",
+     "updated": "P-111D",
+     "resolutionDate": "P-111D"
+    },
+    {
+     "externalId": "42",
+     "summary": "Tax line items on receipts",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-119D",
+     "updated": "P-109D",
+     "resolutionDate": "P-109D"
+    },
+    {
+     "externalId": "43",
+     "summary": "Payment method list sorting (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-114D",
+     "updated": "P-108D",
+     "resolutionDate": "P-108D"
+    },
+    {
+     "externalId": "44",
+     "summary": "Webhook signature check (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-110D",
+     "updated": "P-106D",
+     "resolutionDate": "P-106D"
+    },
+    {
+     "externalId": "45",
+     "summary": "Card form validation messages in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-111D",
+     "updated": "P-105D",
+     "resolutionDate": "P-105D"
+    },
+    {
+     "externalId": "46",
+     "summary": "Payment method list sorting for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-111D",
+     "updated": "P-105D",
+     "resolutionDate": "P-105D"
+    },
+    {
+     "externalId": "47",
+     "summary": "Statement descriptor setting (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-108D",
+     "updated": "P-105D",
+     "resolutionDate": "P-105D"
+    },
+    {
+     "externalId": "48",
+     "summary": "Currency rounding in invoices for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-112D",
+     "updated": "P-104D",
+     "resolutionDate": "P-104D"
+    },
+    {
+     "externalId": "49",
+     "summary": "Audit log for refunds in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-114D",
+     "updated": "P-103D",
+     "resolutionDate": "P-103D"
+    },
+    {
+     "externalId": "50",
+     "summary": "Pagination for the transactions API (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-112D",
+     "updated": "P-103D",
+     "resolutionDate": "P-103D"
+    },
+    {
+     "externalId": "51",
+     "summary": "Saved cards: delete flow for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-112D",
+     "updated": "P-103D",
+     "resolutionDate": "P-103D"
+    },
+    {
+     "externalId": "52",
+     "summary": "Chargeback alert email in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-105D",
+     "updated": "P-102D",
+     "resolutionDate": "P-102D"
+    },
+    {
+     "externalId": "53",
+     "summary": "Audit log for refunds (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-112D",
+     "updated": "P-102D",
+     "resolutionDate": "P-102D"
+    },
+    {
+     "externalId": "54",
+     "summary": "Chargeback alert email",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-111D",
+     "updated": "P-101D",
+     "resolutionDate": "P-101D"
+    },
+    {
+     "externalId": "55",
+     "summary": "Settlement report CSV export",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-101D",
+     "updated": "P-98D",
+     "resolutionDate": "P-98D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "56",
+     "summary": "Billing address autocomplete",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-104D",
+     "updated": "P-98D",
+     "resolutionDate": "P-98D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "57",
+     "summary": "Timezone in daily totals (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-102D",
+     "updated": "P-97D",
+     "resolutionDate": "P-97D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "58",
+     "summary": "Error codes in the payments SDK in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-103D",
+     "updated": "P-95D",
+     "resolutionDate": "P-95D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "59",
+     "summary": "Error codes in the payments SDK",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-104D",
+     "updated": "P-95D",
+     "resolutionDate": "P-95D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "60",
+     "summary": "Ledger reconciliation job (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-100D",
+     "updated": "P-94D",
+     "resolutionDate": "P-94D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "61",
+     "summary": "Audit log for refunds",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-96D",
+     "updated": "P-93D",
+     "resolutionDate": "P-93D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "62",
+     "summary": "Transaction search by amount in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-102D",
+     "updated": "P-93D",
+     "resolutionDate": "P-93D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "63",
+     "summary": "Retry failed payouts (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-103D",
+     "updated": "P-92D",
+     "resolutionDate": "P-92D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "64",
+     "summary": "Currency rounding in invoices",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-103D",
+     "updated": "P-92D",
+     "resolutionDate": "P-92D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "65",
+     "summary": "Dispute evidence upload for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-98D",
+     "updated": "P-92D",
+     "resolutionDate": "P-92D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "66",
+     "summary": "3-D Secure challenge screen in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-94D",
+     "updated": "P-91D",
+     "resolutionDate": "P-91D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "67",
+     "summary": "Double submit on the pay button",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-97D",
+     "updated": "P-91D",
+     "resolutionDate": "P-91D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "68",
+     "summary": "Error codes in the payments SDK for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-98D",
+     "updated": "P-90D",
+     "resolutionDate": "P-90D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "69",
+     "summary": "Payout schedule settings for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-96D",
+     "updated": "P-89D",
+     "resolutionDate": "P-89D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "70",
+     "summary": "Card brand icons for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-97D",
+     "updated": "P-89D",
+     "resolutionDate": "P-89D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "71",
+     "summary": "Payout schedule settings",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-96D",
+     "updated": "P-87D",
+     "resolutionDate": "P-87D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "72",
+     "summary": "Pagination for the transactions API (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-89D",
+     "updated": "P-86D",
+     "resolutionDate": "P-86D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "73",
+     "summary": "Retry failed payouts (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-94D",
+     "updated": "P-85D",
+     "resolutionDate": "P-85D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "74",
+     "summary": "Merchant onboarding checklist in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-94D",
+     "updated": "P-84D",
+     "resolutionDate": "P-84D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "75",
+     "summary": "Transaction search by amount for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-87D",
+     "updated": "P-84D",
+     "resolutionDate": "P-84D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "76",
+     "summary": "Payout schedule settings (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-86D",
+     "updated": "P-82D",
+     "resolutionDate": "P-82D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "77",
+     "summary": "Card form validation messages for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-85D",
+     "updated": "P-82D",
+     "resolutionDate": "P-82D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "78",
+     "summary": "Card brand icons (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-88D",
+     "updated": "P-81D",
+     "resolutionDate": "P-81D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "79",
+     "summary": "Dispute evidence upload in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-89D",
+     "updated": "P-81D",
+     "resolutionDate": "P-81D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "80",
+     "summary": "Currency rounding in invoices (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-84D",
+     "updated": "P-80D",
+     "resolutionDate": "P-80D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "81",
+     "summary": "Retry failed payouts (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-87D",
+     "updated": "P-79D",
+     "resolutionDate": "P-79D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "82",
+     "summary": "Dark mode for checkout for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-88D",
+     "updated": "P-78D",
+     "resolutionDate": "P-78D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "83",
+     "summary": "Double submit on the pay button in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-81D",
+     "updated": "P-77D",
+     "resolutionDate": "P-77D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "84",
+     "summary": "Card brand icons",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-83D",
+     "updated": "P-77D",
+     "resolutionDate": "P-77D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "85",
+     "summary": "Currency rounding in invoices (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-86D",
+     "updated": "P-76D",
+     "resolutionDate": "P-76D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "86",
+     "summary": "Idempotency keys for charges in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-86D",
+     "updated": "P-76D",
+     "resolutionDate": "P-76D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "87",
+     "summary": "Transaction search by amount (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-80D",
+     "updated": "P-75D",
+     "resolutionDate": "P-75D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "88",
+     "summary": "Timezone in daily totals (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-82D",
+     "updated": "P-74D",
+     "resolutionDate": "P-74D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "89",
+     "summary": "Settlement report CSV export for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-82D",
+     "updated": "P-74D",
+     "resolutionDate": "P-74D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "90",
+     "summary": "Merchant onboarding checklist for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-82D",
+     "updated": "P-73D",
+     "resolutionDate": "P-73D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "91",
+     "summary": "Accessibility pass on checkout (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-80D",
+     "updated": "P-73D",
+     "resolutionDate": "P-73D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "92",
+     "summary": "Dark mode for checkout (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-82D",
+     "updated": "P-73D",
+     "resolutionDate": "P-73D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "93",
+     "summary": "Audit log for refunds (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-82D",
+     "updated": "P-72D",
+     "resolutionDate": "P-72D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "94",
+     "summary": "Timezone in daily totals in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-71D",
+     "resolutionDate": "P-71D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "95",
+     "summary": "Ledger reconciliation job (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-71D",
+     "resolutionDate": "P-71D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "96",
+     "summary": "Idempotency keys for charges",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-71D",
+     "resolutionDate": "P-71D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "97",
+     "summary": "Billing address autocomplete (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-69D",
+     "resolutionDate": "P-69D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "98",
+     "summary": "Settlement report CSV export in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-69D",
+     "resolutionDate": "P-69D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "99",
+     "summary": "Saved cards: delete flow (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-68D",
+     "resolutionDate": "P-68D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "100",
+     "summary": "Dark mode for checkout",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-68D",
+     "resolutionDate": "P-68D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "101",
+     "summary": "Card brand icons (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-67D",
+     "resolutionDate": "P-67D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "102",
+     "summary": "Tax line items on receipts (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-73D",
+     "updated": "P-66D",
+     "resolutionDate": "P-66D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "103",
+     "summary": "Merchant onboarding checklist (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-65D",
+     "resolutionDate": "P-65D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "104",
+     "summary": "Fraud score logging in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-65D",
+     "resolutionDate": "P-65D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "105",
+     "summary": "Audit log for refunds for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-64D",
+     "resolutionDate": "P-64D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "106",
+     "summary": "Ledger reconciliation job (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-79D",
+     "updated": "P-63D",
+     "resolutionDate": "P-63D",
+     "fixedVersions": [
+      "v1.8"
+     ]
+    },
+    {
+     "externalId": "107",
+     "summary": "Saved cards: delete flow in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-65D",
+     "updated": "P-62D",
+     "resolutionDate": "P-62D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "108",
+     "summary": "Card brand icons in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-64D",
+     "updated": "P-61D",
+     "resolutionDate": "P-61D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "109",
+     "summary": "Card form validation messages (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-66D",
+     "updated": "P-60D",
+     "resolutionDate": "P-60D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "110",
+     "summary": "Refund status in order history",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-65D",
+     "updated": "P-60D",
+     "resolutionDate": "P-60D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "111",
+     "summary": "Idempotency keys for charges for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-62D",
+     "updated": "P-59D",
+     "resolutionDate": "P-59D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "112",
+     "summary": "Payment method list sorting (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-67D",
+     "updated": "P-58D",
+     "resolutionDate": "P-58D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "113",
+     "summary": "Webhook signature check (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-66D",
+     "updated": "P-58D",
+     "resolutionDate": "P-58D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "114",
+     "summary": "Dispute evidence upload (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-68D",
+     "updated": "P-57D",
+     "resolutionDate": "P-57D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "115",
+     "summary": "3-D Secure challenge screen (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-59D",
+     "updated": "P-56D",
+     "resolutionDate": "P-56D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "116",
+     "summary": "3-D Secure challenge screen",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-59D",
+     "updated": "P-56D",
+     "resolutionDate": "P-56D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "117",
+     "summary": "Double submit on the pay button (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-64D",
+     "updated": "P-56D",
+     "resolutionDate": "P-56D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "118",
+     "summary": "Dispute evidence upload",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-57D",
+     "updated": "P-54D",
+     "resolutionDate": "P-54D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "119",
+     "summary": "Refund status in order history (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-60D",
+     "updated": "P-54D",
+     "resolutionDate": "P-54D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "120",
+     "summary": "Retry failed payouts in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-59D",
+     "updated": "P-53D",
+     "resolutionDate": "P-53D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "121",
+     "summary": "Billing address autocomplete (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-62D",
+     "updated": "P-52D",
+     "resolutionDate": "P-52D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "122",
+     "summary": "Timezone in daily totals for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-62D",
+     "updated": "P-51D",
+     "resolutionDate": "P-51D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "123",
+     "summary": "Transaction search by amount",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-59D",
+     "updated": "P-51D",
+     "resolutionDate": "P-51D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "124",
+     "summary": "Billing address autocomplete in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-58D",
+     "updated": "P-51D",
+     "resolutionDate": "P-51D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "125",
+     "summary": "Webhook signature check for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-55D",
+     "updated": "P-50D",
+     "resolutionDate": "P-50D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "126",
+     "summary": "Saved cards: delete flow (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-61D",
+     "updated": "P-50D",
+     "resolutionDate": "P-50D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "127",
+     "summary": "Accessibility pass on checkout (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-58D",
+     "updated": "P-49D",
+     "resolutionDate": "P-49D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "128",
+     "summary": "3-D Secure challenge screen (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-51D",
+     "updated": "P-48D",
+     "resolutionDate": "P-48D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "129",
+     "summary": "Refund status in order history (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-54D",
+     "updated": "P-47D",
+     "resolutionDate": "P-47D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "130",
+     "summary": "Fraud score logging",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-53D",
+     "updated": "P-47D",
+     "resolutionDate": "P-47D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "131",
+     "summary": "Billing address autocomplete (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-52D",
+     "updated": "P-46D",
+     "resolutionDate": "P-46D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "132",
+     "summary": "Card brand icons (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-56D",
+     "updated": "P-46D",
+     "resolutionDate": "P-46D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "133",
+     "summary": "Accessibility pass on checkout",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-48D",
+     "updated": "P-45D",
+     "resolutionDate": "P-45D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "134",
+     "summary": "Tax line items on receipts (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-52D",
+     "updated": "P-45D",
+     "resolutionDate": "P-45D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "135",
+     "summary": "Pagination for the transactions API",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-50D",
+     "updated": "P-44D",
+     "resolutionDate": "P-44D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "136",
+     "summary": "Payout schedule settings (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-52D",
+     "updated": "P-43D",
+     "resolutionDate": "P-43D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "137",
+     "summary": "Fraud score logging (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-48D",
+     "updated": "P-42D",
+     "resolutionDate": "P-42D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "138",
+     "summary": "Accessibility pass on checkout in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-52D",
+     "updated": "P-42D",
+     "resolutionDate": "P-42D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "139",
+     "summary": "Tax line items on receipts (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-48D",
+     "updated": "P-41D",
+     "resolutionDate": "P-41D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "140",
+     "summary": "Dispute evidence upload (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-45D",
+     "updated": "P-40D",
+     "resolutionDate": "P-40D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "141",
+     "summary": "Payment method list sorting",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-48D",
+     "updated": "P-40D",
+     "resolutionDate": "P-40D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "142",
+     "summary": "Merchant onboarding checklist (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-45D",
+     "updated": "P-39D",
+     "resolutionDate": "P-39D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "143",
+     "summary": "3-D Secure challenge screen for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-45D",
+     "updated": "P-38D",
+     "resolutionDate": "P-38D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "144",
+     "summary": "Saved cards: delete flow (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-37D",
+     "resolutionDate": "P-37D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "145",
+     "summary": "Statement descriptor setting (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-47D",
+     "updated": "P-37D",
+     "resolutionDate": "P-37D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "146",
+     "summary": "Payout schedule settings in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-47D",
+     "updated": "P-37D",
+     "resolutionDate": "P-37D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "147",
+     "summary": "Statement descriptor setting (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-36D",
+     "resolutionDate": "P-36D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "148",
+     "summary": "Webhook signature check in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-36D",
+     "resolutionDate": "P-36D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "149",
+     "summary": "Ledger reconciliation job in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-34D",
+     "resolutionDate": "P-34D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "150",
+     "summary": "Retry failed payouts",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-40D",
+     "updated": "P-33D",
+     "resolutionDate": "P-33D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "151",
+     "summary": "Ledger reconciliation job for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-33D",
+     "resolutionDate": "P-33D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "152",
+     "summary": "Error codes in the payments SDK (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-33D",
+     "resolutionDate": "P-33D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "153",
+     "summary": "Chargeback alert email (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-32D",
+     "resolutionDate": "P-32D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "154",
+     "summary": "Settlement report CSV export (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-31D",
+     "resolutionDate": "P-31D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "155",
+     "summary": "Statement descriptor setting for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-30D",
+     "resolutionDate": "P-30D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "156",
+     "summary": "Chargeback alert email (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-35D",
+     "updated": "P-29D",
+     "resolutionDate": "P-29D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "157",
+     "summary": "Settlement report CSV export (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-44D",
+     "updated": "P-28D",
+     "resolutionDate": "P-28D",
+     "fixedVersions": [
+      "v1.9"
+     ]
+    },
+    {
+     "externalId": "158",
+     "summary": "Refund status in order history in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-31D",
+     "updated": "P-27D",
+     "resolutionDate": "P-27D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "159",
+     "summary": "Double submit on the pay button for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-30D",
+     "updated": "P-26D",
+     "resolutionDate": "P-26D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "160",
+     "summary": "Pagination for the transactions API (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-29D",
+     "updated": "P-26D",
+     "resolutionDate": "P-26D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "161",
+     "summary": "Card form validation messages",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-28D",
+     "updated": "P-25D",
+     "resolutionDate": "P-25D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "162",
+     "summary": "Transaction search by amount (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-35D",
+     "updated": "P-24D",
+     "resolutionDate": "P-24D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "163",
+     "summary": "Webhook signature check (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-32D",
+     "updated": "P-24D",
+     "resolutionDate": "P-24D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "164",
+     "summary": "Ledger reconciliation job",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-28D",
+     "updated": "P-23D",
+     "resolutionDate": "P-23D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "165",
+     "summary": "Dark mode for checkout in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-29D",
+     "updated": "P-23D",
+     "resolutionDate": "P-23D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "166",
+     "summary": "Refund status in order history (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-32D",
+     "updated": "P-22D",
+     "resolutionDate": "P-22D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "167",
+     "summary": "Timezone in daily totals (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-31D",
+     "updated": "P-22D",
+     "resolutionDate": "P-22D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "168",
+     "summary": "Retry failed payouts for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-31D",
+     "updated": "P-21D",
+     "resolutionDate": "P-21D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "169",
+     "summary": "Card form validation messages (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-26D",
+     "updated": "P-20D",
+     "resolutionDate": "P-20D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "170",
+     "summary": "Chargeback alert email for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-30D",
+     "updated": "P-19D",
+     "resolutionDate": "P-19D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "171",
+     "summary": "Card form validation messages (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-28D",
+     "updated": "P-19D",
+     "resolutionDate": "P-19D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "172",
+     "summary": "Double submit on the pay button (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-22D",
+     "updated": "P-19D",
+     "resolutionDate": "P-19D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "173",
+     "summary": "Dark mode for checkout (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-20D",
+     "updated": "P-17D",
+     "resolutionDate": "P-17D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "174",
+     "summary": "Pagination for the transactions API in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-24D",
+     "updated": "P-17D",
+     "resolutionDate": "P-17D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "175",
+     "summary": "Dispute evidence upload (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-22D",
+     "updated": "P-16D",
+     "resolutionDate": "P-16D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "176",
+     "summary": "Audit log for refunds (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-22D",
+     "updated": "P-16D",
+     "resolutionDate": "P-16D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "177",
+     "summary": "Double submit on the pay button (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-22D",
+     "updated": "P-15D",
+     "resolutionDate": "P-15D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "178",
+     "summary": "Settlement report CSV export (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-22D",
+     "updated": "P-15D",
+     "resolutionDate": "P-15D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "179",
+     "summary": "Error codes in the payments SDK (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-20D",
+     "updated": "P-14D",
+     "resolutionDate": "P-14D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "180",
+     "summary": "3-D Secure challenge screen (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-18D",
+     "updated": "P-13D",
+     "resolutionDate": "P-13D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "181",
+     "summary": "Pagination for the transactions API for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-16D",
+     "updated": "P-12D",
+     "resolutionDate": "P-12D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "182",
+     "summary": "Accessibility pass on checkout (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-15D",
+     "updated": "P-12D",
+     "resolutionDate": "P-12D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "183",
+     "summary": "Transaction search by amount (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-16D",
+     "updated": "P-9D",
+     "resolutionDate": "P-9D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "184",
+     "summary": "Idempotency keys for charges (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-8D",
+     "resolutionDate": "P-8D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "185",
+     "summary": "Currency rounding in invoices (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-7D",
+     "resolutionDate": "P-7D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "186",
+     "summary": "Merchant onboarding checklist",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-15D",
+     "updated": "P-6D",
+     "resolutionDate": "P-6D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "187",
+     "summary": "Merchant onboarding checklist (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-6D",
+     "resolutionDate": "P-6D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "188",
+     "summary": "Fraud score logging (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-15D",
+     "updated": "P-5D",
+     "resolutionDate": "P-5D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "189",
+     "summary": "Fraud score logging (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-4D",
+     "resolutionDate": "P-4D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "190",
+     "summary": "Refund status in order history for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-3D",
+     "resolutionDate": "P-3D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "191",
+     "summary": "Fraud score logging for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-3D",
+     "resolutionDate": "P-3D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "192",
+     "summary": "Chargeback alert email (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-14D",
+     "updated": "P-3D",
+     "resolutionDate": "P-3D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "193",
+     "summary": "Error codes in the payments SDK (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-2D",
+     "resolutionDate": "P-2D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "194",
+     "summary": "Statement descriptor setting",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-1D",
+     "resolutionDate": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "195",
+     "summary": "Statement descriptor setting in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-1D",
+     "resolutionDate": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "196",
+     "summary": "Billing address autocomplete for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-1D",
+     "resolutionDate": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "197",
+     "summary": "Apple Pay button on checkout",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-27D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "198",
+     "summary": "Split payments between two cards",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-26D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ],
+     "history": [
+      {
+       "created": "P-6D",
+       "items": [
+        {
+         "fieldType": "jira",
+         "field": "status",
+         "from": "1",
+         "fromString": "Open",
+         "to": "5",
+         "toString": "Resolved"
+        }
+       ]
+      },
+      {
+       "created": "P-4D",
+       "items": [
+        {
+         "fieldType": "jira",
+         "field": "status",
+         "from": "5",
+         "fromString": "Resolved",
+         "to": "1",
+         "toString": "Open"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "externalId": "199",
+     "summary": "Google Pay button on checkout",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-25D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "200",
+     "summary": "Payment links for invoices",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-24D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "201",
+     "summary": "Checkout: saved address picker",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-23D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "202",
+     "summary": "Order confirmation page redesign",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-27D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "203",
+     "summary": "Localized currency display",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-26D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "204",
+     "summary": "Receipt PDF download",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-25D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "205",
+     "summary": "Promo codes at checkout",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-24D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "206",
+     "summary": "Checkout analytics events",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-23D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "207",
+     "summary": "Guest checkout email capture",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-27D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "208",
+     "summary": "Express checkout for returning users",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-26D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "209",
+     "summary": "Instalments for orders over $200",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-25D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "210",
+     "summary": "Tip jar for marketplace sellers",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-24D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "211",
+     "summary": "Refund button on the order page",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-23D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "212",
+     "summary": "Card expiry reminders",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-27D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "213",
+     "summary": "Payment method icons",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-26D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.0 Launch"
+     ]
+    },
+    {
+     "externalId": "214",
+     "summary": "Payouts dashboard v2",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-20D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.1"
+     ]
+    },
+    {
+     "externalId": "215",
+     "summary": "Multi-currency wallets",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-20D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.1"
+     ]
+    },
+    {
+     "externalId": "216",
+     "summary": "Subscription billing",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-20D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "v2.1"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "SCPLT",
+   "name": "Demo Platform",
+   "type": "software",
+   "versions": [
+    {
+     "name": "API hardening",
+     "released": false,
+     "startDate": "P-20D",
+     "releaseDate": "P21D"
+    }
+   ],
+   "issues": [
+    {
+     "externalId": "217",
+     "summary": "Kafka consumer lag alerts (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-147D",
+     "updated": "P-138D",
+     "resolutionDate": "P-138D"
+    },
+    {
+     "externalId": "218",
+     "summary": "Rotate service certificates (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-141D",
+     "updated": "P-137D",
+     "resolutionDate": "P-137D"
+    },
+    {
+     "externalId": "219",
+     "summary": "CI cache for the monorepo (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-142D",
+     "updated": "P-137D",
+     "resolutionDate": "P-137D"
+    },
+    {
+     "externalId": "220",
+     "summary": "Load test the payment API for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-144D",
+     "updated": "P-136D",
+     "resolutionDate": "P-136D"
+    },
+    {
+     "externalId": "221",
+     "summary": "Terraform module for queues (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-143D",
+     "updated": "P-135D",
+     "resolutionDate": "P-135D"
+    },
+    {
+     "externalId": "222",
+     "summary": "Log retention policy for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-143D",
+     "updated": "P-134D",
+     "resolutionDate": "P-134D"
+    },
+    {
+     "externalId": "223",
+     "summary": "Log retention policy (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-134D",
+     "updated": "P-131D",
+     "resolutionDate": "P-131D"
+    },
+    {
+     "externalId": "224",
+     "summary": "Terraform module for queues",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-141D",
+     "updated": "P-130D",
+     "resolutionDate": "P-130D"
+    },
+    {
+     "externalId": "225",
+     "summary": "Feature flag cleanup (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-140D",
+     "updated": "P-129D",
+     "resolutionDate": "P-129D"
+    },
+    {
+     "externalId": "226",
+     "summary": "Log retention policy in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-128D",
+     "updated": "P-125D",
+     "resolutionDate": "P-125D"
+    },
+    {
+     "externalId": "227",
+     "summary": "Cost alerts per team (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-126D",
+     "updated": "P-122D",
+     "resolutionDate": "P-122D"
+    },
+    {
+     "externalId": "228",
+     "summary": "Upgrade Postgres to 16 (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-127D",
+     "updated": "P-119D",
+     "resolutionDate": "P-119D"
+    },
+    {
+     "externalId": "229",
+     "summary": "On-call runbook for payments for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-126D",
+     "updated": "P-118D",
+     "resolutionDate": "P-118D"
+    },
+    {
+     "externalId": "230",
+     "summary": "Upgrade Postgres to 16 for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-124D",
+     "updated": "P-118D",
+     "resolutionDate": "P-118D"
+    },
+    {
+     "externalId": "231",
+     "summary": "Service mesh mTLS",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-127D",
+     "updated": "P-116D",
+     "resolutionDate": "P-116D"
+    },
+    {
+     "externalId": "232",
+     "summary": "On-call runbook for payments",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-126D",
+     "updated": "P-115D",
+     "resolutionDate": "P-115D"
+    },
+    {
+     "externalId": "233",
+     "summary": "Log retention policy (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-120D",
+     "updated": "P-113D",
+     "resolutionDate": "P-113D"
+    },
+    {
+     "externalId": "234",
+     "summary": "Rotate service certificates (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-120D",
+     "updated": "P-110D",
+     "resolutionDate": "P-110D"
+    },
+    {
+     "externalId": "235",
+     "summary": "On-call runbook for payments (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-113D",
+     "updated": "P-110D",
+     "resolutionDate": "P-110D"
+    },
+    {
+     "externalId": "236",
+     "summary": "Terraform module for queues in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-114D",
+     "updated": "P-108D",
+     "resolutionDate": "P-108D"
+    },
+    {
+     "externalId": "237",
+     "summary": "On-call runbook for payments (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-109D",
+     "updated": "P-104D",
+     "resolutionDate": "P-104D"
+    },
+    {
+     "externalId": "238",
+     "summary": "Cost alerts per team for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-108D",
+     "updated": "P-103D",
+     "resolutionDate": "P-103D"
+    },
+    {
+     "externalId": "239",
+     "summary": "Load test the payment API in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-107D",
+     "updated": "P-102D",
+     "resolutionDate": "P-102D"
+    },
+    {
+     "externalId": "240",
+     "summary": "Log retention policy (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-110D",
+     "updated": "P-101D",
+     "resolutionDate": "P-101D"
+    },
+    {
+     "externalId": "241",
+     "summary": "Kafka consumer lag alerts (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-106D",
+     "updated": "P-100D",
+     "resolutionDate": "P-100D"
+    },
+    {
+     "externalId": "242",
+     "summary": "Zero-downtime deploys for the API in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-110D",
+     "updated": "P-100D",
+     "resolutionDate": "P-100D"
+    },
+    {
+     "externalId": "243",
+     "summary": "Zero-downtime deploys for the API (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-102D",
+     "updated": "P-96D",
+     "resolutionDate": "P-96D"
+    },
+    {
+     "externalId": "244",
+     "summary": "Kafka consumer lag alerts for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-100D",
+     "updated": "P-96D",
+     "resolutionDate": "P-96D"
+    },
+    {
+     "externalId": "245",
+     "summary": "Cost alerts per team in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-98D",
+     "updated": "P-91D",
+     "resolutionDate": "P-91D"
+    },
+    {
+     "externalId": "246",
+     "summary": "Zero-downtime deploys for the API (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-99D",
+     "updated": "P-90D",
+     "resolutionDate": "P-90D"
+    },
+    {
+     "externalId": "247",
+     "summary": "Feature flag cleanup (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-100D",
+     "updated": "P-89D",
+     "resolutionDate": "P-89D"
+    },
+    {
+     "externalId": "248",
+     "summary": "Log retention policy",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-97D",
+     "updated": "P-88D",
+     "resolutionDate": "P-88D"
+    },
+    {
+     "externalId": "249",
+     "summary": "CI cache for the monorepo (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-92D",
+     "updated": "P-85D",
+     "resolutionDate": "P-85D"
+    },
+    {
+     "externalId": "250",
+     "summary": "Feature flag cleanup",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-91D",
+     "updated": "P-84D",
+     "resolutionDate": "P-84D"
+    },
+    {
+     "externalId": "251",
+     "summary": "Terraform module for queues (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-86D",
+     "updated": "P-79D",
+     "resolutionDate": "P-79D"
+    },
+    {
+     "externalId": "252",
+     "summary": "Service mesh mTLS in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-89D",
+     "updated": "P-78D",
+     "resolutionDate": "P-78D"
+    },
+    {
+     "externalId": "253",
+     "summary": "Rotate service certificates in merchant admin",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-81D",
+     "updated": "P-76D",
+     "resolutionDate": "P-76D"
+    },
+    {
+     "externalId": "254",
+     "summary": "Rotate service certificates for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-83D",
+     "updated": "P-74D",
+     "resolutionDate": "P-74D"
+    },
+    {
+     "externalId": "255",
+     "summary": "Feature flag cleanup in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-81D",
+     "updated": "P-72D",
+     "resolutionDate": "P-72D"
+    },
+    {
+     "externalId": "256",
+     "summary": "Upgrade Postgres to 16 (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-81D",
+     "updated": "P-71D",
+     "resolutionDate": "P-71D"
+    },
+    {
+     "externalId": "257",
+     "summary": "Service mesh mTLS for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-74D",
+     "updated": "P-71D",
+     "resolutionDate": "P-71D"
+    },
+    {
+     "externalId": "258",
+     "summary": "Zero-downtime deploys for the API",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-78D",
+     "updated": "P-70D",
+     "resolutionDate": "P-70D"
+    },
+    {
+     "externalId": "259",
+     "summary": "Load test the payment API",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-74D",
+     "updated": "P-69D",
+     "resolutionDate": "P-69D"
+    },
+    {
+     "externalId": "260",
+     "summary": "CI cache for the monorepo (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-77D",
+     "updated": "P-69D",
+     "resolutionDate": "P-69D"
+    },
+    {
+     "externalId": "261",
+     "summary": "Load test the payment API (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-74D",
+     "updated": "P-68D",
+     "resolutionDate": "P-68D"
+    },
+    {
+     "externalId": "262",
+     "summary": "CI cache for the monorepo in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-72D",
+     "updated": "P-68D",
+     "resolutionDate": "P-68D"
+    },
+    {
+     "externalId": "263",
+     "summary": "Service mesh mTLS (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-75D",
+     "updated": "P-67D",
+     "resolutionDate": "P-67D"
+    },
+    {
+     "externalId": "264",
+     "summary": "Service mesh mTLS (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-75D",
+     "updated": "P-64D",
+     "resolutionDate": "P-64D"
+    },
+    {
+     "externalId": "265",
+     "summary": "Feature flag cleanup for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-72D",
+     "updated": "P-62D",
+     "resolutionDate": "P-62D"
+    },
+    {
+     "externalId": "266",
+     "summary": "Upgrade Postgres to 16 (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-60D",
+     "updated": "P-56D",
+     "resolutionDate": "P-56D"
+    },
+    {
+     "externalId": "267",
+     "summary": "Upgrade Postgres to 16 in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-58D",
+     "updated": "P-54D",
+     "resolutionDate": "P-54D"
+    },
+    {
+     "externalId": "268",
+     "summary": "Rotate service certificates (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-58D",
+     "updated": "P-53D",
+     "resolutionDate": "P-53D"
+    },
+    {
+     "externalId": "269",
+     "summary": "Kafka consumer lag alerts in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-57D",
+     "updated": "P-52D",
+     "resolutionDate": "P-52D"
+    },
+    {
+     "externalId": "270",
+     "summary": "On-call runbook for payments in merchant admin",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-58D",
+     "updated": "P-51D",
+     "resolutionDate": "P-51D"
+    },
+    {
+     "externalId": "271",
+     "summary": "Kafka consumer lag alerts",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-53D",
+     "updated": "P-50D",
+     "resolutionDate": "P-50D"
+    },
+    {
+     "externalId": "272",
+     "summary": "CI cache for the monorepo for EU merchants",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-57D",
+     "updated": "P-49D",
+     "resolutionDate": "P-49D"
+    },
+    {
+     "externalId": "273",
+     "summary": "Zero-downtime deploys for the API (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-51D",
+     "updated": "P-48D",
+     "resolutionDate": "P-48D"
+    },
+    {
+     "externalId": "274",
+     "summary": "Cost alerts per team",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-51D",
+     "updated": "P-47D",
+     "resolutionDate": "P-47D"
+    },
+    {
+     "externalId": "275",
+     "summary": "Cost alerts per team (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-54D",
+     "updated": "P-46D",
+     "resolutionDate": "P-46D"
+    },
+    {
+     "externalId": "276",
+     "summary": "CI cache for the monorepo",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-50D",
+     "updated": "P-45D",
+     "resolutionDate": "P-45D"
+    },
+    {
+     "externalId": "277",
+     "summary": "Cost alerts per team (Android)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-51D",
+     "updated": "P-45D",
+     "resolutionDate": "P-45D"
+    },
+    {
+     "externalId": "278",
+     "summary": "Feature flag cleanup (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-51D",
+     "updated": "P-44D",
+     "resolutionDate": "P-44D"
+    },
+    {
+     "externalId": "279",
+     "summary": "Rotate service certificates",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-46D",
+     "updated": "P-43D",
+     "resolutionDate": "P-43D"
+    },
+    {
+     "externalId": "280",
+     "summary": "Zero-downtime deploys for the API for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-38D",
+     "updated": "P-31D",
+     "resolutionDate": "P-31D"
+    },
+    {
+     "externalId": "281",
+     "summary": "Kafka consumer lag alerts (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-34D",
+     "updated": "P-26D",
+     "resolutionDate": "P-26D"
+    },
+    {
+     "externalId": "282",
+     "summary": "Terraform module for queues (web)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-29D",
+     "updated": "P-26D",
+     "resolutionDate": "P-26D"
+    },
+    {
+     "externalId": "283",
+     "summary": "On-call runbook for payments (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-30D",
+     "updated": "P-23D",
+     "resolutionDate": "P-23D"
+    },
+    {
+     "externalId": "284",
+     "summary": "Load test the payment API (iOS)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-32D",
+     "updated": "P-22D",
+     "resolutionDate": "P-22D"
+    },
+    {
+     "externalId": "285",
+     "summary": "Upgrade Postgres to 16",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-25D",
+     "updated": "P-21D",
+     "resolutionDate": "P-21D"
+    },
+    {
+     "externalId": "286",
+     "summary": "Load test the payment API (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-23D",
+     "updated": "P-18D",
+     "resolutionDate": "P-18D"
+    },
+    {
+     "externalId": "287",
+     "summary": "Service mesh mTLS (Android)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-28D",
+     "updated": "P-18D",
+     "resolutionDate": "P-18D"
+    },
+    {
+     "externalId": "288",
+     "summary": "Terraform module for queues for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-26D",
+     "updated": "P-17D",
+     "resolutionDate": "P-17D"
+    },
+    {
+     "externalId": "289",
+     "summary": "Kafka consumer lag alerts (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-27D",
+     "updated": "P-16D",
+     "resolutionDate": "P-16D"
+    },
+    {
+     "externalId": "290",
+     "summary": "Rotate service certificates (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-19D",
+     "updated": "P-16D",
+     "resolutionDate": "P-16D"
+    },
+    {
+     "externalId": "291",
+     "summary": "CI cache for the monorepo (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-24D",
+     "updated": "P-15D",
+     "resolutionDate": "P-15D"
+    },
+    {
+     "externalId": "292",
+     "summary": "Load test the payment API for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-19D",
+     "updated": "P-11D",
+     "resolutionDate": "P-11D"
+    },
+    {
+     "externalId": "293",
+     "summary": "Terraform module for queues (iOS)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-17D",
+     "updated": "P-10D",
+     "resolutionDate": "P-10D"
+    },
+    {
+     "externalId": "294",
+     "summary": "Log retention policy for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-13D",
+     "updated": "P-10D",
+     "resolutionDate": "P-10D"
+    },
+    {
+     "externalId": "295",
+     "summary": "Log retention policy (web)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-15D",
+     "updated": "P-9D",
+     "resolutionDate": "P-9D"
+    },
+    {
+     "externalId": "296",
+     "summary": "Terraform module for queues",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-17D",
+     "updated": "P-9D",
+     "resolutionDate": "P-9D"
+    },
+    {
+     "externalId": "297",
+     "summary": "Feature flag cleanup (Android)",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-15D",
+     "updated": "P-8D",
+     "resolutionDate": "P-8D"
+    },
+    {
+     "externalId": "298",
+     "summary": "Log retention policy in merchant admin",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-8D",
+     "resolutionDate": "P-8D"
+    },
+    {
+     "externalId": "299",
+     "summary": "Cost alerts per team (iOS)",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-16D",
+     "updated": "P-6D",
+     "resolutionDate": "P-6D"
+    },
+    {
+     "externalId": "300",
+     "summary": "Upgrade Postgres to 16 (web)",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-10D",
+     "updated": "P-5D",
+     "resolutionDate": "P-5D"
+    },
+    {
+     "externalId": "301",
+     "summary": "On-call runbook for payments for EU merchants",
+     "issueType": "Bug",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-9D",
+     "updated": "P-4D",
+     "resolutionDate": "P-4D"
+    },
+    {
+     "externalId": "302",
+     "summary": "Upgrade Postgres to 16 for EU merchants",
+     "issueType": "Task",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-12D",
+     "updated": "P-4D",
+     "resolutionDate": "P-4D"
+    },
+    {
+     "externalId": "303",
+     "summary": "Service mesh mTLS",
+     "issueType": "Story",
+     "status": "Resolved",
+     "resolution": "Done",
+     "created": "P-11D",
+     "updated": "P-1D",
+     "resolutionDate": "P-1D"
+    },
+    {
+     "externalId": "304",
+     "summary": "Secrets manager migration",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-14D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "API hardening"
+     ]
+    },
+    {
+     "externalId": "305",
+     "summary": "Read replicas for reporting",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-14D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "API hardening"
+     ]
+    },
+    {
+     "externalId": "306",
+     "summary": "Container image scanning",
+     "issueType": "Story",
+     "status": "In Progress",
+     "created": "P-14D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "API hardening"
+     ]
+    },
+    {
+     "externalId": "307",
+     "summary": "Blue-green deploys for workers",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "308",
+     "summary": "Trace sampling rules",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "309",
+     "summary": "Queue dead-letter dashboard",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "310",
+     "summary": "Rate limit alerts",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "311",
+     "summary": "Archive old build artifacts",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "312",
+     "summary": "Rename staging clusters",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "313",
+     "summary": "Raise payment API rate limits",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D",
+     "fixedVersions": [
+      "API hardening"
+     ]
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "name": "Blocks",
+   "sourceId": "313",
+   "destinationId": "197"
+  }
+ ]
+}

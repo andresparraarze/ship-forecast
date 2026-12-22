@@ -1,4 +1,12 @@
-# Demo data: Payments team
+# Demo data generators
+
+**To try Shipcast, you don't need this folder.** Import the ready-made file instead: [`demo/README.md`](../../demo/README.md).
+
+- `demo.ts` writes that file (`npx tsx seed/demo.ts`). `--calibrate <open tickets>` looks for a seed that tells the story
+  on every weekday; put the result in `KNOBS`.
+- `generate.ts` wrote the CSV files behind the demo video. The notes below are kept for the record.
+
+## The video's data: Payments team
 
 `generate.ts` writes a CSV for Jira's admin CSV importer and checks it against the real engine.
 
@@ -8,7 +16,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
 
 `--calibrate` picks the seed whose **v2.0 Launch** forecast at `--now` is closest to 41% before, and 83% after, cutting the top two risks. It prints the seed: pass it back with `--seed` to regenerate the same file.
 
-## Import steps (tested 2026-12-14 on a Codegeist dev site, your-site.atlassian.net)
+### Import steps (tested 2026-12-14 on a Codegeist dev site, your-site.atlassian.net)
 1. Create a **company-managed Scrum** space (To Do / In Progress / Done) with the key you want (final: `PAY`).
 2. Settings → System → **External system import** → CSV (`/secure/admin/ExternalImport1.jspa`). Upload the CSV.
 3. Setup: pick the project, date format `yyyy-MM-dd HH:mm`.
@@ -27,7 +35,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
    - Add **v2.0 Launch** to the ticket labelled `add-to-v2.0-after-import` (Instalments). This gives "added after the release started".
    - Move **Split payments** to Done and back to To Do. This gives "reopened".
 
-## What the importer keeps and what it doesn't
+### What the importer keeps and what it doesn't
 - Kept: **Created**, **Resolved**, status, resolution, fix versions, assignees (via account IDs) and **Blocks links in the right
   direction** ("PAY-159 is blocked by PAY-158"). Keys follow row order (Issue Id 1 → KEY-1) in a fresh project.
 - **Not kept: Updated.** Every ticket gets the import time. So "no update for N days" comes from real
@@ -36,7 +44,7 @@ npx tsx seed/generate.ts --today <import day> --now <recording day> --calibrate
 - Dates are read in the importing user's time zone. That doesn't matter at day granularity.
 - Nothing may be finished in the demo project between import and recording; the calibration assumes no new work.
 
-## The Platform team (storm front)
+### The Platform team (storm front)
 A second project whose ticket Apple Pay waits on, so the page shows a storm front from real Jira data.
 
 ```
