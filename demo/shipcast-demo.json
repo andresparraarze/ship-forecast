@@ -3633,6 +3633,14 @@
     },
     {
      "externalId": "313",
+     "summary": "Backup restore drill",
+     "issueType": "Story",
+     "status": "Open",
+     "created": "P-12D",
+     "updated": "P-1D"
+    },
+    {
+     "externalId": "314",
      "summary": "Raise payment API rate limits",
      "issueType": "Story",
      "status": "Open",
@@ -3648,7 +3656,7 @@
  "links": [
   {
    "name": "Blocks",
-   "sourceId": "313",
+   "sourceId": "314",
    "destinationId": "197"
   }
  ]

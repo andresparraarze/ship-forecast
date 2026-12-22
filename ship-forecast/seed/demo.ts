@@ -87,7 +87,7 @@ const PLT_DONE = [
   'Log retention policy', 'Service mesh mTLS', 'Cost alerts per team', 'On-call runbook for payments',
 ];
 const PLT_DOING = ['Secrets manager migration', 'Read replicas for reporting', 'Container image scanning'];
-const PLT_NEXT = ['Blue-green deploys for workers', 'Trace sampling rules', 'Queue dead-letter dashboard', 'Rate limit alerts', 'Archive old build artifacts', 'Rename staging clusters'];
+const PLT_NEXT = ['Blue-green deploys for workers', 'Trace sampling rules', 'Queue dead-letter dashboard', 'Rate limit alerts', 'Archive old build artifacts', 'Rename staging clusters', 'Backup restore drill'];
 const PLACES = ['', ' (web)', ' (iOS)', ' (Android)', ' for EU merchants', ' in merchant admin'];
 
 /** Unique names, in a seeded order. */
@@ -110,7 +110,7 @@ export interface Knobs {
 }
 
 /** The story's settings, found with --calibrate. */
-export const KNOBS: Knobs = { seed: 46, open: 17, ahead: 6 };
+export const KNOBS: Knobs = { seed: 46, open: 17, ahead: 7 };
 
 export function buildDemo({ seed, open, ahead }: Knobs): DemoFile {
   const rng = mulberry32(seed);
@@ -218,12 +218,12 @@ export function afterImport(file: DemoFile, importedAt: string, now: string): { 
       }),
       doneCount: inRelease.filter((i) => i.status === 'Resolved').length,
       recentlyDone: inRelease.filter((i) => i.resolutionDate).map((i) => ({ key: i.key, created: iso(i.created), resolved: iso(i.resolutionDate!), addedToReleaseAt: null })),
-      historyResolved: resolvedOf(payIssues, 84),
+      historyResolved: resolvedOf(payIssues, 91),
       firstResolved: resolvedOf(payIssues)[0],
       historyDays: 84,
       now,
       otherTeams: [{
-        projectKey: plt.key, projectName: plt.name, historyResolved: resolvedOf(pltIssues, 84), firstResolved: resolvedOf(pltIssues)[0],
+        projectKey: plt.key, projectName: plt.name, historyResolved: resolvedOf(pltIssues, 91), firstResolved: resolvedOf(pltIssues)[0],
         inProgress: pltIssues.filter((i) => i.status === 'In Progress').length,
         blockers: [{ key: blocker.key, summary: blocker.summary, statusCategory: 'new', ahead: todo.indexOf(blocker) }],
       }],
@@ -254,7 +254,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv.includes('--calibrate')) {
     const found: { score: number; knobs: Knobs; line: string }[] = [];
     const open = Number(process.argv[process.argv.indexOf('--calibrate') + 1]) || KNOBS.open;
-    for (let ahead = 0; ahead <= 6; ahead++) for (let seed = 1; seed <= 60; seed++) {
+    for (let ahead = 0; ahead <= 7; ahead++) for (let seed = 1; seed <= 60; seed++) {
       const knobs = { seed, open, ahead };
       const days = week(buildDemo(knobs), 800);
       const chance = days.map(({ f }) => f.chanceByDue!);

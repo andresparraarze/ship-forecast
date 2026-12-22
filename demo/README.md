@@ -20,7 +20,7 @@ doesn't touch anything else. Import it once per site.
 
 | Do this | You should see |
 |---|---|
-| Open **Demo Payments** → **More** → **Shipcast** | **v2.0 Launch**, due in two weeks: a storm, around 40% (around 25% if you import on a weekend) |
+| Open **Demo Payments** → **More** → **Shipcast** | **v2.0 Launch**, due in two weeks: a storm, somewhere between 15% and 40% depending on the day you import |
 | Read the **storm front** | Apple Pay is waiting on Demo Platform's ticket. Without that wait, the release would be close to 90% |
 | Click **How we got here** | The forecast replayed day by day, and what moved it |
 | Click **Try it** under the sky | The sky turns sunny without Apple Pay. Nothing changes in Jira |

@@ -24,6 +24,12 @@ describe('the importable demo teams', () => {
   // One full week: a judge may import it on any day.
   for (let d = 5; d <= 11; d++) {
     const at = `2027-01-${String(d).padStart(2, '0')}T17:00:00.000Z`;
+    it(`is still a storm when imported on the evening of ${at.slice(0, 10)} in the US`, () => {
+      // Jira's release dates are then a day ahead of the page's day, which leaves a day more.
+      const { data } = afterImport(file, new Date(Date.parse(at) + 8 * 3_600_000).toISOString(), at);
+      expect(forecastRelease(data).chanceByDue).toBeLessThan(0.45);
+      expect(planScopeCut(data).status).toBe('found');
+    });
     it(`tells the story when imported on ${at.slice(0, 10)}`, () => {
       const { data, trackRecord } = afterImport(file, at, at);
       const f = forecastRelease(data);
