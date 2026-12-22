@@ -239,7 +239,7 @@ export default function App() {
               <ChanceCurve forecast={forecast} baseline={excluded.length > 0 ? baseline : null} />
               <p className="method">
                 {forecast.method === 'history'
-                  ? `Based on ${shown.historyResolved.length} tickets this project finished in the last ${weeksOf(forecast.historyDaysUsed)} (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
+                  ? `Based on ${forecast.historyTickets} tickets this project finished in the last ${weeksOf(forecast.historyDaysUsed)} (about ${forecast.throughputPerWeek.toFixed(1)} a week), replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`
                   : `Estimated from a pace of about ${forecast.throughputPerWeek.toFixed(1)} tickets a week, replayed in ${forecast.runs.toLocaleString('en-US')} simulated futures.`}
               </p>
               {!sample && (

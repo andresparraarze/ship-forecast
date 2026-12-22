@@ -217,13 +217,15 @@ export async function getTimelineData(
 
 // ---------- Throughput history ----------
 
-/** Resolution timestamps of every project ticket finished in the last `days` days (default HISTORY_DAYS). */
+const HISTORY_MARGIN_DAYS = 7;
+
+/** Resolution timestamps of every project ticket finished in the last `days` days (default HISTORY_DAYS), and a margin before. */
 export async function getResolvedHistory(jira: JiraRequester, projectKey: string, days = HISTORY_DAYS): Promise<string[]> {
-  // One day more than asked: "-84d" is a time of day, so it would cut the window's first day short.
-  // The engine leaves out whatever falls before the window.
+  // A week more than asked: "-84d" is a time of day, so it would cut the window's first day short, and
+  // weekend work just before the window counts toward its first Monday. The engine leaves out the rest.
   const raw = await searchAll<{ resolutiondate: string | null }>(
     jira,
-    `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${days + 1}d ORDER BY resolved ASC`,
+    `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${days + HISTORY_MARGIN_DAYS}d ORDER BY resolved ASC`,
     ['resolutiondate'],
   );
   return raw.map((i) => i.fields.resolutiondate).filter((d): d is string => !!d);

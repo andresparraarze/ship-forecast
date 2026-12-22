@@ -67,9 +67,9 @@ describe('searchAll', () => {
 });
 
 describe('getResolvedHistory', () => {
-  it("asks for a day more than the window, so the window's first day is whole", async () => {
+  it("asks for a week more than the window, so its first day and the weekend before it are whole", async () => {
     const f = fakeJira(1);
     await getResolvedHistory(f.jira, 'PAY', 84);
-    expect(f.calls[0].jql).toContain('resolved >= -85d');
+    expect(f.calls[0].jql).toContain('resolved >= -91d');
   });
 });

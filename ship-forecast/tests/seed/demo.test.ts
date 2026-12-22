@@ -32,6 +32,9 @@ describe('the importable demo teams', () => {
       expect(f.chanceWithoutFronts! - f.chanceByDue!).toBeGreaterThanOrEqual(0.1);
       expect(f.risks[0].signals[0].code).toBe('blocked');
       expect(f.risks[1].signals[0].code).toBe('reopened');
+      // The page loads the pace window plus a week, the replay far more: both must say the same.
+      const loaded = (days: number) => trackRecord.projectResolved.filter((r) => Date.parse(r) >= Date.parse(at) - days * 86_400_000);
+      expect(forecastRelease({ ...data, historyResolved: loaded(91) }).chanceByDue).toBe(forecastRelease({ ...data, historyResolved: loaded(140) }).chanceByDue);
       const change = changeSince(data, f)!;
       expect(change.warning).toBe(true);
       expect(change.added).toEqual([]);

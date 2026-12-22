@@ -41,6 +41,8 @@ export interface Forecast {
   /** True when there was no finished work at all and a default pace was assumed. */
   assumedPace: boolean;
   throughputPerWeek: number;
+  /** Finished tickets the pace was measured on. */
+  historyTickets: number;
   /** Calendar days of history the pace was measured over (shorter for a young project). */
   historyDaysUsed: number;
   dueDate: DayString | null;
@@ -80,13 +82,15 @@ interface Pace {
   method: Forecast['method'];
   assumedPace: boolean;
   perDay: number;
+  /** Finished tickets in the history window. */
+  tickets: number;
 }
 
 function choosePace(data: ForecastData, done: number, today: DayString, off: DaysOff): Pace {
   const samples = dailyThroughput(data.historyResolved, data.now, data.historyDays, data.firstResolved, off);
   const total = samples.reduce((s, x) => s + x, 0);
   if (total >= MIN_HISTORY) {
-    return { makeSampler: historySampler(samples), method: 'history', assumedPace: false, perDay: total / samples.length };
+    return { makeSampler: historySampler(samples), method: 'history', assumedPace: false, perDay: total / samples.length, tickets: total };
   }
 
   // Thin history: prefer the release's own pace, then whatever project history exists.
@@ -101,7 +105,7 @@ function choosePace(data: ForecastData, done: number, today: DayString, off: Day
     perDay = ASSUMED_RATE;
     assumedPace = true;
   }
-  return { makeSampler: estimateSampler(perDay), method: 'estimate', assumedPace, perDay };
+  return { makeSampler: estimateSampler(perDay), method: 'estimate', assumedPace, perDay, tickets: total };
 }
 
 /** Pace of another team, from its own history; an estimate when that history is thin. */
@@ -222,6 +226,7 @@ export function forecastRelease(data: ForecastData, options: ForecastOptions = {
     lowConfidence: pace.method === 'estimate',
     assumedPace: pace.assumedPace,
     throughputPerWeek: pace.perDay * 5,
+    historyTickets: pace.tickets,
     historyDaysUsed: Math.round(
       (Date.parse(toDay(data.now)) - Date.parse(historyStart(data.now, data.historyDays, data.firstResolved))) / 86_400_000,
     ),
